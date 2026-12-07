@@ -7,7 +7,7 @@ export function StoreProvider({ children }) {
   const [homeData, setHomeData] = useState(null);
   const [cart, setCart] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('camden_cart') || '[]');
+      return JSON.parse(localStorage.getItem('station_cart') || '[]');
     } catch {
       return [];
     }
@@ -17,7 +17,7 @@ export function StoreProvider({ children }) {
   const [storeError, setStoreError] = useState('');
 
   useEffect(() => {
-    localStorage.setItem('camden_cart', JSON.stringify(cart));
+    localStorage.setItem('station_cart', JSON.stringify(cart));
   }, [cart]);
 
   useEffect(() => {
@@ -27,13 +27,13 @@ export function StoreProvider({ children }) {
       })
       .catch(() => setStoreError('Some shop information could not be loaded. Please refresh the page.'));
 
-    const token = localStorage.getItem('camden_token');
+    const token = localStorage.getItem('station_token');
     if (token) {
       api.get('/auth/me')
         .then((res) => {
           if (res.data?.success) setUser(res.data.user);
         })
-        .catch(() => localStorage.removeItem('camden_token'));
+        .catch(() => localStorage.removeItem('station_token'));
     }
   }, []);
 
@@ -78,12 +78,12 @@ export function StoreProvider({ children }) {
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   const loginUser = (token, userData) => {
-    localStorage.setItem('camden_token', token);
+    localStorage.setItem('station_token', token);
     setUser(userData);
   };
 
   const logoutUser = () => {
-    localStorage.removeItem('camden_token');
+    localStorage.removeItem('station_token');
     setUser(null);
   };
 

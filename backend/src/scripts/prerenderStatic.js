@@ -17,7 +17,7 @@ import {
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
-const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://camdencycles.co.uk').replace(/\/$/, '');
+const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://stationbicycles.co.uk').replace(/\/$/, '');
 const DIST_DIR = path.resolve(process.cwd(), '../frontend/dist');
 
 // Old meta text already contains entities such as "&amp;": do not double-escape them.
@@ -107,7 +107,7 @@ async function run() {
     const canonicalUrl = absolute(productSeoPath(p));
     const meta = productSeoMeta(p, legacyCats);
     const finalPrice = p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price;
-    const desc = stripTags(p.metaDesc || p.description || `${p.name} available at Camden Cycles.`).slice(0, 300);
+    const desc = stripTags(p.metaDesc || p.description || `${p.name} available at Station Bicycles.`).slice(0, 300);
     const ogImage = p.image
       ? (p.image.startsWith('http') ? p.image : `${SITE_URL}${p.image.startsWith('/') ? p.image : `/images/uploads/${p.image}`}`)
       : undefined;

@@ -246,11 +246,11 @@ export default function AdminPage() {
       <div className="cc-admin-shell" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <form onSubmit={handleAdminLogin} className="cc-installerForm" style={{ width: 380, padding: 16 }}>
           <div style={{ textAlign: 'center', marginBottom: 12 }}>
-            <img src="/styleImages/logo.png" alt="Camden Cycles Admin" style={{ width: 160 }} />
+            <img src="/styleImages/logo.png" alt="Station Bicycles Admin" style={{ width: 160 }} />
           </div>
           <table className="cc-main-table">
             <thead>
-              <tr><th colSpan={2} className="cc-td-title">Camden Cycles Administration Login</th></tr>
+              <tr><th colSpan={2} className="cc-td-title">Station Bicycles Administration Login</th></tr>
             </thead>
             <tbody>
               <tr>
@@ -575,7 +575,7 @@ export default function AdminPage() {
           <div className="cc-admin-logo-wrap">
             <img
               src="/styleImages/logo.png"
-              alt="Camden Cycles Admin"
+              alt="Station Bicycles Admin"
               style={{ cursor: 'pointer' }}
               onClick={() => switchSection('home')}
             />
@@ -585,7 +585,7 @@ export default function AdminPage() {
           <ul className="cc-nav-list">
             {can('dashboard') && <li><button className={`cc-nav-link ${section === 'home' ? 'active' : ''}`} onClick={() => switchSection('home')}>Admin Home</button></li>}
             <li><Link className="cc-nav-link" to="/" target="_blank">Store Home ↗</Link></li>
-            <li><a className="cc-nav-link" href="https://blog.camdencycles.co.uk/" target="_blank" rel="noreferrer">Blog Home ↗</a></li>
+            <li><a className="cc-nav-link" href="https://blog.stationbicycles.co.uk/" target="_blank" rel="noreferrer">Blog Home ↗</a></li>
           </ul>
 
           <div className="cc-nav-title"><span>Store Config</span></div>

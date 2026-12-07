@@ -41,7 +41,7 @@ const withCatPath = (c) => c && {
 const withProdPath = (p) => p && { ...p, seoPath: productSeoPath(p) };
 const withDocPath = (d) => d && { ...d, seoPath: docSeoPath(d) };
 
-// GET /api/store/home - Homepage data matching live edgwarecycles.co.uk
+// GET /api/store/home - Homepage data matching live stationbicycles.co.uk
 router.get('/home', async (req, res, next) => {
   try {
     const [

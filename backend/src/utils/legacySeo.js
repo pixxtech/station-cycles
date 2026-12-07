@@ -1,17 +1,17 @@
 /**
- * Byte-for-byte ports of the CubeCart 4 SEO rules used by the old Camden
- * Cycles PHP site (includes/sef_urls.inc.php and includes/content/*.inc.php),
+ * Byte-for-byte ports of the CubeCart 4 SEO rules used by the old Station Bicycles
+ * PHP site (includes/sef_urls.inc.php and includes/content/*.inc.php),
  * so the MERN site serves the same URLs, titles, descriptions and keywords
  * that Google has already indexed.
  *
- * Old store settings: sef=1, sefserverconfig=3 (".php" extension, "cat_",
+ * Old store settings: sef=1, sefserverconfig=0 (".html" extension, "cat_",
  * "prod_", "info_" prefixes), seftags=1 (combine page + store meta),
  * sefprodnamefirst=0.
  */
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const LEGACY_EXT = '.php';
+export const LEGACY_EXT = '.html';
 
 // generateSafeUrls(): strtr() on raw bytes, then [^a-zA-Z0-9/] -> "-", then "--+" -> "-".
 const STRTR_FROM = Buffer.from([

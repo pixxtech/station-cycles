@@ -5,7 +5,7 @@ import { api, assetUrl, stripHtml } from '../services/api';
 import ServiceBookingModal from './ServiceBookingModal';
 import { catHref, LEGACY_LINKS, prodHref } from '../utils/links';
 
-/** Auto-advancing hero banner slider — matches live edgwarecycles.co.uk */
+/** Auto-advancing hero banner slider — matches live stationbicycles.co.uk */
 function HeroSlider({ banners }) {
   const [current, setCurrent] = useState(0);
   const timerRef = useRef(null);
@@ -228,7 +228,7 @@ export default function Layout({ children }) {
           <Link onClick={closeMobileMenu} to={LEGACY_LINKS.contactUs}>CONTACT US</Link>
         </nav>
 
-        {/* Homepage hero row — 5-part store-hours card on LEFT, banner slider on RIGHT (exact Camden PHP match) */}
+        {/* Homepage hero row — 5-part store-hours card on LEFT, banner slider on RIGHT (exact Station PHP match) */}
         {isHome && (
           <div className="ec-hero-row">
             <div className="ec-hero-hours">

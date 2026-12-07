@@ -130,7 +130,7 @@ export default function CategoryPage({ legacyId }) {
             <label>Max price £<input type="number" min="0" step="0.01" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setPage(1); }} /></label>
           </div>
 
-          {/* Horizontal Product Rows matching live edgwarecycles.co.uk */}
+          {/* Horizontal Product Rows matching live stationbicycles.co.uk */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
             {data.products?.length === 0 && (
               <p style={{ padding: 12, color: '#555' }}>No products found in this category.</p>

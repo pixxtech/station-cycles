@@ -328,7 +328,7 @@ router.post('/upload', upload.single('image'), async (req, res, next) => {
     let url;
     if (isCloudinaryConfigured()) {
       const extension = path.extname(filename);
-      const publicId = `edgware-admin/${path.basename(filename, extension)}`;
+      const publicId = `station-admin/${path.basename(filename, extension)}`;
       const result = await uploadCloudinaryBuffer(req.file.buffer, {
         public_id: publicId
       });

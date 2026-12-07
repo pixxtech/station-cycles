@@ -1,8 +1,38 @@
+// Windows-1252 characters for bytes 0x80-0x9F (MySQL "latin1" is really cp1252).
+const CP1252_HIGH = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ';
+const toCp1252Byte = (ch) => {
+  const code = ch.charCodeAt(0);
+  const high = CP1252_HIGH.indexOf(ch);
+  if (high !== -1) return 0x80 + high;
+  return code <= 0xFF ? code : -1;
+};
+const CONT = `[${CP1252_HIGH}\u00A0-\u00BF]`;
+// A UTF-8 lead byte followed by its continuation bytes, all shown as cp1252 characters.
+const MOJIBAKE_SEQ = new RegExp(`[\u00C2-\u00DF]${CONT}|[\u00E0-\u00EF]${CONT}{2}|[\u00F0-\u00F4]${CONT}{3}`, 'g');
+
+/**
+ * Text that was UTF-8 but was saved through a latin1 connection ("kidâ€™s",
+ * "27.5â€³") is turned back into the real characters ("kid’s", "27.5″).
+ * PHP-serialized values are left alone, because their lengths count bytes.
+ */
+export function repairMojibake(value) {
+  if (typeof value !== 'string' || !/[\u00C2-\u00F4]/.test(value) || /^a:\d+:\{/.test(value)) return value;
+  return value.replace(MOJIBAKE_SEQ, (seq) => {
+    const bytes = Array.from(seq, toCp1252Byte);
+    if (bytes.includes(-1)) return seq;
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes));
+    } catch {
+      return seq;
+    }
+  });
+}
+
 /**
  * Parse all INSERT INTO `tableName` (...) VALUES (...), (...); statements
  * from a mysqldump/phpMyAdmin export.
  */
-export function parseTableInserts(sql, tableName, asRecords = false) {
+export function parseTableInserts(sql, tableName, asRecords = false, { repair = true } = {}) {
   const rows = [];
   const prefix = `INSERT INTO \`${tableName}\``;
   const schemaMatch = asRecords
@@ -76,7 +106,7 @@ export function parseTableInserts(sql, tableName, asRecords = false) {
               i++;
             }
           }
-          values.push(val);
+          values.push(repair ? repairMojibake(val) : val);
         } else {
           // Number or NULL
           let raw = '';

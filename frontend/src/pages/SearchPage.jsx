@@ -20,8 +20,8 @@ export default function SearchPage({ specialOnly = false, initialQuery = '' }) {
 
   useEffect(() => {
     setSeoMeta({
-      title: special === 'true' ? 'Special Offers | Camden Cycles' : (q ? `Search: ${q} | Camden Cycles` : 'All Products | Camden Cycles'),
-      description: special === 'true' ? 'Browse current special offers at Camden Cycles.' : 'Search bikes, parts and accessories at Camden Cycles.',
+      title: special === 'true' ? 'Special Offers | Station Bicycles' : (q ? `Search: ${q} | Station Bicycles` : 'All Products | Station Bicycles'),
+      description: special === 'true' ? 'Browse current special offers at Station Bicycles.' : 'Search bikes, parts and accessories at Station Bicycles.',
       canonicalPath: special === 'true' ? '/search?special=true' : (q ? `/search?q=${encodeURIComponent(q)}` : '/search')
     });
     setLoading(true);

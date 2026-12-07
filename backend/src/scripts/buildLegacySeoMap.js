@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseTableInserts } from '../utils/sqlDump.js';
+import { parseTableInserts, repairMojibake } from '../utils/sqlDump.js';
 import {
   categoryMeta,
   combineLegacyMeta,
@@ -29,8 +29,11 @@ const argValue = (name) => {
   return i === -1 ? undefined : args[i + 1];
 };
 
-const SQL_PATH = argValue('--sql') || process.env.SQL_BACKUP_PATH || 'D:\\Web development\\camden\\db368870102_db_1and1_com.sql';
+const SQL_PATH = argValue('--sql') || process.env.SQL_BACKUP_PATH || 'D:/Web development/stationbackup111026 (5)/db385792817_db_1and1_com.sql';
 const VERIFY_OUT = argValue('--verify-out');
+const RAW = { repair: false }; // the old site built its URLs from the stored bytes
+/** Meta text as shown on the old pages (double-encoded characters repaired). */
+const fixMeta = (m) => ({ title: repairMojibake(m.title), description: repairMojibake(m.description), keywords: repairMojibake(m.keywords) });
 const OUT_FILE = fileURLToPath(new URL('../data/legacySeo.json', import.meta.url));
 
 /** Minimal PHP unserialize() for the arrays/strings CubeCart stores. Lengths are in bytes. */
@@ -77,7 +80,7 @@ function main() {
 
   const configRows = parseTableInserts(sql, 'CubeCart_config', true);
   const config = phpUnserialize(configRows.find((r) => r.name === 'config').array);
-  if (String(config.sefserverconfig) !== '3' || String(config.seftags) !== '1' || String(config.sefprodnamefirst) !== '0') {
+  if (String(config.sefserverconfig) !== '0' || String(config.seftags) !== '1' || String(config.sefprodnamefirst) !== '0') {
     throw new Error('Old store SEO settings differ from what src/utils/legacySeo.js implements.');
   }
   const site = {
@@ -89,13 +92,13 @@ function main() {
   const langRows = parseTableInserts(sql, 'CubeCart_lang', true);
   const homeRow = langRows.find((r) => /[\\/]en[\\/]home\.inc\.php$/.test(String(r.identifier)));
   const home = homeRow ? phpUnserialize(homeRow.langArray) : {};
-  const homeMeta = combineLegacyMeta(site, {
+  const homeMeta = fixMeta(combineLegacyMeta(site, {
     metaTitle: home.doc_metatitle || '',
     metaDesc: home.doc_metadesc || '',
     metaKeywords: home.doc_metakeywords || ''
-  });
+  }));
 
-  const categories = sortCategoriesDesc(parseTableInserts(sql, 'CubeCart_category', true).map((r) => ({
+  const categories = sortCategoriesDesc(parseTableInserts(sql, 'CubeCart_category', true, RAW).map((r) => ({
     id: Number(r.cat_id),
     name: r.cat_name ?? '',
     fatherId: Number(r.cat_father_id || 0),
@@ -106,7 +109,7 @@ function main() {
   })));
   const catIds = new Set(categories.map((c) => c.id));
 
-  const products = parseTableInserts(sql, 'CubeCart_inventory', true).map((r) => ({
+  const products = parseTableInserts(sql, 'CubeCart_inventory', true, RAW).map((r) => ({
     id: Number(r.productId),
     name: r.name ?? '',
     catId: Number(r.cat_id || 0),
@@ -117,7 +120,7 @@ function main() {
     metaKeywords: r.prod_metakeywords || ''
   }));
 
-  const docs = parseTableInserts(sql, 'CubeCart_docs', true).map((r) => ({
+  const docs = parseTableInserts(sql, 'CubeCart_docs', true, RAW).map((r) => ({
     id: Number(r.doc_id),
     name: r.doc_name ?? '',
     metaTitle: r.doc_metatitle || '',
@@ -131,7 +134,7 @@ function main() {
 
   for (const c of categories) {
     paths.cat[c.id] = legacyCategoryPath(c, categories);
-    verify.cat[c.id] = { path: paths.cat[c.id], ...categoryMeta(site, c, categories) };
+    verify.cat[c.id] = { path: paths.cat[c.id], ...fixMeta(categoryMeta(site, c, categories)) };
   }
   for (const p of products) {
     // The old generateProductUrl() INNER JOINs the category: no category, no SEO URL.
@@ -140,11 +143,11 @@ function main() {
       continue;
     }
     paths.prod[p.id] = legacyProductPath(p, categories);
-    verify.prod[p.id] = { path: paths.prod[p.id], ...productMeta(site, p, categories) };
+    verify.prod[p.id] = { path: paths.prod[p.id], ...fixMeta(productMeta(site, p, categories)) };
   }
   for (const d of docs) {
     paths.info[d.id] = legacyDocPath(d);
-    verify.info[d.id] = { path: paths.info[d.id], ...docMeta(site, d) };
+    verify.info[d.id] = { path: paths.info[d.id], ...fixMeta(docMeta(site, d)) };
   }
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });

@@ -14,6 +14,7 @@ import Product from './models/Product.js';
 import DocumentPage from './models/DocumentPage.js';
 import { getCloudinaryUrlForLegacyPath, isCloudinaryConfigured } from './services/cloudinaryStorage.js';
 import { categorySeoPath, docSeoPath, productSeoPath } from './utils/legacySeo.js';
+import { parseCorsOrigins } from './utils/corsOrigins.js';
 
 const app = express();
 
@@ -39,11 +40,7 @@ buildImageIndex(legacyUploadsRoot);
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
-    const configuredOrigins = [
-      process.env.CORS_ORIGINS,
-      process.env.CORS_ORIGIN
-    ].filter(Boolean).flatMap((value) => value.split(',').map((item) => item.trim()));
-    if (configuredOrigins.includes(origin)) return callback(null, true);
+    if (parseCorsOrigins().origins.includes(origin)) return callback(null, true);
     if (
       process.env.NODE_ENV !== 'production' &&
       /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
@@ -92,13 +89,13 @@ app.use(async (req, res, next) => {
 app.get('/', (req, res) => {
   res.json({
     status: 'online',
-    service: 'Camden Cycles MERN API',
+    service: 'Station Bicycles MERN API',
     health: '/api/health'
   });
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'online', service: 'Camden Cycles MERN API' });
+  res.json({ status: 'online', service: 'Station Bicycles MERN API' });
 });
 
 app.get('/robots.txt', (req, res) => {

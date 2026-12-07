@@ -90,7 +90,7 @@ function normalizeLegacyUploadPath(uploadPath) {
 export function getLegacyCloudinaryPublicId(uploadPath) {
   const normalizedPath = normalizeLegacyUploadPath(uploadPath).normalize('NFC').toLowerCase();
   const digest = createHash('sha256').update(normalizedPath).digest('hex');
-  return `edgware-legacy/${digest}`;
+  return `station-legacy/${digest}`;
 }
 
 export function getCloudinaryUrlForLegacyPath(uploadPath) {

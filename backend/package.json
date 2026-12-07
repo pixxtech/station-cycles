@@ -1,7 +1,7 @@
 {
-  "name": "edgware-cycles-backend",
+  "name": "station-bicycles-backend",
   "version": "1.0.0",
-  "description": "MERN Stack Backend for Edgware Cycles",
+  "description": "MERN Stack Backend for Station Bicycles",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

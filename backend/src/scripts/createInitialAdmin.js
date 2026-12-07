@@ -30,7 +30,7 @@ try {
     throw new Error('An admin account already exists; refusing to create another initial admin.');
   } else {
     await User.create({
-      firstName: 'Edgware',
+      firstName: 'Station',
       lastName: 'Admin',
       email,
       password,

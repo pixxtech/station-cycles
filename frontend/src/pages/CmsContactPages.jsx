@@ -37,7 +37,7 @@ export function DocumentPageView({ legacyDocId }) {
             <span>Page Not Found</span>
           </div>
           <p role="alert" style={{ marginTop: 12, fontSize: 13, lineHeight: 1.6 }}>
-            This page could not be found. Please <a href="/contact">contact Camden Cycles</a> if you need help.
+            This page could not be found. Please <a href="/contact">contact Station Bicycles</a> if you need help.
           </p>
         </div>
       )}

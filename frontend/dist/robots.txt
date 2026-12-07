@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Sitemap: https://camdencycles.co.uk/sitemap.xml
+Sitemap: https://stationbicycles.co.uk/sitemap.xml

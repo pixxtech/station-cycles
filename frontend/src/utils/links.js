@@ -3,7 +3,7 @@
  * old CubeCart PHP site (the API returns them as `seoPath`), so Google's
  * indexed links and rankings carry over.
  */
-export const SITE_URL = (import.meta.env.VITE_PUBLIC_SITE_URL || 'https://camdencycles.co.uk').replace(/\/$/, '');
+export const SITE_URL = (import.meta.env.VITE_PUBLIC_SITE_URL || 'https://stationbicycles.co.uk').replace(/\/$/, '');
 
 export function catHref(cat) {
   if (!cat) return '/';

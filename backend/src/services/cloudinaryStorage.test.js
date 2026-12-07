@@ -16,7 +16,7 @@ test('maps existing image paths to stable, distinct Cloudinary public IDs', () =
 
   assert.equal(first, samePath);
   assert.notEqual(first, otherFormat);
-  assert.match(first, /^edgware-legacy\/[a-f0-9]{64}$/);
+  assert.match(first, /^station-legacy\/[a-f0-9]{64}$/);
 });
 
 test('builds a secure Cloudinary URL using the configured cloud name', () => {
@@ -77,14 +77,14 @@ test('uploads buffers and streams with generated public IDs', async () => {
   };
 
   try {
-    await uploadCloudinaryBuffer(Buffer.from('buffer data'), { public_id: 'edgware-admin/buffer' });
+    await uploadCloudinaryBuffer(Buffer.from('buffer data'), { public_id: 'station-admin/buffer' });
     await uploadCloudinaryStream(
       Readable.from([Buffer.from('stream data')]),
-      { public_id: 'edgware-legacy/stream' }
+      { public_id: 'station-legacy/stream' }
     );
     assert.deepEqual(uploads, [
-      { publicId: 'edgware-admin/buffer', body: 'buffer data' },
-      { publicId: 'edgware-legacy/stream', body: 'stream data' }
+      { publicId: 'station-admin/buffer', body: 'buffer data' },
+      { publicId: 'station-legacy/stream', body: 'stream data' }
     ]);
   } finally {
     cloudinary.uploader.upload_stream = previous.uploadStream;

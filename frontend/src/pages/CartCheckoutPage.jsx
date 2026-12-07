@@ -129,7 +129,7 @@ export function CheckoutPage() {
           <h2 style={{ color: '#1b5e20', marginBottom: 8 }}>Order Confirmed!</h2>
           <p><strong>Order Number:</strong> {orderDone.orderNumber}</p>
           <p><strong>Total:</strong> £{Number(orderDone.total).toFixed(2)}</p>
-          <p style={{ marginTop: 8 }}>Thank you for shopping with Camden Cycles. We will contact you shortly.</p>
+          <p style={{ marginTop: 8 }}>Thank you for shopping with Station Bicycles. We will contact you shortly.</p>
           <Link to="/" className="ec-btn-details" style={{ marginTop: 12 }}>Back to Home</Link>
         </div>
       </Layout>
@@ -162,7 +162,7 @@ export function CheckoutPage() {
 
           <div style={{ display: 'flex', gap: 10 }}>
             <select value={deliveryMethod} onChange={(e) => setDeliveryMethod(e.target.value)} style={{ flex: 1, padding: 8, border: '1px solid #ccc', borderRadius: 4 }}>
-              <option>Store Collection (Camden)</option>
+              <option>Store Collection (Station)</option>
               <option>Standard UK Delivery</option>
             </select>
             <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} style={{ flex: 1, padding: 8, border: '1px solid #ccc', borderRadius: 4 }}>
