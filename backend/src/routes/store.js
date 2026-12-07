@@ -1,0 +1,472 @@
+import express from 'express';
+import Category from '../models/Category.js';
+import Product from '../models/Product.js';
+import DocumentPage from '../models/DocumentPage.js';
+import Banner from '../models/Banner.js';
+import Review from '../models/Review.js';
+import ServiceBooking from '../models/ServiceBooking.js';
+import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
+import { isPlaceholderProductName, LEGACY_CATEGORY_ALIASES, parsePagination } from '../utils/catalogRules.js';
+import {
+  categorySeoMeta,
+  categorySeoPath,
+  docSeoMeta,
+  docSeoPath,
+  homeSeoMeta,
+  productSeoMeta,
+  productSeoPath,
+  toLegacyCategories
+} from '../utils/legacySeo.js';
+
+const router = express.Router();
+const SPECIAL_OFFERS_CATEGORY_ID = 44;
+const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
+
+// Every category (hidden ones included), as the old site's URL/title builder saw them.
+let legacyCategoryCache = { at: 0, list: null };
+async function getLegacyCategories() {
+  if (!legacyCategoryCache.list || Date.now() - legacyCategoryCache.at > 60_000) {
+    const all = await Category.find({}).select('legacyCatId name parentLegacyId').lean();
+    legacyCategoryCache = { at: Date.now(), list: toLegacyCategories(all) };
+  }
+  return legacyCategoryCache.list;
+}
+
+// seoPath = the URL the old PHP site used, so links and canonicals keep Google's indexed URLs.
+const withCatPath = (c) => c && {
+  ...c,
+  seoPath: categorySeoPath(c),
+  ...(Array.isArray(c.children) ? { children: c.children.map(withCatPath) } : {})
+};
+const withProdPath = (p) => p && { ...p, seoPath: productSeoPath(p) };
+const withDocPath = (d) => d && { ...d, seoPath: docSeoPath(d) };
+
+// GET /api/store/home - Homepage data matching live edgwarecycles.co.uk
+router.get('/home', async (req, res, next) => {
+  try {
+    const [
+      banners,
+      rootCategories,
+      allCategories,
+      topSellers,
+      specialOffers,
+      docs
+    ] = await Promise.all([
+      Banner.find({ active: true }).sort({ priority: 1, _id: 1 }).lean(),
+      Category.find({ parentLegacyId: 0, hide: false }).sort({ priority: 1, name: 1 }).lean(),
+      Category.find({ hide: false }).sort({ priority: 1, name: 1 }).lean(),
+      Product.find({ disabled: false, name: { $not: /^product$/i } }).sort({ popularity: -1, _id: -1 }).limit(4).lean(),
+      Product.find({
+        disabled: false,
+        legacyCatIds: SPECIAL_OFFERS_CATEGORY_ID,
+        name: { $not: /^product$/i }
+      }).sort({ legacyProductId: -1, _id: -1 }).limit(HOMEPAGE_SPECIAL_OFFERS_LIMIT).lean(),
+      DocumentPage.find({}).sort({ order: 1 }).select('title slug legacyDocId').lean()
+    ]);
+
+    // Build category tree for left sidebar
+    const byParent = new Map();
+    for (const c of allCategories) {
+      const pid = c.parentLegacyId || 0;
+      if (!byParent.has(pid)) byParent.set(pid, []);
+      byParent.get(pid).push(c);
+    }
+
+    const sidebarCategories = rootCategories.map((c) => ({
+      ...c,
+      children: (byParent.get(c.legacyCatId) || []).map((sub) => ({
+        ...sub,
+        children: byParent.get(sub.legacyCatId) || []
+      }))
+    }));
+
+    // "Used Bicycles" (children of cat_id=45 on Station Bicycles)
+    const newBikesCat = allCategories.find((c) => c.legacyCatId === 45)
+      || allCategories.find((c) => /used|new bikes|our bikes/i.test(c.name) && c.parentLegacyId === 0);
+    let ourBikes = newBikesCat ? (byParent.get(newBikesCat.legacyCatId) || []).slice(0, 6) : [];
+    if (ourBikes.length === 0) {
+      ourBikes = rootCategories.slice(0, 3);
+    }
+
+    // "Accessories" (children of cat_id=123 on Station Bicycles)
+    const accCat = allCategories.find((c) => c.legacyCatId === 123)
+      || allCategories.find((c) => /^accessories$/i.test(c.name) && c.parentLegacyId === 0);
+    let accessories = accCat ? (byParent.get(accCat.legacyCatId) || []).slice(0, 9) : [];
+    if (accessories.length === 0) {
+      accessories = allCategories.filter((c) => c.parentLegacyId > 0).slice(0, 8);
+    }
+
+    res.json({
+      success: true,
+      seo: homeSeoMeta(),
+      banners,
+      sidebarCategories: sidebarCategories.map(withCatPath),
+      ourBikes: ourBikes.map(withCatPath),
+      accessories: accessories.map(withCatPath),
+      specialOffers: specialOffers.map(withProdPath),
+      topSellers: topSellers.map(withProdPath),
+      docs: docs.map(withDocPath)
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/store/categories/:idOrSlug
+router.get('/categories/:idOrSlug', async (req, res, next) => {
+  try {
+    const { idOrSlug } = req.params;
+    const { sort = 'featured', inStock, minPrice, maxPrice } = req.query;
+    const { page, limit } = parsePagination(req.query.page, req.query.limit);
+
+    let category = null;
+    if (/^\d+$/.test(idOrSlug)) {
+      category = await Category.findOne({ legacyCatId: Number(idOrSlug), hide: false }).lean();
+    } else if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) {
+      category = await Category.findOne({ _id: idOrSlug, hide: false }).lean();
+    } else if (LEGACY_CATEGORY_ALIASES[idOrSlug.toLowerCase()]) {
+      category = await Category.findOne({
+        legacyCatId: LEGACY_CATEGORY_ALIASES[idOrSlug.toLowerCase()],
+        hide: false
+      }).lean();
+    }
+    if (!category) {
+      category = await Category.findOne({ slug: idOrSlug, hide: false }).lean();
+    }
+    if (!category) {
+      return res.status(404).json({ success: false, message: 'Category not found' });
+    }
+
+    const subcategories = await Category.find({
+      parentLegacyId: category.legacyCatId,
+      hide: false
+    }).sort({ priority: 1, name: 1 }).lean();
+
+    // Collect this category + all descendant legacyCatIds
+    const allCats = await Category.find({ hide: false }).lean();
+    const catIds = new Set([category.legacyCatId]);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const c of allCats) {
+        if (catIds.has(c.parentLegacyId) && !catIds.has(c.legacyCatId)) {
+          catIds.add(c.legacyCatId);
+          added = true;
+        }
+      }
+    }
+
+    const query = {
+      disabled: false,
+      name: { $not: /^product$/i },
+      $or: [
+        { legacyCatIds: { $in: Array.from(catIds) } },
+        { categoryIds: category._id }
+      ]
+    };
+    if (inStock === 'true') {
+      query.$and = [{
+        $or: [
+          { useStockLevel: false },
+          { stockLevel: { $gt: 0 } }
+        ]
+      }];
+    }
+    const priceFilter = {};
+    if (minPrice !== undefined && Number.isFinite(Number(minPrice)) && Number(minPrice) >= 0) {
+      priceFilter.$gte = Number(minPrice);
+    }
+    if (maxPrice !== undefined && Number.isFinite(Number(maxPrice)) && Number(maxPrice) >= 0) {
+      priceFilter.$lte = Number(maxPrice);
+    }
+    if (Object.keys(priceFilter).length) query.price = priceFilter;
+
+    let sortObj = { popularity: -1, _id: -1 };
+    if (sort === 'price_asc') sortObj = { price: 1 };
+    else if (sort === 'price_desc') sortObj = { price: -1 };
+    else if (sort === 'name_asc') sortObj = { name: 1 };
+    else if (sort === 'name_desc') sortObj = { name: -1 };
+    else if (sort === 'code_asc') sortObj = { productCode: 1, _id: 1 };
+
+    const skip = (page - 1) * limit;
+    const [products, total] = await Promise.all([
+      Product.find(query).sort(sortObj).skip(skip).limit(limit).lean(),
+      Product.countDocuments(query)
+    ]);
+
+    // Breadcrumb trail
+    const breadcrumb = [];
+    let cur = category;
+    while (cur) {
+      breadcrumb.unshift({ _id: cur._id, legacyCatId: cur.legacyCatId, name: cur.name, slug: cur.slug });
+      cur = cur.parentLegacyId ? allCats.find((c) => c.legacyCatId === cur.parentLegacyId) : null;
+    }
+
+    res.json({
+      success: true,
+      category: withCatPath(category),
+      seo: categorySeoMeta(category, await getLegacyCategories()),
+      breadcrumb: breadcrumb.map(withCatPath),
+      subcategories: subcategories.map(withCatPath),
+      products: products.map(withProdPath),
+      pagination: {
+        total,
+        page,
+        limit,
+        pages: Math.ceil(total / limit)
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/store/products (search & list)
+router.get('/products', async (req, res, next) => {
+  try {
+    const { q = '', sort = 'featured', special, inStock, minPrice, maxPrice, categoryId } = req.query;
+    const { page, limit } = parsePagination(req.query.page, req.query.limit);
+    const query = { disabled: false, name: { $not: /^product$/i } };
+    if (special === 'true') {
+      query.salePrice = { $gt: 0 };
+      query.$expr = { $lt: ['$salePrice', '$price'] };
+    }
+    if (inStock === 'true') {
+      query.$or = [
+        { useStockLevel: false },
+        { stockLevel: { $gt: 0 } }
+      ];
+    }
+    if (categoryId && /^\d+$/.test(categoryId)) {
+      query.$and = [
+        ...(query.$and || []),
+        { $or: [{ legacyCatIds: Number(categoryId) }, { primaryLegacyCatId: Number(categoryId) }] }
+      ];
+    }
+    if (q.trim()) {
+      const regex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      query.$and = [
+        ...(query.$and || []),
+        { $or: [{ name: regex }, { productCode: regex }, { description: regex }, { brand: regex }] }
+      ];
+    }
+    const priceFilter = {};
+    if (minPrice !== undefined && Number.isFinite(Number(minPrice)) && Number(minPrice) >= 0) {
+      priceFilter.$gte = Number(minPrice);
+    }
+    if (maxPrice !== undefined && Number.isFinite(Number(maxPrice)) && Number(maxPrice) >= 0) {
+      priceFilter.$lte = Number(maxPrice);
+    }
+    if (Object.keys(priceFilter).length) query.price = priceFilter;
+
+    let sortObj = { popularity: -1, _id: -1 };
+    if (sort === 'price_asc') sortObj = { price: 1 };
+    else if (sort === 'price_desc') sortObj = { price: -1 };
+    else if (sort === 'name_asc') sortObj = { name: 1 };
+    else if (sort === 'name_desc') sortObj = { name: -1 };
+    else if (sort === 'code_asc') sortObj = { productCode: 1, _id: 1 };
+
+    const skip = (page - 1) * limit;
+    const [products, total] = await Promise.all([
+      Product.find(query).sort(sortObj).skip(skip).limit(limit).lean(),
+      Product.countDocuments(query)
+    ]);
+
+    res.json({
+      success: true,
+      products: products.map(withProdPath),
+      pagination: {
+        total,
+        page,
+        limit,
+        pages: Math.ceil(total / limit)
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/store/products/:idOrSlug
+router.get('/products/:idOrSlug', async (req, res, next) => {
+  try {
+    const { idOrSlug } = req.params;
+    let product = null;
+    if (/^\d+$/.test(idOrSlug)) {
+      product = await Product.findOne({ legacyProductId: Number(idOrSlug) }).populate('categoryIds').lean();
+    } else if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) {
+      product = await Product.findById(idOrSlug).populate('categoryIds').lean();
+    }
+    if (!product) {
+      product = await Product.findOne({ slug: idOrSlug }).populate('categoryIds').lean();
+    }
+    if (!product || product.disabled || isPlaceholderProductName(product.name)) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+
+    const [reviews, allCats, relatedProducts] = await Promise.all([
+      Review.find({ productId: product._id, approved: true }).sort({ createdAt: -1 }).lean(),
+      Category.find({ hide: false }).select('legacyCatId name slug parentLegacyId').lean(),
+      Product.find({
+        disabled: false,
+        name: { $not: /^product$/i },
+        _id: { $ne: product._id },
+        $or: [
+          { primaryLegacyCatId: product.primaryLegacyCatId || -1 },
+          { legacyCatIds: product.primaryLegacyCatId || -1 }
+        ]
+      }).sort({ popularity: -1, _id: -1 }).limit(4).lean()
+    ]);
+
+    // Build category breadcrumb trail
+    const breadcrumb = [];
+    const catByLegacyId = new Map(allCats.map((c) => [c.legacyCatId, c]));
+    let cur = product.primaryLegacyCatId
+      ? catByLegacyId.get(product.primaryLegacyCatId)
+      : (product.categoryIds?.[0] ? catByLegacyId.get(product.categoryIds[0].legacyCatId) : null);
+    const seen = new Set();
+    while (cur && !seen.has(cur.legacyCatId)) {
+      seen.add(cur.legacyCatId);
+      breadcrumb.unshift({ _id: cur._id, legacyCatId: cur.legacyCatId, name: cur.name, slug: cur.slug });
+      cur = cur.parentLegacyId ? catByLegacyId.get(cur.parentLegacyId) : null;
+    }
+
+    res.json({
+      success: true,
+      product: withProdPath(product),
+      seo: productSeoMeta(product, await getLegacyCategories()),
+      breadcrumb: breadcrumb.map(withCatPath),
+      relatedProducts: relatedProducts.map(withProdPath),
+      reviews
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/store/products/:id/reviews
+router.post('/products/:id/reviews', async (req, res, next) => {
+  try {
+    const { name, email = '', title, review, rating = 5 } = req.body;
+    if (
+      typeof name !== 'string' || !name.trim() ||
+      typeof title !== 'string' || !title.trim() ||
+      typeof review !== 'string' || !review.trim() ||
+      (email && (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))) ||
+      !Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 5
+    ) {
+      return res.status(400).json({ success: false, message: 'Name, title and review are required.' });
+    }
+    const productExists = await Product.exists({ _id: req.params.id, disabled: false });
+    if (!productExists) return res.status(404).json({ success: false, message: 'Product not found.' });
+    const created = await Review.create({
+      productId: req.params.id,
+      name: name.trim(),
+      email: typeof email === 'string' ? email.trim().toLowerCase() : '',
+      title: title.trim(),
+      review: review.trim(),
+      rating: Number(rating),
+      approved: false
+    });
+    res.status(201).json({ success: true, review: created });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/store/docs/:slugOrId
+router.get('/docs/:slugOrId', async (req, res, next) => {
+  try {
+    const { slugOrId } = req.params;
+    let doc = null;
+    if (/^\d+$/.test(slugOrId)) {
+      doc = await DocumentPage.findOne({ legacyDocId: Number(slugOrId) }).lean();
+    } else {
+      doc = await DocumentPage.findOne({ slug: slugOrId }).lean();
+    }
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Page not found' });
+    }
+    res.json({ success: true, doc: withDocPath(doc), seo: docSeoMeta(doc) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/store/service-booking
+router.post('/service-booking', async (req, res, next) => {
+  try {
+    const { name, email, phone, bikeModel, servicePackage, preferredDate, notes } = req.body;
+    if (
+      typeof name !== 'string' || !name.trim() ||
+      typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof phone !== 'string' || !phone.trim()
+    ) {
+      return res.status(400).json({ success: false, message: 'Name, email, and phone are required.' });
+    }
+    for (const [field, value] of Object.entries({ bikeModel, servicePackage, preferredDate, notes })) {
+      if (value !== undefined && typeof value !== 'string') {
+        return res.status(400).json({ success: false, message: `${field} must be text.` });
+      }
+    }
+    const booking = await ServiceBooking.create({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      bikeModel,
+      servicePackage,
+      preferredDate,
+      notes
+    });
+    res.status(201).json({ success: true, booking });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/store/contact
+router.post('/contact', async (req, res, next) => {
+  try {
+    const { name, email, phone, subject, message } = req.body;
+    if (
+      typeof name !== 'string' || !name.trim() ||
+      typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof message !== 'string' || !message.trim()
+    ) {
+      return res.status(400).json({ success: false, message: 'Name, email, and message are required.' });
+    }
+    if ([phone, subject].some((value) => value !== undefined && typeof value !== 'string')) {
+      return res.status(400).json({ success: false, message: 'Phone and subject must be text.' });
+    }
+    const entry = await ContactMessage.create({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone?.trim() || '',
+      subject: subject?.trim() || '',
+      message: message.trim()
+    });
+    res.status(201).json({ success: true, inquiry: entry });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/store/newsletter
+router.post('/newsletter', async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ success: false, message: 'Valid email is required.' });
+    }
+    await NewsletterSubscriber.updateOne(
+      { email: email.toLowerCase().trim() },
+      { $setOnInsert: { email: email.toLowerCase().trim() } },
+      { upsert: true }
+    );
+    res.json({ success: true, message: 'Subscribed successfully!' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

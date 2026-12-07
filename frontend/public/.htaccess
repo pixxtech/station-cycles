@@ -1,0 +1,21 @@
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Real files and folders (assets, images, prerendered pages) are served as-is.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Old CubeCart SEO URLs keep working at the same address (no redirect), e.g.
+  #   /accessories/helmets/cat_92.php  /about-us/info_5.php
+  #   /accessories/locks/metalok-u/prod_50.html (older .html form)
+  # They show the prerendered page, whose canonical tag names the old .php URL.
+  RewriteCond %{REQUEST_URI} !^/(cat|prod|info)_[0-9]+\.html$
+  RewriteRule ^(?:.*/)?(cat|prod|info)_([0-9]+)\.(?:php|html)$ /$1_$2.html [L]
+
+  # Everything else is handled by the React app.
+  RewriteRule ^ index.html [L]
+</IfModule>

@@ -1,0 +1,111 @@
+/**
+ * Parse all INSERT INTO `tableName` (...) VALUES (...), (...); statements
+ * from a mysqldump/phpMyAdmin export.
+ */
+export function parseTableInserts(sql, tableName, asRecords = false) {
+  const rows = [];
+  const prefix = `INSERT INTO \`${tableName}\``;
+  const schemaMatch = asRecords
+    ? sql.match(new RegExp(`CREATE TABLE\\s+\`${tableName}\`\\s*\\((.*?)\\)\\s*ENGINE`, 'is'))
+    : null;
+  const schemaColumns = schemaMatch
+    ? Array.from(schemaMatch[1].matchAll(/^\s*`([^`]+)`\s+/gm), (match) => match[1])
+    : [];
+  let pos = 0;
+
+  while (true) {
+    const idx = sql.indexOf(prefix, pos);
+    if (idx === -1) break;
+
+    const valuesIdx = sql.indexOf('VALUES', idx);
+    if (valuesIdx === -1) break;
+    const insertHeader = sql.slice(idx + prefix.length, valuesIdx);
+    const insertColumns = Array.from(insertHeader.matchAll(/`([^`]+)`/g), (match) => match[1]);
+    const columns = insertColumns.length ? insertColumns : schemaColumns;
+
+    let i = valuesIdx + 6;
+    const len = sql.length;
+
+    while (i < len) {
+      // Skip whitespace and commas between tuples
+      while (i < len && (sql[i] === ' ' || sql[i] === '\n' || sql[i] === '\r' || sql[i] === '\t' || sql[i] === ',')) {
+        i++;
+      }
+      if (i >= len || sql[i] === ';') {
+        i++;
+        break;
+      }
+      if (sql[i] !== '(') {
+        i++;
+        continue;
+      }
+
+      // Parse one tuple (...)
+      i++; // skip '('
+      const values = [];
+      while (i < len) {
+        while (i < len && (sql[i] === ' ' || sql[i] === '\n' || sql[i] === '\r' || sql[i] === '\t')) i++;
+        if (sql[i] === ')') {
+          i++;
+          break;
+        }
+        if (sql[i] === "'") {
+          // String literal
+          i++;
+          let val = '';
+          while (i < len) {
+            const ch = sql[i];
+            if (ch === '\\') {
+              const next = sql[i + 1];
+              if (next === 'n') val += '\n';
+              else if (next === 'r') val += '\r';
+              else if (next === 't') val += '\t';
+              else if (next === '0') val += '\0';
+              else val += next ?? '';
+              i += 2;
+            } else if (ch === "'") {
+              if (sql[i + 1] === "'") {
+                val += "'";
+                i += 2;
+              } else {
+                i++;
+                break;
+              }
+            } else {
+              val += ch;
+              i++;
+            }
+          }
+          values.push(val);
+        } else {
+          // Number or NULL
+          let raw = '';
+          while (i < len && sql[i] !== ',' && sql[i] !== ')') {
+            raw += sql[i];
+            i++;
+          }
+          const trimmed = raw.trim();
+          if (trimmed.toUpperCase() === 'NULL') {
+            values.push(null);
+          } else if (/^0x[0-9a-fA-F]+$/i.test(trimmed)) {
+            values.push(Buffer.from(trimmed.slice(2), 'hex').toString('utf8'));
+          } else if (trimmed !== '' && !Number.isNaN(Number(trimmed))) {
+            values.push(Number(trimmed));
+          } else {
+            values.push(trimmed);
+          }
+        }
+        while (i < len && (sql[i] === ' ' || sql[i] === '\n' || sql[i] === '\r' || sql[i] === '\t')) i++;
+        if (sql[i] === ',') i++;
+      }
+      if (asRecords && columns.length === values.length) {
+        rows.push(Object.fromEntries(columns.map((column, index) => [column, values[index]])));
+      } else {
+        rows.push(values);
+      }
+    }
+    pos = i;
+  }
+
+  return rows;
+}

@@ -1,0 +1,10 @@
+---
+deployment:
+  tasks:
+    - export BACKEND_PATH=/home/leabridg/api.stationbicycles.co.uk
+    - export FRONTEND_PATH=/home/leabridg/new.stationbicycles.co.uk
+    - /bin/cp -rf backend/loader.cjs backend/package.json backend/package-lock.json backend/src $BACKEND_PATH/
+    - /bin/cp -rf frontend/dist/* $FRONTEND_PATH/
+    - /bin/cp -f frontend/dist/.htaccess $FRONTEND_PATH/
+    - /bin/mkdir -p $BACKEND_PATH/tmp
+    - /bin/touch $BACKEND_PATH/tmp/restart.txt

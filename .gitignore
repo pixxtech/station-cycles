@@ -1,0 +1,22 @@
+# Secrets and local environment configuration
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and generated output
+**/node_modules/
+**/dist/
+!frontend/dist/
+**/.vercel/
+
+# Local logs and private key material
+**/npm-debug.log*
+**/*.pem
+**/*.key
+**/*.p12
+.vercel/
+
+# Local deploy archives and legacy uploads
+deploy-zips/
+backend/public/images/uploads/
+backend/public/uploads/
