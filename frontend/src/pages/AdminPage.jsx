@@ -173,9 +173,19 @@ export default function AdminPage() {
 
   const loadAll = async (pageOverride = prodPage, searchOverride = prodSearch) => {
     try {
-      const request = (moduleName, loader) => can(moduleName)
-        ? loader()
-        : Promise.resolve({ data: {} });
+      // Each list loads on its own: one failing request no longer blanks the whole dashboard.
+      const failed = [];
+      const skipped = [];
+      const request = (moduleName, loader) => {
+        if (!can(moduleName)) {
+          skipped.push(moduleName);
+          return Promise.resolve({ data: {} });
+        }
+        return loader().catch((err) => {
+          failed.push(`${moduleName}: ${err.response?.data?.message || err.message}`);
+          return { data: {} };
+        });
+      };
       const [st, pr, ct, or, bk, dc, bn, rv, cu, iq, sb, us, cfg] = await Promise.all([
         request('dashboard', () => api.get('/admin/stats')),
         request('products', () => api.get('/admin/products', { params: { q: searchOverride, page: pageOverride, limit: 30 } })),
@@ -206,6 +216,11 @@ export default function AdminPage() {
       setSubscribers(sb.data?.subscribers || []);
       setAdminUsers(us.data?.users || []);
       setSettingsForm(cfg.data?.settings || null);
+      if (failed.length) {
+        showMsg(`Could not load: ${failed.join('; ')}`, true);
+      } else if (skipped.length === 13) {
+        showMsg('This administrator account has no permissions yet. A super administrator can grant them under Administrators.', true);
+      }
     } catch (err) {
       showMsg(err.response?.data?.message || 'Failed to load admin data.', true);
     }
