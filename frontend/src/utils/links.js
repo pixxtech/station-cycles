@@ -3,7 +3,7 @@
  * old CubeCart PHP site (the API returns them as `seoPath`), so Google's
  * indexed links and rankings carry over.
  */
-export const SITE_URL = (import.meta.env.VITE_PUBLIC_SITE_URL || 'https://stationbicycles.co.uk').replace(/\/$/, '');
+export const SITE_URL = (import.meta.env.VITE_PUBLIC_SITE_URL || 'https://www.stationbicycles.co.uk').replace(/\/$/, '');
 
 export function catHref(cat) {
   if (!cat) return '/';
@@ -26,27 +26,28 @@ export function docHref(doc) {
   return `/page/${doc.slug}`;
 }
 
-/** Old site's menu/footer link targets (fixed legacy URLs). */
+/** Old site menu/footer link targets: the exact Station Bicycles URLs (.html). */
 export const LEGACY_LINKS = {
   contactUs: '/index.php?_a=contactus&docId=1&content=7',
   giftVoucher: '/index.php?_a=giftCert',
-  specialOffers: '/special-offers/cat_44.php',
-  cycleHire: '/cycle-hire/info_2.php',
-  termsOfUse: '/terms-of-use/info_3.php',
-  privacySecurity: '/privacy-security/info_4.php',
-  aboutUs: '/about-us/info_5.php',
-  returnPolicy: '/return-policy/info_6.php',
-  jobs: '/jobs/info_7.php',
-  usedBicycles: '/used-bicycles/info_8.php',
-  repairServices: '/repair-/-services/info_9.php',
-  cashForBikes: '/cash-for-bikes/info_10.php',
-  cycleScheme: '/cycle-scheme/info_11.php',
-  deliveryInformation: '/delivery-information/info_12.php',
-  help: '/help/info_13.php',
-  newsArticles: '/news-articles/info_106.php',
-  videos: '/videos/info_107.php',
-  customerReviews: '/customer-reviews/info_108.php',
-  bikeSizingGuide: '/bike-sizing-guide/info_109.php',
-  bookAService: '/book-a-service/info_112.php',
-  cycleSecurityPledge: '/cycle-security-pledge/info_113.php'
+  siteMap: '/index.php?_a=viewmap',
+  specialOffers: '/special-offers/cat_44.html',
+  cycleHire: '/cycle-hire/info_2.html',
+  termsOfUse: '/terms-of-use/info_3.html',
+  privacySecurity: '/privacy-security/info_4.html',
+  aboutUs: '/about-us/info_5.html',
+  returnPolicy: '/return-policy/info_6.html',
+  jobs: '/jobs/info_7.html',
+  usedBicycles: '/used-bicycles/info_8.html',
+  repairServices: '/repair-/-services/info_9.html',
+  cashForBikes: '/cash-for-bikes/info_10.html',
+  cycleScheme: '/cycle-scheme/info_11.html',
+  deliveryInformation: '/delivery-information/info_12.html',
+  help: '/help/info_13.html',
+  newsArticles: '/news-articles/info_108.html',
+  videos: '/videos/info_109.html',
+  secondhandWalthamstow: '/secondhand-bicycles-in-walthamstow/info_110.html',
+  customerReviews: '/customer-review/info_112.html',
+  bikeSizingGuide: '/bike-sizing-guide/info_113.html',
+  cycleSecurityPledge: '/cycle-security-pledge/info_114.html'
 };

@@ -17,7 +17,7 @@ import {
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
-const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://stationbicycles.co.uk').replace(/\/$/, '');
+const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://www.stationbicycles.co.uk').replace(/\/$/, '');
 const DIST_DIR = path.resolve(process.cwd(), '../frontend/dist');
 
 // Old meta text already contains entities such as "&amp;": do not double-escape them.

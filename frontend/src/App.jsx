@@ -16,6 +16,7 @@ import {
 } from './pages/AuthAccountPages';
 import { ContactPage, DocumentPageView } from './pages/CmsContactPages';
 import AdminPage from './pages/AdminPage';
+import SiteMapPage from './pages/SiteMapPage';
 import { setSeoMeta } from './utils/seo';
 import Layout from './components/Layout';
 
@@ -54,6 +55,9 @@ function LegacyRouteResolver() {
     if ((action === 'viewProd' || action === 'tellafriend') && params.get('productId')) {
       return <ProductPage legacyId={params.get('productId')} />;
     }
+    if (action === 'viewCat' && params.get('searchStr') !== null && !params.get('catId')) {
+      return <SearchPage initialQuery={params.get('searchStr')} />;
+    }
     if (action === 'viewCat' && params.get('catId')) {
       const catId = params.get('catId');
       if (catId === 'saleItems') return <SearchPage specialOnly />;
@@ -62,7 +66,8 @@ function LegacyRouteResolver() {
     if (action === 'viewDoc' && params.get('docId')) {
       return <DocumentPageView legacyDocId={params.get('docId')} />;
     }
-    if (action === 'contactus' || action === 'viewmap') return <ContactPage />;
+    if (action === 'contactus') return <ContactPage />;
+    if (action === 'viewmap') return <SiteMapPage />;
     if (action === 'cart') return <CartPage />;
     if (action === 'login') return <LoginPage />;
     if (action === 'reg') return <RegisterPage />;

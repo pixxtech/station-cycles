@@ -54,39 +54,20 @@ function HeroSlider({ banners }) {
   );
 }
 
-/** Crisp HTML/CSS Store Hours Card for Station Bicycles */
+/** Store hours card: the old skin's four timing images and links (skins/Station_Cycles .timing). */
 function StoreHoursCard({ style }) {
   return (
-    <div className="ec-hours-board" style={style}>
-      <div className="ec-hours-inner">
-        <div className="ec-hours-brand">STATION BICYCLES</div>
-        <a
-          href="https://maps.google.com/?q=1+Upper+Walthamstow+Road,+London+E17+3QG"
-          target="_blank"
-          rel="noreferrer"
-          title="Find Us on Google Maps"
-          className="ec-hours-address"
-        >
-          1 Upper Walthamstow Road,<br />Walthamstow, London E17 3QG
-        </a>
-        <a href="tel:02085207557" title="Call Us" className="ec-hours-phone">
-          020 8520 7557
-        </a>
-        <a href="mailto:info@stationbicycles.co.uk" title="Contact Us" className="ec-hours-email">
-          info@stationbicycles.co.uk
-        </a>
-        <div className="ec-hours-open-badge">OPEN 7 DAYS A WEEK</div>
-        <div className="ec-hours-list">
-          <div className="ec-hours-row">
-            <span>Monday – Saturday</span>
-            <strong>9:30am – 6:30pm</strong>
-          </div>
-          <div className="ec-hours-row">
-            <span>Sunday &amp; Bank Hol.</span>
-            <strong>11:00am – 5:00pm</strong>
-          </div>
-        </div>
-      </div>
+    <div className="ec-hours-board timing" style={style}>
+      <a title="Find Us" href="https://goo.gl/maps/r1MeaehDUwz" target="_blank" rel="noreferrer">
+        <img src="/styleImages/timing_part_1.png" alt="" width="256" height="97" />
+      </a>
+      <a title="Call Us" href="tel:02085206988">
+        <img src="/styleImages/timing_part_2.png" alt="" width="256" height="21" />
+      </a>
+      <a title="Contact Us" href="mailto:info@stationbicycles.co.uk">
+        <img src="/styleImages/timing_part_3.png" alt="" width="256" height="18" />
+      </a>
+      <img src="/styleImages/timing_part_4.png" alt="" width="256" height="172" />
     </div>
   );
 }
@@ -362,13 +343,13 @@ export default function Layout({ children }) {
               <Link to={LEGACY_LINKS.cycleScheme}>Cycle Scheme</Link> |
               <Link to={LEGACY_LINKS.deliveryInformation}>Delivery Information</Link> |
               <Link to={LEGACY_LINKS.help}>Help</Link> |
-              <Link to={LEGACY_LINKS.newsArticles}>News &amp; Articals</Link> |
+              <Link to={LEGACY_LINKS.newsArticles}>News &amp; Articles</Link> |
               <Link to={LEGACY_LINKS.videos}>Videos</Link> |
+              <Link to={LEGACY_LINKS.secondhandWalthamstow}>Secondhand bicycles in walthamstow</Link> |
               <Link to={LEGACY_LINKS.customerReviews}>Customer Review</Link> |
               <Link to={LEGACY_LINKS.bikeSizingGuide}>Bike Sizing Guide</Link> |
               <Link to={LEGACY_LINKS.cycleSecurityPledge}>Cycle Security Pledge</Link> |
-              <a href={`${api.defaults.baseURL.replace(/\/api$/, '')}/sitemap.xml`}>Sitemap</a> |
-              <Link to="/admin">Admin</Link>
+              <Link to={LEGACY_LINKS.siteMap}>Sitemap</Link>
             </div>
             <div className="ec-footer-meta">
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>

@@ -1,4 +1,6 @@
 User-agent: *
-Allow: /
+Disallow:
+Disallow: /*/?*
+Disallow: /*/*/?*
 Disallow: /admin
-Sitemap: https://stationbicycles.co.uk/sitemap.xml
+Sitemap: https://www.stationbicycles.co.uk/sitemap.xml
