@@ -84,6 +84,30 @@ Solved by the June 2026 export of the live shop database (`dbs12930163`): 457 of
 
 ## B. ⛔ Replace the production API (needs your approval)
 
+**✅ Done 8 Dec 2026 (approved).** What actually happened:
+- **Old app entry was broken.** Its Node folder had been moved on 7 Dec, so Edit failed.
+  - The leftover folder was moved to `~/nodevenv-unused-station-api-app`.
+  - The old entry was destroyed (files kept).
+- **New app created:** Node 24.23.0, root `station-api-app`, URL `api.stationbicycles.co.uk`, startup `loader.cjs`.
+  - Variables as in `deploy/production.env.example`.
+  - Email: Gmail SMTP, `MAIL_FROM=Station Bicycles <pixxtechinfo@gmail.com>`, `SHOP_NOTIFY_EMAIL=info@stationbicycles.co.uk`.
+- **Atlas user `station_production`:** `readWrite@station_live_20261207` only. It did not exist at first, so it was created.
+- **Old files:** a full copy is in `~/api-old-backup`. The old source files were moved out of the public folder to `~/api-old-docroot-files`; before that, `package.json` and `src/server.js` were publicly downloadable.
+- **http → https:** a 301 redirect added at the top of `~/api.stationbicycles.co.uk/.htaccess` (copy of the previous file: `~/api-old-docroot-files/htaccess.before-https`). cPanel's Force HTTPS switch was unavailable.
+- **Verified:**
+  - health 200;
+  - data from `station_live_20261207` (876 visible products);
+  - categories, home data and images load;
+  - CORS allows only the www and root origins;
+  - no noindex header;
+  - source files 404; http 301 → https.
+- **Email delivery:** not yet verified; the real test order in section C checks it.
+- **Rollback for this step:** the old app's folder no longer works on its own (its Node folder was gone before this change). Roll back with the data instead: point `MONGODB_URI` back to `station_bicycles`, or redeploy an earlier `production` commit.
+
+**After launch (security):**
+- Change the passwords that were shown in screenshots: Atlas `pixxtechinfo_db_user`, `station_production` and the Gmail app password. Update the app variables afterwards.
+- Remove `readWriteAnyDatabase@admin` from the Atlas user `station_staging`; it only needs `readWrite@station_bicycles_staging`.
+
 This changes `api.stationbicycles.co.uk`. Nothing uses it for real customers yet, because the old site doesn't call it.
 
 1. cPanel → **Setup Node.js App** → the `api.stationbicycles.co.uk` app → **Stop App**.
