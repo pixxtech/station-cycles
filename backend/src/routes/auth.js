@@ -14,12 +14,29 @@ const isValidEmail = (email) =>
 const isValidPhone = (phone) =>
   typeof phone === 'string' && phone.trim().length > 0 && /^[0-9+().\s-]+$/.test(phone.trim());
 const genericResetMessage = 'If an account exists for that email, password reset instructions will be sent.';
-const authenticationLimiter = rateLimit({
+// Shop staff share one internet address, so limits are per address AND per kind of request,
+// and a successful login does not count: only failed attempts are limited (brute-force protection).
+const limiterOptions = {
   windowMs: 15 * 60 * 1000,
-  limit: 10,
   standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many authentication attempts. Please try again later.' }
+  legacyHeaders: false
+};
+const loginLimiter = rateLimit({
+  ...limiterOptions,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: { success: false, message: 'Too many failed login attempts. Please wait 15 minutes and try again.' }
+});
+const adminLoginLimiter = rateLimit({
+  ...limiterOptions,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: { success: false, message: 'Too many failed login attempts. Please wait 15 minutes and try again.' }
+});
+const accountLimiter = rateLimit({
+  ...limiterOptions,
+  limit: 10,
+  message: { success: false, message: 'Too many requests. Please try again later.' }
 });
 
 function signToken(user) {
@@ -67,7 +84,7 @@ async function establishSession(user, password) {
   return { token: signToken(user), user: publicUser(user) };
 }
 
-router.post('/register', authenticationLimiter, async (req, res, next) => {
+router.post('/register', accountLimiter, async (req, res, next) => {
   try {
     const {
       title = '',
@@ -150,7 +167,7 @@ router.post('/register', authenticationLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/login', authenticationLimiter, async (req, res, next) => {
+router.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!isValidEmail(email) || typeof password !== 'string' || Buffer.byteLength(password, 'utf8') > 1024) {
@@ -168,7 +185,7 @@ router.post('/login', authenticationLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/admin-login', authenticationLimiter, async (req, res, next) => {
+router.post('/admin-login', adminLoginLimiter, async (req, res, next) => {
   try {
     const { usernameOrEmail, password } = req.body;
     if (
@@ -192,7 +209,7 @@ router.post('/admin-login', authenticationLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/forgot-password', authenticationLimiter, async (req, res, next) => {
+router.post('/forgot-password', accountLimiter, async (req, res, next) => {
   try {
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     if (!isValidEmail(email)) {
@@ -234,7 +251,7 @@ router.post('/forgot-password', authenticationLimiter, async (req, res, next) =>
   }
 });
 
-router.post('/reset-password', authenticationLimiter, async (req, res, next) => {
+router.post('/reset-password', accountLimiter, async (req, res, next) => {
   try {
     const { token, newPassword, passwordConfirmation } = req.body;
     if (
