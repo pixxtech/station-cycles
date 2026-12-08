@@ -1,2 +1,4 @@
 # Server config files must keep Unix line endings
 .htaccess text eol=lf
+deploy/*.sh text eol=lf
+.cpanel.yml text eol=lf

@@ -58,6 +58,15 @@ app.use(morgan('dev'));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// A staging API must never appear in search results.
+const isStagingApi = (process.env.APP_ENV || '').trim().toLowerCase() === 'staging';
+if (isStagingApi) {
+  app.use((req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
+}
+
 app.get('/images/uploads/*', (req, res, next) => {
   try {
     if (!isCloudinaryConfigured()) return next();
@@ -100,15 +109,6 @@ app.get('/', (req, res) => {
 app.get('/api/health', (req, res) => {
   res.json({ status: 'online', service: 'Station Bicycles MERN API' });
 });
-
-// A staging API must never appear in search results.
-const isStagingApi = (process.env.APP_ENV || '').trim().toLowerCase() === 'staging';
-if (isStagingApi) {
-  app.use((req, res, next) => {
-    res.set('X-Robots-Tag', 'noindex, nofollow');
-    next();
-  });
-}
 
 app.get('/robots.txt', (req, res) => {
   if (isStagingApi) return res.type('text/plain').send('User-agent: *\nDisallow: /\n');

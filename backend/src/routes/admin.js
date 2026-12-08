@@ -23,6 +23,7 @@ import { isValidPassword } from '../utils/password.js';
 import {
   ADMIN_ACTIONS,
   ADMIN_MODULES,
+  hasAdminPermission,
   normalizeAdminPermissions,
   permissionsAreWithinGrantor
 } from '../utils/authRules.js';
@@ -60,6 +61,12 @@ router.use((req, res, next) => {
     DELETE: 'delete'
   }[req.method];
   if (!action) return res.status(405).json({ success: false, message: 'Action not supported.' });
+  // Staff who can add or edit products must be able to pick a category, so reading the category
+  // list is allowed with Products access too. Changing categories still needs Categories access.
+  if (section === 'categories' && req.method === 'GET' && req.path === '/categories'
+    && (hasAdminPermission(req.user, 'products', 'write') || hasAdminPermission(req.user, 'products', 'edit'))) {
+    return next();
+  }
   return requireAdminPermission(moduleName, action)(req, res, next);
 });
 const orderStatuses = ['Pending', 'Processing', 'Ready for Collection', 'Shipped', 'Completed', 'Cancelled'];

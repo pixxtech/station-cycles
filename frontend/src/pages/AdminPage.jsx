@@ -191,7 +191,13 @@ export default function AdminPage() {
       const [st, pr, ct, or, bk, dc, bn, rv, cu, iq, sb, us, cfg] = await Promise.all([
         request('dashboard', () => api.get('/admin/stats')),
         request('products', () => api.get('/admin/products', { params: { q: searchOverride, page: pageOverride, limit: 30 } })),
-        request('categories', () => api.get('/admin/categories')),
+        // Product editors need the category list for the product form, even without Categories access.
+        (can('categories') || can('products', 'write') || can('products', 'edit')
+          ? api.get('/admin/categories').catch((err) => {
+            failed.push(`categories: ${err.response?.data?.message || err.message}`);
+            return { data: {} };
+          })
+          : Promise.resolve({ data: {} })),
         request('orders', () => api.get('/admin/orders')),
         request('bookings', () => api.get('/admin/bookings')),
         request('pages', () => api.get('/admin/docs')),

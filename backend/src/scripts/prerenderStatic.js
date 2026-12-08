@@ -21,7 +21,8 @@ import {
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://www.stationbicycles.co.uk').replace(/\/$/, '');
-const DIST_DIR = path.resolve(process.cwd(), '../frontend/dist');
+// PRERENDER_DIST_DIR lets the production build (frontend/dist-production) be prerendered too.
+const DIST_DIR = path.resolve(process.cwd(), process.env.PRERENDER_DIST_DIR || '../frontend/dist');
 // Catalogue images are served by the API host (old /images/uploads addresses redirect there).
 const API_URL = (process.env.PUBLIC_API_URL || 'https://api.stationbicycles.co.uk').replace(/\/$/, '');
 const FAQ_FILE = path.resolve(process.cwd(), '../frontend/src/data/faq.json');

@@ -1,13 +1,8 @@
 ---
 deployment:
   tasks:
-    # Staging only. The backend goes to the separate staging API app; api.stationbicycles.co.uk is not deployed to.
-    # The app folder is outside the web root (/home/leabridg/staging-api.stationbicycles.co.uk), so source files are never served.
-    - export BACKEND_PATH=/home/leabridg/staging-api-app
-    - export FRONTEND_PATH=/home/leabridg/new.stationbicycles.co.uk
-    - /bin/mkdir -p $BACKEND_PATH
-    - /bin/cp -rf backend/loader.cjs backend/package.json backend/package-lock.json backend/src $BACKEND_PATH/
-    - /bin/cp -rf frontend/dist/* $FRONTEND_PATH/
-    - /bin/cp -f frontend/dist/.htaccess $FRONTEND_PATH/
-    - /bin/mkdir -p $BACKEND_PATH/tmp
-    - /bin/touch $BACKEND_PATH/tmp/restart.txt
+    # All logic is in deploy/cpanel-deploy.sh. The existing cPanel clone deploys STAGING
+    # (new.stationbicycles.co.uk + /home/leabridg/staging-api-app). A clone whose folder name contains
+    # "production" deploys production only when ~/station-production-deploy.conf exists.
+    # api.stationbicycles.co.uk is never deployed to.
+    - /bin/bash deploy/cpanel-deploy.sh
