@@ -1,0 +1,82 @@
+{
+  "_note": "DRAFT for the owner's review. Every answer is taken from the shop's own existing pages (source noted per item). Do not add prices, delivery terms or claims that are not confirmed by the shop.",
+  "title": "Frequently Asked Questions | Station Bicycles Walthamstow",
+  "description": "Answers about Station Bicycles in Walthamstow, London E17: opening hours, directions, used bikes and guarantee, bike repairs, selling your bike for cash and Cyclescheme.",
+  "items": [
+    {
+      "q": "Where is Station Bicycles?",
+      "a": "Station Bicycles is at 1 Upper Walthamstow Road, Walthamstow, London E17 3QG, just beside Wood Street train station (Liverpool Street to Chingford line). By bus, take route 230 from Walthamstow Central to the Wood Street stop in front of the shop. By Tube, the nearest station is Walthamstow Central (Victoria line).",
+      "links": [{ "href": "https://goo.gl/maps/r1MeaehDUwz", "text": "Open in Google Maps" }],
+      "source": "Contact Us page"
+    },
+    {
+      "q": "What are your opening hours?",
+      "a": "We are open 7 days a week: Monday to Friday 9:00am to 6:30pm, Saturday 9:00am to 6:00pm, Sunday 11:00am to 5:00pm, and Bank Holidays 10:00am to 5:00pm.",
+      "source": "Opening hours board and Contact Us page"
+    },
+    {
+      "q": "How can I contact you?",
+      "a": "Call 020 8520 6988, message us on WhatsApp at +44 7460 306205, or email info@stationbicycles.co.uk. You can also use the contact form on our website.",
+      "links": [
+        { "href": "tel:02085206988", "text": "Call 020 8520 6988" },
+        { "href": "/index.php?_a=contactus&docId=1&content=7", "text": "Contact form" }
+      ],
+      "source": "Contact Us page"
+    },
+    {
+      "q": "Is there parking at the shop?",
+      "a": "You can drop off and pick up directly outside the shop during opening hours, and there is pay and display parking at the front of the shop.",
+      "source": "Contact Us page"
+    },
+    {
+      "q": "Do you sell second hand bicycles?",
+      "a": "Yes. We get used bicycles from auctions and suppliers. Every bike is completely serviced and test ridden before sale, including gears, hubs, cables, tyres, tubes and brakes, and worn or damaged parts are replaced.",
+      "links": [{ "href": "/used-bicycles/info_8.html", "text": "About our used bicycles" }],
+      "source": "About Us and Used Bicycles pages"
+    },
+    {
+      "q": "Do used bikes come with a guarantee?",
+      "a": "Our bicycles are sold with one month free service and guarantee and a two-week exchange. The guarantee excludes punctures, tyres, wheel truing, suspension forks and hydraulic brakes, and does not include labour, transport charges or loss of work.",
+      "links": [{ "href": "/about-us/info_5.html", "text": "About Us" }],
+      "source": "About Us page"
+    },
+    {
+      "q": "Do you take part exchange?",
+      "a": "Yes. We offer part exchange on bikes whatever their condition, even if it is just the frame.",
+      "source": "Used Bicycles page"
+    },
+    {
+      "q": "Do you repair and service bikes?",
+      "a": "Yes. We are a walk-in repair and service centre and do everything from the smallest adjustment to a major rebuild. We normally complete repairs the same day or next day and will always contact you if the work needs to take longer. A courtesy bike may be available while your bike is repaired, subject to availability. Our mechanics are trained to NVQ / Cytech level.",
+      "links": [{ "href": "/repair-/-services/info_9.html", "text": "Repair and service details" }],
+      "source": "Repair / Services page"
+    },
+    {
+      "q": "Will you buy my bike for cash?",
+      "a": "Yes. We value bikes by age, condition, make and model; bring your bike to the shop for a valuation. For a quick estimate you can email photos to info@stationbicycles.co.uk (subject to inspection). Sellers must be over 18, complete an Owner's Declaration Form and show two forms of ID: photo ID and proof of address.",
+      "links": [{ "href": "/cash-for-bikes/info_10.html", "text": "Cash for Bikes" }],
+      "source": "Cash For Bikes page"
+    },
+    {
+      "q": "Can I buy a bike through the Cycle to Work scheme?",
+      "a": "Yes. We are a Cyclescheme partner store, so you can get a bike through your employer's Cyclescheme cycle to work scheme.",
+      "links": [{ "href": "/cycle-scheme/info_11.html", "text": "Cycle Scheme" }],
+      "source": "Cycle Scheme page and footer logo"
+    },
+    {
+      "q": "Do you sell new bikes, electric bikes and accessories?",
+      "a": "Yes. Alongside used bikes we sell new bicycles, electric bikes, kids bikes, Micro scooters and a wide range of accessories including saddles, helmets, multi-tools, lights, bells, grips, pumps and locks.",
+      "links": [
+        { "href": "/our-bikes/cat_45.html", "text": "Our Bikes" },
+        { "href": "/electric-bikes-e-bikes-range-/cat_182.html", "text": "Electric Bikes" }
+      ],
+      "source": "Home page, About Us page and shop categories"
+    },
+    {
+      "q": "Where can I read reviews of Station Bicycles?",
+      "a": "Customer reviews are on our Google Business Profile. You can read them, or leave your own review, on Google.",
+      "links": [{ "href": "/customer-review/info_112.html", "text": "Customer reviews" }],
+      "source": "Google Business Profile"
+    }
+  ]
+}

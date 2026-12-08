@@ -150,12 +150,14 @@ export function ContactPage() {
         <div style={{ flex: 1, minWidth: 240, fontSize: 13, lineHeight: 1.6 }}>
           <h3 style={{ color: '#6e4701', marginBottom: 6 }}>Store Details</h3>
           <p><strong>Address:</strong> 1 Upper Walthamstow Road, London E17 3QG</p>
-          <p><strong>Telephone:</strong> 020 8520 7557</p>
+          <p><strong>Telephone:</strong> <a href="tel:02085206988">020 8520 6988</a></p>
           <p><strong>WhatsApp:</strong> +44 7460 306205</p>
           <p><strong>Email:</strong> info@stationbicycles.co.uk</p>
           <p style={{ marginTop: 8 }}><strong>Opening Hours (Open 7 Days):</strong></p>
-          <p>Monday – Saturday: 9:30am – 6:30pm</p>
-          <p>Sunday &amp; Bank Holidays: 11:00am – 5:00pm</p>
+          <p>Monday – Friday: 9:00am – 6:30pm</p>
+          <p>Saturday: 9:00am – 6:00pm</p>
+          <p>Sunday: 11:00am – 5:00pm</p>
+          <p>Bank Holidays: 10:00am – 5:00pm</p>
         </div>
 
         <div style={{ flex: 1, minWidth: 260 }}>

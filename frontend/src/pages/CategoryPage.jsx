@@ -98,6 +98,8 @@ export default function CategoryPage({ legacyId }) {
                     <img
                       src={assetUrl(sub.image)}
                       alt={sub.name}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
                     />
                     <span>{sub.name}</span>
@@ -158,6 +160,10 @@ export default function CategoryPage({ legacyId }) {
                       className="ec-product-list-image"
                       src={assetUrl(prod.image)}
                       alt={prod.name}
+                      width="110"
+                      height="88"
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: 110, height: 88, objectFit: 'contain' }}
                       onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
                     />

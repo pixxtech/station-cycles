@@ -49,6 +49,8 @@ export default function HomePage() {
             className="ec-welcome-image"
             src="/styleImages/welcome.png"
             alt="Station Bicycles"
+            width="198"
+            height="370"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
         </div>
@@ -66,6 +68,8 @@ export default function HomePage() {
             <img
               src={assetUrl(cat.image)}
               alt={cat.name}
+              loading="lazy"
+              decoding="async"
               onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
             />
           </Link>
@@ -84,6 +88,8 @@ export default function HomePage() {
             <img
               src={assetUrl(cat.image)}
               alt={cat.name}
+              loading="lazy"
+              decoding="async"
               onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
             />
           </Link>
@@ -106,6 +112,8 @@ export default function HomePage() {
                 <img
                   src={assetUrl(prod.image)}
                   alt={prod.name}
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
                 />
               </Link>

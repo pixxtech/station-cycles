@@ -1,6 +1,28 @@
 Options -Indexes
 DirectoryIndex index.html
 
+# Real "not found" pages: unknown addresses answer with HTTP 404 (not 200), showing the site's
+# own Page Not Found screen with navigation. Google treats 200 "not found" pages as soft 404s.
+ErrorDocument 404 /index.html
+
+# Staging only: keep new.stationbicycles.co.uk out of search engines. The live domain is not affected.
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Host "^new\.stationbicycles\.co\.uk$" SB_STAGING=1
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow" env=SB_STAGING
+</IfModule>
+
+# Caching: hashed build files never change (new builds get new names); pages are always re-checked.
+<IfModule mod_headers.c>
+  <FilesMatch "^index-[A-Za-z0-9_-]+\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
@@ -8,10 +30,16 @@ DirectoryIndex index.html
   # Only the main domain is touched; new.stationbicycles.co.uk and api.stationbicycles.co.uk are left alone.
   RewriteCond %{HTTP_HOST} ^stationbicycles\.co\.uk$ [NC]
   RewriteRule ^ https://www.stationbicycles.co.uk%{REQUEST_URI} [R=301,L]
-  RewriteCond %{HTTP_HOST} ^www\.stationbicycles\.co\.uk$ [NC]
+
+  # HTTPS only (live www host and staging host).
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-  RewriteRule ^ https://www.stationbicycles.co.uk%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^(www\.stationbicycles\.co\.uk|new\.stationbicycles\.co\.uk)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # The homepage has one address, "/". home.html / index.html are only used internally.
+  RewriteCond %{THE_REQUEST} \s/+(?:home|index)\.html[\s?] [NC]
+  RewriteRule ^(?:home|index)\.html$ / [R=301,L,NC]
 
   # Old image addresses (indexed by Google Images) now live on the API server.
   RewriteRule ^(images/uploads|uploads)/(.+)$ https://api.stationbicycles.co.uk/$1/$2 [R=301,L,NC]
@@ -32,9 +60,14 @@ DirectoryIndex index.html
   # Old CubeCart SEO URLs keep working at the same address (no redirect), e.g.
   #   /accessories/helmets/cat_92.html  /about-us/info_5.html
   # They show the prerendered page, whose canonical tag names the exact old URL.
-  RewriteCond %{REQUEST_URI} !^/(cat|prod|info)_[0-9]+\.html$
-  RewriteRule ^(?:.*/)?(cat|prod|info)_([0-9]+)\.(?:php|html)$ /$1_$2.html [L]
+  # An id with no page falls through to the real 404 below.
+  RewriteCond %{REQUEST_URI} !^/(cat|prod|info)_[0-9]+\.html$ [NC]
+  RewriteRule ^(?:.*/)?(cat|prod|info)_([0-9]+)\.(?:php|html)$ /$1_$2.html [L,NC]
 
-  # Everything else is handled by the React app.
-  RewriteRule ^ index.html [L]
+  # Addresses handled by the React app (its own routes and old CubeCart script addresses).
+  RewriteRule ^(?:index\.php|category/[^/]+|product/[^/]+|search|cart|checkout|login|register|forgot-password|reset-password|account|contact|admin|admin/login)/?$ index.html [L,NC]
+  RewriteRule ^(?:.*/)?(?:tell_[0-9]+|_saleItems|search_[^/]+)(?:\.(?:html|php))?$ index.html [L,NC]
+
+  # Everything else does not exist: real 404 (served with the app's Page Not Found screen).
+  RewriteRule ^ - [R=404,L]
 </IfModule>

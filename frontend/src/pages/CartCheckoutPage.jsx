@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useStore } from '../context/StoreContext';
 import { api, assetUrl } from '../services/api';
+import { trackPurchase } from '../utils/tracking';
 
 export function CartPage() {
   const { cart, cartTotal, updateCartQty, removeFromCart } = useStore();
@@ -112,6 +113,7 @@ export function CheckoutPage() {
         userId: user?.id || user?._id || null
       });
       if (res.data?.order) {
+        trackPurchase(res.data.order);
         setOrderDone(res.data.order);
         clearCart();
       }

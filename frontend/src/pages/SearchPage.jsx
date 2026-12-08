@@ -86,6 +86,10 @@ export default function SearchPage({ specialOnly = false, initialQuery = '' }) {
                     src={assetUrl(prod.image)}
                     alt={prod.name}
                     className="ec-product-list-image"
+                    width="100"
+                    height="80"
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: 100, height: 80, objectFit: 'contain' }}
                     onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
                   />

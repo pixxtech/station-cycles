@@ -108,7 +108,8 @@ export default function ProductPage({ legacyId }) {
             onClick={() => setLightbox(true)}
             style={{
               border: '1px solid #bce8e9', borderRadius: 6, padding: 10,
-              background: '#fff', textAlign: 'center', cursor: 'zoom-in'
+              background: '#fff', textAlign: 'center', cursor: 'zoom-in',
+              minHeight: 240, display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}
           >
             <img
@@ -132,7 +133,9 @@ export default function ProductPage({ legacyId }) {
                 <img
                   key={i}
                   src={assetUrl(g)}
-                  alt=""
+                  alt={`${product.name} - photo ${i + 1}`}
+                  width="54"
+                  height="46"
                   onClick={() => setActiveImg(g)}
                   style={{
                     width: 54, height: 46, objectFit: 'contain',
@@ -161,7 +164,7 @@ export default function ProductPage({ legacyId }) {
               </div>
             )}
             <div style={{ fontSize: 22, fontWeight: 'bold', color: '#005f62' }}>
-              Your Price: {finalPrice > 0 ? `£${Number(finalPrice).toFixed(2)}` : 'Call 020 8952 5085'}
+              Your Price: {finalPrice > 0 ? `£${Number(finalPrice).toFixed(2)}` : 'Call 020 8520 6988'}
             </div>
             {hasSale && (
               <div style={{ fontSize: 12, color: '#2e7d32', fontWeight: 'bold', marginTop: 4 }}>
@@ -172,7 +175,7 @@ export default function ProductPage({ legacyId }) {
 
           {unavailable ? (
             <div style={{ color: '#c62828', fontWeight: 'bold', marginBottom: 12 }}>
-              {!product.purchasable ? 'This product is not currently available to purchase.' : 'Out of Stock — Call 020 8952 5085 to check availability'}
+              {!product.purchasable ? 'This product is not currently available to purchase.' : 'Out of Stock — Call 020 8520 6988 to check availability'}
             </div>
           ) : (
             finalPrice > 0 && (
@@ -221,7 +224,7 @@ export default function ProductPage({ legacyId }) {
               <tr style={{ borderBottom: '1px solid #e0f2f2' }}>
                 <td style={{ padding: '5px 8px', fontWeight: 'bold', color: '#005f62', background: '#f5fbfb' }}>Availability</td>
                 <td style={{ padding: '5px 8px', color: outOfStock ? '#c62828' : '#2e7d32', fontWeight: 'bold' }}>
-                  {outOfStock ? 'Out of Stock (Call 020 7388 7899)' : (product.useStockLevel ? `In Stock (${product.stockLevel})` : 'In Stock')}
+                  {outOfStock ? 'Out of Stock (Call 020 8520 6988)' : (product.useStockLevel ? `In Stock (${product.stockLevel})` : 'In Stock')}
                 </td>
               </tr>
               {(product.specifications || []).filter((s) => s.label && s.value).map((spec, idx) => (
@@ -258,6 +261,8 @@ export default function ProductPage({ legacyId }) {
                     <img
                       src={assetUrl(rp.image)}
                       alt={rp.name}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
                     />
                   </Link>

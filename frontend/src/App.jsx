@@ -17,8 +17,20 @@ import {
 import { ContactPage, DocumentPageView } from './pages/CmsContactPages';
 import AdminPage from './pages/AdminPage';
 import SiteMapPage from './pages/SiteMapPage';
+import FaqPage from './pages/FaqPage';
 import { setSeoMeta } from './utils/seo';
 import Layout from './components/Layout';
+import CookieConsent from './components/CookieConsent';
+import { trackPageView } from './utils/tracking';
+
+/** Sends one page view per in-app navigation (the SPA never reloads the page). */
+function RouteTracker() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    trackPageView(pathname + search);
+  }, [pathname, search]);
+  return null;
+}
 
 function NotFoundPage() {
   useEffect(() => {
@@ -101,6 +113,8 @@ export default function App() {
   return (
     <StoreProvider>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <RouteTracker />
+        <CookieConsent />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/category/:id" element={<CategoryPage />} />
@@ -116,6 +130,7 @@ export default function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/page/:slug" element={<DocumentPageView />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/faq" element={<FaqPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<LegacyRouteResolver />} />
         </Routes>

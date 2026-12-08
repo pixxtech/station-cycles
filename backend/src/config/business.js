@@ -12,7 +12,11 @@ export const BUSINESS = {
   street: '1 Upper Walthamstow Road',
   locality: 'Walthamstow, London',
   postcode: 'E17 3QG',
-  directions: 'Next to Wood Street railway station (Overground), Walthamstow. Bus 230 stops nearby.',
+  // Wording from the old site's Contact Us page.
+  directions: 'Just beside Wood Street train station (Liverpool Street to Chingford line). '
+    + 'By bus: route 230 from Walthamstow Central to the Wood Street stop in front of the shop. '
+    + 'By Tube: Walthamstow Central (Victoria line).',
+  parking: 'Drop off and pick up directly outside the shop during opening hours. Pay & display parking at the front of the shop.',
   phone: '020 8520 6988',
   phoneIntl: '+442085206988',
   whatsapp: '+44 7460 306205',

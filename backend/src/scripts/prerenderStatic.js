@@ -6,6 +6,7 @@ import Category from '../models/Category.js';
 import Product from '../models/Product.js';
 import DocumentPage from '../models/DocumentPage.js';
 import { BUSINESS } from '../config/business.js';
+import { sanitizeHtml } from '../utils/safeHtml.js';
 import {
   categorySeoMeta,
   categorySeoPath,
@@ -21,6 +22,10 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://www.stationbicycles.co.uk').replace(/\/$/, '');
 const DIST_DIR = path.resolve(process.cwd(), '../frontend/dist');
+// Catalogue images are served by the API host (old /images/uploads addresses redirect there).
+const API_URL = (process.env.PUBLIC_API_URL || 'https://api.stationbicycles.co.uk').replace(/\/$/, '');
+const FAQ_FILE = path.resolve(process.cwd(), '../frontend/src/data/faq.json');
+const FAQ_PATH = '/faq/';
 const REVIEWS_DOC_ID = 112; // /customer-review/info_112.html
 const REDIRECTS_FILE = new URL('../data/legacyRedirects.json', import.meta.url);
 const REDIRECT_MARKER = '  # LEGACY-REDIRECTS';
@@ -53,7 +58,7 @@ function renderPage(template, { title, description, keywords, canonicalUrl, ogIm
   const extraHead = [
     canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />` : '',
     ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}" />` : '',
-    jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''
+    ...(jsonLd ? [].concat(jsonLd).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`) : [])
   ].filter(Boolean).join('\n    ');
 
   if (extraHead) {
@@ -88,8 +93,39 @@ async function run() {
   const childrenOf = (legacyId) => cats.filter((c) => c.parentLegacyId === legacyId && c.legacyCatId);
   const productsIn = (legacyId) => prods.filter((p) => (p.legacyCatIds || []).includes(legacyId) && p.legacyProductId);
   const catByLegacyId = new Map(allCats.map((c) => [c.legacyCatId, c]));
+  const isUpload = (src) => /^\/?(images\/uploads|uploads)\//i.test(src);
+  const imageUrl = (img) => {
+    if (!img) return undefined;
+    if (/^https?:/i.test(img)) return img;
+    const rel = img.startsWith('/') ? img : (isUpload(img) ? `/${img}` : `/images/uploads/${img}`);
+    return `${API_URL}${encodeURI(decodeURI(rel))}`;
+  };
+  // Full stored page text (not just a summary), cleaned of scripts, iframes and styling.
+  const richHtml = (html) => sanitizeHtml(html, {
+    resolveImage: (src) => (isUpload(src) ? `${API_URL}/${src.replace(/^\//, '')}` : src)
+  });
+  const catChain = (legacyId) => {
+    const chain = [];
+    const seen = new Set();
+    let c = catByLegacyId.get(legacyId);
+    while (c && !seen.has(c.legacyCatId)) {
+      seen.add(c.legacyCatId);
+      chain.unshift(c);
+      c = c.parentLegacyId ? catByLegacyId.get(c.parentLegacyId) : null;
+    }
+    return chain;
+  };
+  const breadcrumbLd = (items) => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', url: `${SITE_URL}/` }, ...items].map((it, i) => ({
+      '@type': 'ListItem', position: i + 1, name: it.name, item: it.url
+    }))
+  });
+  const chainCrumbs = (legacyId) => catChain(legacyId).map((c) => ({ name: c.name, url: absolute(categorySeoPath(c)) }));
   const visitUsHtml = `<section><h2>Visit ${escapeHtml(BUSINESS.name)}</h2>`
     + `<p>${escapeHtml(BUSINESS.street)}, ${escapeHtml(BUSINESS.locality)} ${escapeHtml(BUSINESS.postcode)}. ${escapeHtml(BUSINESS.directions)}</p>`
+    + `<p>${escapeHtml(BUSINESS.parking)}</p>`
     + `<p>Phone: <a href="tel:${BUSINESS.phoneIntl}">${BUSINESS.phone}</a> · WhatsApp: ${escapeHtml(BUSINESS.whatsapp)} · Email: <a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a></p>`
     + `<ul>${BUSINESS.hours.map(([d, h]) => `<li>${escapeHtml(d)}: ${escapeHtml(h)}</li>`).join('')}</ul></section>`;
   let count = 0;
@@ -103,13 +139,14 @@ async function run() {
     const relPath = `cat_${c.legacyCatId}.html`;
     const canonicalUrl = absolute(categorySeoPath(c));
     const meta = categorySeoMeta(c, legacyCats);
-    const intro = stripTags(c.description || c.metaDesc).slice(0, 300);
+    const introHtml = richHtml(c.description) || (c.metaDesc ? `<p>${escapeHtml(stripTags(c.metaDesc))}</p>` : '');
     const subCats = childrenOf(c.legacyCatId);
     const catProducts = productsIn(c.legacyCatId);
     const html = renderPage(template, {
       ...meta,
       canonicalUrl,
-      bodyHtml: `<main><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(intro)}</p>`
+      jsonLd: breadcrumbLd(chainCrumbs(c.legacyCatId)),
+      bodyHtml: `<main><h1>${escapeHtml(c.name)}</h1><div>${introHtml}</div>`
         + (subCats.length ? `<ul>${subCats.map((s) => `<li>${link(categorySeoPath(s), s.name)}</li>`).join('')}</ul>` : '')
         + (catProducts.length ? `<ul>${catProducts.map((p) => `<li>${link(productSeoPath(p), p.name)} – £${Number(priceOf(p) || 0).toFixed(2)}</li>`).join('')}</ul>` : '')
         + '</main>'
@@ -127,9 +164,12 @@ async function run() {
     const meta = productSeoMeta(p, legacyCats);
     const finalPrice = p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price;
     const desc = stripTags(p.metaDesc || p.description || `${p.name} available at Station Bicycles.`).slice(0, 300);
-    const ogImage = p.image
-      ? (p.image.startsWith('http') ? p.image : `${SITE_URL}${p.image.startsWith('/') ? p.image : `/images/uploads/${p.image}`}`)
-      : undefined;
+    const ogImage = imageUrl(p.image);
+    // Availability is only stated where the shop tracks stock; otherwise it is left out (never guessed).
+    let availability;
+    if (p.purchasable === false || (p.useStockLevel && p.stockLevel <= 0)) availability = 'https://schema.org/OutOfStock';
+    else if (p.useStockLevel && p.stockLevel > 0) availability = 'https://schema.org/InStock';
+    const primaryCat = catByLegacyId.get(p.primaryLegacyCatId);
 
     const jsonLd = {
       '@context': 'https://schema.org',
@@ -142,19 +182,24 @@ async function run() {
         '@type': 'Offer',
         priceCurrency: 'GBP',
         price: Number(finalPrice || 0).toFixed(2),
-        availability: p.purchasable === false || (p.useStockLevel && p.stockLevel <= 0)
-          ? 'https://schema.org/OutOfStock'
-          : 'https://schema.org/InStock',
-        url: canonicalUrl
+        ...(availability ? { availability } : {}),
+        itemCondition: /used|second ?hand|refurb/i.test(`${p.bikeType || ''} ${primaryCat?.name || ''}`)
+          ? 'https://schema.org/UsedCondition'
+          : undefined,
+        url: canonicalUrl,
+        seller: { '@id': `${SITE_URL}/#store` }
       }
     };
+    if (!jsonLd.offers.itemCondition) delete jsonLd.offers.itemCondition;
+    const productCrumbs = breadcrumbLd([...(primaryCat ? chainCrumbs(primaryCat.legacyCatId) : []), { name: p.name, url: canonicalUrl }]);
+    const descHtml = richHtml(p.description) || `<p>${escapeHtml(desc)}</p>`;
 
     const html = renderPage(template, {
       ...meta,
       canonicalUrl,
       ogImage,
-      jsonLd,
-      bodyHtml: `<main><h1>${escapeHtml(p.name)}</h1><p>Price: £${Number(finalPrice || 0).toFixed(2)}</p><p>${escapeHtml(desc)}</p>`
+      jsonLd: [jsonLd, productCrumbs],
+      bodyHtml: `<main><h1>${escapeHtml(p.name)}</h1><p>Price: £${Number(finalPrice || 0).toFixed(2)}</p><div>${descHtml}</div>`
         + (catByLegacyId.get(p.primaryLegacyCatId) ? `<p>Category: ${link(categorySeoPath(catByLegacyId.get(p.primaryLegacyCatId)), catByLegacyId.get(p.primaryLegacyCatId).name)}</p>` : '')
         + `<p>Available at ${escapeHtml(BUSINESS.name)}, ${escapeHtml(BUSINESS.street)}, ${escapeHtml(BUSINESS.locality)} ${escapeHtml(BUSINESS.postcode)} · ${BUSINESS.phone}</p></main>`
     });
@@ -168,6 +213,7 @@ async function run() {
     const desc = stripTags(d.metaDesc || d.content || d.title).slice(0, 300);
     const { title, description, keywords } = docSeoMeta(d);
     const canonicalUrl = absolute(docSeoPath(d));
+    const docBody = `<div>${richHtml(d.content) || `<p>${escapeHtml(desc)}</p>`}</div>`;
 
     if (d.legacyDocId) {
       const relPath = `info_${d.legacyDocId}.html`;
@@ -181,7 +227,7 @@ async function run() {
         description,
         keywords,
         canonicalUrl,
-        bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1><p>${escapeHtml(desc)}</p>${reviewsHtml}</main>`
+        bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1>${docBody}${reviewsHtml}</main>`
       });
       fs.writeFileSync(path.join(DIST_DIR, relPath), html, 'utf8');
       sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`);
@@ -195,7 +241,7 @@ async function run() {
         description,
         keywords,
         canonicalUrl,
-        bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1><p>${escapeHtml(desc)}</p></main>`
+        bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1>${docBody}</main>`
       });
       fs.writeFileSync(path.join(pageDir, 'index.html'), html, 'utf8');
       if (!d.legacyDocId) sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`);
@@ -219,9 +265,31 @@ async function run() {
       + `<section><h2>Products Offered</h2><ul>${topCats.map((c) => `<li>${link(categorySeoPath(c), c.name)}`
         + (childrenOf(c.legacyCatId).length ? `<ul>${childrenOf(c.legacyCatId).map((s) => `<li>${link(categorySeoPath(s), s.name)}</li>`).join('')}</ul>` : '')
         + '</li>').join('')}</ul></section>`
-      + `<section><h2>Information</h2><ul>${infoDocs.map((d) => `<li>${link(docSeoPath(d), d.title)}</li>`).join('')}</ul></section></main>`
+      + `<section><h2>Information</h2><ul>${infoDocs.map((d) => `<li>${link(docSeoPath(d), d.title)}</li>`).join('')}`
+      + `<li>${link(FAQ_PATH, 'Frequently Asked Questions')}</li></ul></section></main>`
   });
   fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeHtml, 'utf8');
+  count++;
+
+  // FAQ page -> faq/index.html (answers only from the shop's own pages; see frontend/src/data/faq.json).
+  const faq = JSON.parse(fs.readFileSync(FAQ_FILE, 'utf8'));
+  const faqUrl = `${SITE_URL}${FAQ_PATH}`;
+  fs.mkdirSync(path.join(DIST_DIR, 'faq'), { recursive: true });
+  fs.writeFileSync(path.join(DIST_DIR, 'faq', 'index.html'), renderPage(template, {
+    title: faq.title,
+    description: faq.description,
+    keywords: '',
+    canonicalUrl: faqUrl,
+    jsonLd: [{
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      url: faqUrl,
+      mainEntity: faq.items.map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } }))
+    }, breadcrumbLd([{ name: 'Frequently Asked Questions', url: faqUrl }])],
+    bodyHtml: `<main><h1>Frequently Asked Questions</h1>${faq.items.map((it) => `<section><h2>${escapeHtml(it.q)}</h2><p>${escapeHtml(it.a)}</p>`
+      + (it.links?.length ? `<p>${it.links.map((l) => link(l.href, l.text)).join(' · ')}</p>` : '') + '</section>').join('')}</main>`
+  }), 'utf8');
+  sitemapUrls.push(`<url><loc>${faqUrl}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`);
   count++;
 
   // llms.txt: a plain summary that AI assistants (ChatGPT, Claude, Gemini, Perplexity) can read directly.
@@ -234,7 +302,12 @@ async function run() {
     `Address: ${BUSINESS.street}, ${BUSINESS.locality} ${BUSINESS.postcode}, United Kingdom. ${BUSINESS.directions}`,
     `Phone: ${BUSINESS.phone} · WhatsApp: ${BUSINESS.whatsapp} · Email: ${BUSINESS.email}`,
     `Opening hours: ${BUSINESS.hours.map(([d, h]) => `${d} ${h}`).join('; ')}.`,
+    `Parking: ${BUSINESS.parking}`,
     `Google Maps and reviews: ${BUSINESS.googleMapsUrl}`,
+    '',
+    '## Frequently asked questions',
+    ...faq.items.flatMap((it) => [`### ${it.q}`, it.a, '']),
+    `Full FAQ: ${faqUrl}`,
     '',
     '## Shop categories',
     ...topCats.map((c) => `- [${c.name}](${absolute(categorySeoPath(c))})`),
