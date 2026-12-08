@@ -183,7 +183,9 @@ async function runImport() {
       popularity: Number(r[11] || 0),
       salePrice: Number(r[12] || 0),
       stockLevel: Number(r[13] || 0),
-      purchasable: Number(r[14] ?? 1) === 1,
+      // The old site's template ignored CubeCart's `purchasable` column (archived pages show "Add to Cart" on
+      // products where it is 0), so every imported product starts purchasable. Staff can switch it off in the admin.
+      purchasable: true,
       stockWarn: Number(r[15] || 0),
       useStockLevel: Number(r[16] || 0) === 1,
       digital: Number(r[17] || 0) === 1,
