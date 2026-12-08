@@ -26,6 +26,10 @@ ErrorDocument 404 /index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Search Console ownership files are served as-is on every host and protocol (no redirect),
+  # so the existing property (http://stationbicycles.co.uk/) stays verified after the move.
+  RewriteRule ^google[0-9a-f]+\.html$ - [L]
+
   # One address for Google: https://www.stationbicycles.co.uk (the host the old site was indexed on).
   # Only the main domain is touched; new.stationbicycles.co.uk and api.stationbicycles.co.uk are left alone.
   RewriteCond %{HTTP_HOST} ^stationbicycles\.co\.uk$ [NC]
