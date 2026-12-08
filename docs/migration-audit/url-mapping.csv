@@ -1,4 +1,4 @@
-type,id,old_path,new_path,status,redirect_to,first_seen,last_seen,last_http_status,path_variants,query_variants,priority
+type,id,old_path,new_path,status_hint,redirect_to,first_seen,last_seen,last_http_status,path_variants,query_variants,priority
 info,5,/about-us/info_5.html,/about-us/info_5.html,SAME_URL,,20120510,20220327,200,1,2,OK
 cat,52,/accessories-cat-2/cat_52.html,/accessories-cat-2/cat_52.html,SAME_URL,,20160820,20160820,200,1,0,OK
 prod,1554,/accessories/alpha-plus-fp-808-pedal-black/prod_1554.html,/accessories/alpha-plus-fp-808-pedal-black/prod_1554.html,SAME_URL,,20250615,20250711,200,1,2,OK
