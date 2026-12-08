@@ -1,8 +1,8 @@
 ---
 deployment:
   tasks:
-    # All logic is in deploy/cpanel-deploy.sh. The existing cPanel clone deploys STAGING
-    # (new.stationbicycles.co.uk + /home/leabridg/staging-api-app). A clone whose folder name contains
-    # "production" deploys production only when ~/station-production-deploy.conf exists.
+    # All logic is in deploy/cpanel-deploy.sh. The CHECKED-OUT BRANCH decides the target:
+    #   production     -> /home/leabridg/stationbicycles.co.uk + /home/leabridg/station-api-app
+    #   any other      -> new.stationbicycles.co.uk + /home/leabridg/staging-api-app
     # api.stationbicycles.co.uk is never deployed to.
     - /bin/bash deploy/cpanel-deploy.sh
