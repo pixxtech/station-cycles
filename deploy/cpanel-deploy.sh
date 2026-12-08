@@ -52,5 +52,15 @@ echo "Deploying $TARGET: frontend -> $FRONTEND_PATH, API -> $BACKEND_PATH"
 /bin/cp -rf backend/loader.cjs backend/package.json backend/package-lock.json backend/src "$BACKEND_PATH/"
 /bin/cp -rf "$DIST"/* "$FRONTEND_PATH/"
 /bin/cp -f "$DIST/.htaccess" "$FRONTEND_PATH/"
+
+# Remove shop pages (cat_N / prod_N / info_N .html) left from an earlier build. Without this a product
+# the shop has deleted keeps answering 200 with its old page instead of 404. Only files with exactly
+# that generated name pattern are touched, and only when the new build does not contain them.
+PRUNED=0
+while IFS= read -r -d '' f; do
+  rel="${f#"$FRONTEND_PATH"/}"
+  if [ ! -f "$DIST/$rel" ]; then /bin/rm -f -- "$f"; PRUNED=$((PRUNED + 1)); fi
+done < <(find "$FRONTEND_PATH" -type f -regextype posix-extended -regex '.*/(cat|prod|info)_[0-9]+\.html' -print0)
+echo "Removed $PRUNED stale shop pages from earlier builds."
 /bin/touch "$BACKEND_PATH/tmp/restart.txt"
 echo "Done."

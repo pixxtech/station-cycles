@@ -66,3 +66,25 @@ The 6 administrator accounts created in the new admin (including product-only st
 1. **Staging first:** rebuild `station_bicycles_staging` from the test import, with customers masked and the current staging admins kept. Re-run the full test suite. You review it on new.stationbicycles.co.uk.
 2. **Production (⛔ approval):** create a **new** database `station_live_20261207` from the same import, plus the 6 current admins and the store settings. Production uses it by pointing `MONGODB_URI` at it. `station_bicycles` stays untouched as the rollback copy, and it is backed up (`station_bicycles-2026-12-08T14-24-52-026Z`).
 3. Rebuild the production frontend from the new database (prerender, sitemap, redirects), and re-check the 73 legacy redirects against the new categories.
+
+## Step 1 result: staging refreshed (8 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Data | 878 products, 225 categories, 19 pages, 40 banners, 108 reviews |
+| Customers | 2,221, all masked (0 real email/name/phone/address) |
+| Admins | `armghan3071, esha, kamransb, saeedbaig, sam, shiva`. The 4 older staging-only admins are gone. Store settings kept |
+| Site | 1,097 pages, sitemap 1,078 URLs, 14 active 301s (59 of the 73 legacy redirects are no longer needed because the real pages exist again) |
+| Garbled image names | 72 renamed on the server, 0 skipped |
+| Images | 861/862 load. The one failure was "BULK Alloy 170mm L/H Crank – Black": its path said `Bike services /`, but the file is in `Bike services/`. Fixed in staging, and it must be repeated in Step 2 |
+| Order + emails | Pending/Unpaid, idempotent; 4 emails sent first attempt, all redirected to the test inbox. Test data deleted |
+| Old URLs | 1,197/1,757 as expected. **560 answer 200 instead of 404**: these are pages left over from the previous build of products and categories the shop deleted. `deploy/cpanel-deploy.sh` now prunes them; this needs one staging deploy and a re-check |
+
+For your review:
+- `cat_289` now redirects to the Repair/Services page, because its old target `cat_187` is hidden in the new data and returns 404.
+- 3 pages live in 2025 were deleted by the shop: `cat_106`, `cat_185`, `prod_299`.
+- 78 post-May-2024 addresses are not in the June data.
+- 565 deleted products return 404. Redirects to their categories are optional.
+- 10 old category pictures (2011–12) are missing.
+- Review author names are kept as published.
+- Phone 020 8520 6988 vs 7557.

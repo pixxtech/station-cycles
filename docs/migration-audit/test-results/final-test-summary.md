@@ -1,44 +1,220 @@
 # Final test suite: staging
 
-Run 2026-12-08T14:05:51.565Z against https://new.stationbicycles.co.uk and https://staging-api.stationbicycles.co.uk.
+Run 2026-12-08T15:32:57.963Z against https://new.stationbicycles.co.uk and https://staging-api.stationbicycles.co.uk.
 
 | Group | Pass | Fail |
 |---|---|---|
-| old-url | 1750 | 7 |
+| old-url | 1197 | 560 |
 | redirect-homepage | 1 | 0 |
-| image | 1205 | 16 |
+| image | 861 | 1 |
 | image-legacy-path | 1 | 0 |
 | security-api | 9 | 0 |
 | security-site | 4 | 0 |
 | api | 1 | 0 |
 | site | 2 | 0 |
-| isolation | 5 | 1 |
+| isolation | 6 | 0 |
 | seo | 3 | 0 |
 
 ## Failures
 
-- **old-url** /accessories/carrier-racks/m-wave-racky-baseplate-carrier-plate/prod_1908.html: expected 301 -> /accessories/carriers-and-parts/cat_100.html, got 301 -> /accessories/car-racks/cat_83.html (200)
-- **old-url** /accessories/gloves/cat_270.html: expected 301 -> /accessories/cat_123.html, got 301 -> /summer-deals/gloves/cat_217.html (404)
-- **old-url** /accessories/gloves/madison-freewheel-mitts/prod_1789.html: expected 301 -> /accessories/cat_123.html, got 301 -> /summer-deals/gloves/cat_217.html (404)
-- **old-url** /accessories/gloves/oxford-bright-gloves-3-0-black/prod_1924.html: expected 301 -> /accessories/cat_123.html, got 301 -> /summer-deals/gloves/cat_217.html (404)
-- **old-url** /brakes-and-components/brakes-pads/cat_278.html: expected 301 -> /parts/disc-brake-pads/cat_222.html, got 301 -> /parts/breaks-and-parts/cat_11.html (200)
-- **old-url** /cycle-security-pledge/info_114.html: expected 404, got 301
-- **old-url** /gift-voucher/cat_290.html: expected 404, got 301
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/all%20/British%20Eagle%20Verona%2026%E2%80%9D%20Ladies%20Mountain%20Bike.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/all%20/Mongoose%20Rockadile%2026%E2%80%9D%20Mountain%20Ladies%20Bike%201.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/all%20/Peugeot%20Red%20Formula%2026%E2%80%9D%20Mountain%20Ladies%20Bike.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/00000/Used%20Specialized%2026%E2%80%9D%20Mountain%20Bike.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0002.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0003.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0008.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0006.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0023.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0032.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0035.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/bikes/HPIM0047.JPG: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/ELECTRIC%20BIKES/Commute%20Ex%20Gents%202020%2019%E2%80%9D%20inches.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/ELECTRIC%20BIKES/Commute%20Ex%20Ladies%202020%2015%E2%80%9D%20Electric%20Bike.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/ELECTRIC%20BIKES/Commute%20Ex%20Ladies%202020%2017%E2%80%9D%20Electric%20Bike.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **image** https://staging-api.stationbicycles.co.uk/images/uploads/ELECTRIC%20BIKES/Commute%20Ex%20Gents%202020%2021%E2%80%9D%20inches.jpg: expected 200 image/*, got 404 text/plain; charset=utf-8
-- **isolation** API X-Robots-Tag: expected noindex, got 
-
+- **old-url** /accessories/baskets/adie-basket-wicker-18-d-shape/prod_62.html: expected 404, got 200
+- **old-url** /accessories/baskets/wicker-basket-with-holder/prod_82.html: expected 404, got 200
+- **old-url** /accessories/bells/adie-bell-funny-faces/prod_68.html: expected 404, got 200
+- **old-url** /accessories/bells/bells-kids/prod_67.html: expected 404, got 200
+- **old-url** /accessories/bicycle-mirror/cat_224.html: expected 404, got 200
+- **old-url** /accessories/car-racks/3-bike-rack/prod_318.html: expected 404, got 200
+- **old-url** /accessories/car-racks/bike-rack/prod_317.html: expected 404, got 200
+- **old-url** /accessories/carriers-and-parts/cat_100.html: expected 404, got 200
+- **old-url** /accessories/child-seats/cat_6.html: expected 404, got 200
+- **old-url** /accessories/grips/etc-grip-comfort/prod_69.html: expected 404, got 200
+- **old-url** /accessories/grips/etc-grip-comfort/prod_72.html: expected 404, got 200
+- **old-url** /special-offers/helmets/bell-helmet/prod_257.html: expected 404, got 200
+- **old-url** /accessories/helmets/bell-helmet/prod_259.html: expected 404, got 200
+- **old-url** /accessories/helmets/canyon-cougar/prod_262.html: expected 404, got 200
+- **old-url** /accessories/helmets/cat_92.html: expected 404, got 200
+- **old-url** /summer-deals/helmets/oxford-helmet/prod_417.html: expected 404, got 200
+- **old-url** /winter-deals/helmets/oxford-yellow-f15-helmet/prod_414.html: expected 404, got 200
+- **old-url** /accessories/lights/alpha-plus-ap58f-led-front-light/prod_1479.html: expected 404, got 200
+- **old-url** /accessories/lights/blinder-arc-1-7/prod_696.html: expected 404, got 200
+- **old-url** /accessories/lights/double-led-cycle-light-set/prod_207.html: expected 404, got 200
+- **old-url** /accessories/lights/etc-5-led-beamer-3-led-light-set/prod_545.html: expected 404, got 200
+- **old-url** /accessories/lights/etc-fr12-silicone-twinset-light/prod_1696.html: expected 404, got 200
+- **old-url** /accessories/lights/etc-sarin-30-lumen-lightset/prod_1698.html: expected 404, got 200
+- **old-url** /accessories/lights/etc-slatwall-display-for-lighting/prod_1191.html: expected 404, got 200
+- **old-url** /lights/light-sets/etc-superbright-mini-twin-set-lights/prod_1190.html: expected 404, got 200
+- **old-url** /lights/light-sets/fr45-lightset-f30-front/r15-rear/prod_1189.html: expected 404, got 200
+- **old-url** /lights/light-sets/halogen-bulb-light-set/prod_208.html: expected 404, got 200
+- **old-url** /accessories/lights/oxford-brightspot-usb-lightset/prod_1699.html: expected 404, got 200
+- **old-url** /lights/light-sets/torch-0-5w-bright-led-light-set/prod_135.html: expected 404, got 200
+- **old-url** /lights/light-sets/torch-3-ultra-bright-led-light-pair/prod_140.html: expected 404, got 200
+- **old-url** /lights/light-sets/torch-3-ultra-bright-led-light-rear-and-front-led-head-light/prod_139.html: expected 404, got 200
+- **old-url** /lights/light-sets/torch-4244/prod_412.html: expected 404, got 200
+- **old-url** /lights/light-sets/torch-light-set-9x-9-led/prod_74.html: expected 404, got 200
+- **old-url** /lights/light-sets/torch-light-set-bright-0-5w-1-led/prod_75.html: expected 404, got 200
+- **old-url** /accessories/masks/oxford-mask/prod_1128.html: expected 404, got 200
+- **old-url** /accessories/mudguards/crud-road-racer-mudguards/prod_471.html: expected 404, got 200
+- **old-url** /accessories/mudguards/etc-m/guard-700c-qr-black/prod_66.html: expected 404, got 200
+- **old-url** /accessories/muti-tool/weldtite-cyclo-glass-nylon-reinforced-tyre-levers-30pk/prod_1168.html: expected 404, got 200
+- **old-url** /tools/oil-lube/brunox-lub-cor-400ml-chain-lubricant-x-8/prod_1415.html: expected 404, got 200
+- **old-url** /accessories/phone-holder/hino-076-mobile-phone-holder-for-bicycles/prod_1386.html: expected 404, got 200
+- **old-url** /accessories/pumps/beto-1-way-alloy-mtb-mini-pump-with-gauge/prod_1167.html: expected 404, got 200
+- **old-url** /accessories/pumps/beto-pump-mini-sv/pv-2-way-t/lock-aly/prod_56.html: expected 404, got 200
+- **old-url** /accessories/pumps/topeak-road-morpha-g-pump/prod_1625.html: expected 404, got 200
+- **old-url** /accessories/pumps/track-pump-plastic/prod_654.html: expected 404, got 200
+- **old-url** /tools/pumps/xlc-road-bike-mini-alloy-pump/prod_655.html: expected 404, got 200
+- **old-url** /accessories/saddlebags/saddle-bags/prod_380.html: expected 404, got 200
+- **old-url** /bicycle-repair-and-maintenance/cat_187.html: expected 404, got 200
+- **old-url** /bicycles-by-brand/powa-byke/f200-folding-electric-bike/prod_1236.html: expected 404, got 200
+- **old-url** /bicycles-by-brand/powa-byke/mbm-metis-mtb-14-5ah-522wh-e-bike/prod_1239.html: expected 404, got 200
+- **old-url** /bicycles-by-brand/powa-byke/pulse-ladies-electric-bike-26-/prod_1241.html: expected 404, got 200
+- **old-url** /bicycles-by-brand/powa-byke/westminster-w100-low-step-pedelec/prod_1235.html: expected 404, got 200
+- **old-url** /bicycles-by-type/classic-bicycles/dawes-cambridge-plum/prod_1042.html: expected 404, got 200
+- **old-url** /bicycles-by-type/folding-bicycles/tern-verge-p10/prod_1095.html: expected 404, got 200
+- **old-url** /bicycles-by-type/hybrid-bicycles/claudbutlet-ladies-hybrid/prod_486.html: expected 404, got 200
+- **old-url** /bicycles-by-type/mountain-bicycles/trek-a10/prod_268.html: expected 404, got 200
+- **old-url** /bicycles-by-type/new-single-speed-cycles/create-single-speed-bike/prod_586.html: expected 404, got 200
+- **old-url** /bicycles-by-type/new-single-speed-cycles/dawes-single-speed-road-bike/prod_600.html: expected 404, got 200
+- **old-url** /bicycles-by-type/new-single-speed-cycles/grey-custom-build-s/s/prod_371.html: expected 404, got 200
+- **old-url** /bicycles-by-type/new-single-speed-cycles/mbk-single-speed-road-bike/prod_476.html: expected 404, got 200
+- **old-url** /bicycles-by-type/new-single-speed-cycles/single-speed-road-bike/prod_735.html: expected 404, got 200
+- **old-url** /bicycles-by-type/new-single-speed-cycles/single-speed-road-bike-for-sale/prod_721.html: expected 404, got 200
+- **old-url** /bicycles-by-type/road-racing-bicycles/tiger-tr50/prod_1119.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/elswick-26a-a-a-city-traditional-style-electric-bike/prod_972.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/falcon-spark-26-electric-hybrid-bike/prod_970.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/falcon-turbine-27-5a-a-a-electric-bike/prod_969.html: expected 404, got 200
+- **old-url** /electric-bicycles/emu-classic-crossbar-electric-bike/prod_1251.html: expected 404, got 200
+- **old-url** /electric-bicycles/furtivoo-super-lightweight-e-bike/prod_1242.html: expected 404, got 200
+- **old-url** /electric-bicycles/nova-28-road-bike/prod_1243.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/city-mixte/prod_1230.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/city-plus/prod_1231.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/commute-ex-gents-19a-a-a-inches/prod_981.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/commute-ex-ladies-17a-a-a-inches/prod_984.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/commute-int-15a-a-a-blue-electric-bike-2020/prod_989.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/commute-int-15a-a-a-yellow-e-bike-2020/prod_990.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/commute-int-20a-a-a-yellow-e-bike-2020/prod_991.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/emu-step-through-electric-bike/prod_1250.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/fold-electric-bike-2020/prod_985.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/fold-low-step-electric-bike-2020/prod_986.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/step-nx-26-x16-electric-bike-2020/prod_988.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/step-nx-700c-18-electric-bike-2020/prod_987.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/trail-destroyer-e-mtb-electric-bike-2020/prod_992.html: expected 404, got 200
+- **old-url** /electric-bikes-e-bikes-range-/turbo-txnueeveuno-electric-bike/prod_1711.html: expected 404, got 200
+- **old-url** /fixed-or-single-speed/cat_31.html: expected 404, got 200
+- **old-url** /frames/cat_7.html: expected 404, got 200
+- **old-url** /wheels/wheels-standard/cat_8.html: expected 404, got 200
+- **old-url** /wheels/wheels-disk/cat_9.html: expected 404, got 200
+- **old-url** /helmets/cbc-helmet/cat_209.html: expected 404, got 200
+- **old-url** /parts/hubs-and-parts/cat_26.html: expected 404, got 200
+- **old-url** /used-bicycles/used-bikes/ridgeback-mx24-kids-bike/prod_781.html: expected 404, got 200
+- **old-url** /lights/light-sets/etc-fr700-lightset/prod_1448.html: expected 404, got 200
+- **old-url** /lights/light-sets/knog-frog-strobe-twin-pack/prod_1382.html: expected 404, got 200
+- **old-url** /mountain-bikes/ladies-mountain-bikes/cat_107.html: expected 404, got 200
+- **old-url** /used-bicycles/used-bikes/salcano-alloy-6061-front-rear-suspension-bike/prod_807.html: expected 404, got 200
+- **old-url** /our-bikes/used-bikes/btwin-mountain/prod_859.html: expected 404, got 200
+- **old-url** /used-bicycles/used-bikes/carrera-valour-men-39-s-mountain-bike/prod_809.html: expected 404, got 200
+- **old-url** /mountain-bikes/men-39-s-mountain-bikes/carrera-valour-mountain-bike-2011/prod_248.html: expected 404, got 200
+- **old-url** /mountain-bikes/man-39-s-mountain-bikes/cat_106.html: expected 404, got 200
+- **old-url** /used-bicycles/used-bikes/d/s-mountain-buke/prod_852.html: expected 404, got 200
+- **old-url** /our-bikes/used-bikes/monty-ky8-lightweight-mountain-bike-for-8-to-10-year-kids/prod_977.html: expected 404, got 200
+- **old-url** /mountain-bikes/men-39-s-mountain-bikes/ridgeback-mx25/prod_210.html: expected 404, got 200
+- **old-url** /our-bikes/used-bikes/specialized-hardrock-mountain-bike/prod_805.html: expected 404, got 200
+- **old-url** /used-bicycles/used-bikes/specialized-hardrock-mountain-bike/prod_975.html: expected 404, got 200
+- **old-url** /our-bikes/used-bikes/specialized-hardrock/prod_850.html: expected 404, got 200
+- **old-url** /used-bicycles/used-bikes/trek-series-mountain-lightweight-bike/prod_959.html: expected 404, got 200
+- **old-url** /our-bikes/used-bikes/universal-mtb-bike/prod_837.html: expected 404, got 200
+- **old-url** /used-bicycles/used-mountain-bicycles/fat-bike-26-large-light-weight/prod_1207.html: expected 404, got 200
+- **old-url** /new-mountain-cycles/men-39-s-mountain-bikes/tiger-warrior/prod_1122.html: expected 404, got 200
+- **old-url** /our-bikes/used-bikes/x-rated-mountain-bike/prod_995.html: expected 404, got 200
+- **old-url** /new-bicycles-by-brand/probike/python-rock-26-gents-shimano-18spd/prod_1206.html: expected 404, got 200
+- **old-url** /new-bicycles-by-type/new-bmx/shogun-bmx/prod_473.html: expected 404, got 200
+- **old-url** /new-bicycles-by-type/straight-bar-road-bikes/tiger-ghost/prod_579.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/apollo-cosmo-womens-hybrid-bike/prod_1359.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/brand-new-some-single-speed-road-bike/prod_875.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/challenge-26-inch-wheel-size-men-39-s-mountain-bike/prod_1326.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/claud-butler-urban-lightweight-hybrid-bike/prod_1331.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/diamondback-mountain-bike/prod_1298.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/falcon-24-inch-bike-for-9-12-year-old-kids/prod_1324.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/halfords-old-school-road-bike/prod_1378.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/marin-pioneer-trail-mountain-bike-for-sale/prod_1358.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/marin-san-rafael-hybrid-bike/prod_1362.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/raleigh-ladies-mountain-bike/prod_1329.html: expected 404, got 200
+- **old-url** /new-bicycles/used-bikes/teman-v9-single-speed-matt-black-bike/prod_1368.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/bmx/ammaco-bmx/prod_451.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/bmx/challange-bmx/prod_452.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/bmx/x-rated-bmx/prod_474.html: expected 404, got 200
+- **old-url** /our-bicycle/chelsea-bikes/cat_183.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/classic-vintage-and-dutch-bikes/peugeot-ladies-road-bike/prod_246.html: expected 404, got 200
+- **old-url** /our-bikes/dawes-carnaby/prod_779.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/ammaco-folda/prod_202.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/apollo-transition/prod_203.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/raleigh-evo-7/prod_327.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/raleigh-stowaway-ladies/prod_225.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/raleigh-swift/prod_205.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/raleigh-twenty/prod_253.html: expected 404, got 200
+- **old-url** /our-bicycle/forme/cat_176.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/cbr-city-sports-mens/prod_405.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/claud-buttler-explorer-300-mens/prod_159.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/claud-buttler-explorer-300-womens/prod_160.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/claud-buttler-urban-500/prod_359.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/dechatlon-triban/prod_351.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/hawk-woodland/prod_334.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/marin-kentfield/prod_349.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/peugeot-camaroue/prod_433.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/raleigh-oakland/prod_431.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/ridgeback-velocity/prod_313.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/ridgeback-velocity/prod_314.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-brand/tiger-cycles/tiger-town-and-country/prod_170.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/trek-trekking-700/prod_444.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/viking-urban-route/prod_161.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/viking-vitesse/prod_340.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/apollo-fs-26/prod_401.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/axe-pagan-d/sus/prod_436.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/c-bike/prod_328.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/careera-kraken/prod_154.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/carrera-vulcan/prod_300.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/decathlon-mans-mountain-bike/prod_516.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/garyfisher-tassajara/prod_440.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/giant-boulder-ladies/prod_301.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/giant-boulder-mountain-bike/prod_533.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/giant-boulder/prod_178.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/giant-boulder/prod_428.html: expected 404, got 200
+- **old-url** /our-bicycle/mountain-bikes/giant-hollywood/prod_299.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/giant-rock-se/prod_144.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/giant-terrago/prod_186.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/probike-diablo-gents-mountain-bike/prod_547.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/reflex-mtb/prod_329.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/reflex/prod_352.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/saracen-ikon/prod_153.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/scott-sub-30/prod_152.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/scott-yz4/prod_482.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/specialized-hardrock-comp/prod_326.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/specialized-hardrock/prod_345.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/sun-26-bmx/prod_398.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/terrain-snowdon/prod_363.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/trek-810/prod_346.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/trek-aluminum-4000/prod_209.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/mountain-bikes/trek-antilope-800/prod_348.html: expected 404, got 200
+- **old-url** /our-bicycle/pashley-cycles/cat_170.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/country-eagle-racer/prod_438.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/falcon-oxford-ladies-road-bike/prod_549.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/peugeot-racer/prod_466.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/peugeot-white-racer/prod_437.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/puch-24-racer/prod_447.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/raleigh-old-school-racer/prod_449.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/raleigh-racer/prod_279.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/raleigh-racer/prod_370.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/raleigh-racer/prod_448.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/racing-bikes/tiger-omega-road-bike/prod_169.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/classic-vintage-and-dutch-bikes/bsa-ladies/prod_324.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/classic-vintage-and-dutch-bikes/claud-butler-cambridge/prod_295.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/classic-vintage-and-dutch-bikes/mistral-ladies-classic/prod_422.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/classic-vintage-and-dutch-bikes/raleigh-cameo-vintage-ladies-bike-3-speed/prod_707.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/classic-vintage-and-dutch-bikes/real-classic-ladies-women-39-s-dutch-style-refurbished-bike/prod_754.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/dahon-speed-folding-bike/prod_484.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/folding-mountain-bike/prod_534.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/folding-bikes/giant-foling-bike/prod_649.html: expected 404, got 200
+- **old-url** /our-bikes/used-bikes/white-folding-bike/prod_894.html: expected 404, got 200
+- **old-url** /used-bicycles/used-bikes/action-hybrid-bike/prod_788.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/ammaco-high-ride/prod_432.html: expected 404, got 200
+- **old-url** /our-bikes/bikes-by-type/hybrid-bikes/ammaco-liberty/prod_531.html: expected 404, got 200
+- …and 361 more in final-test-results.csv
