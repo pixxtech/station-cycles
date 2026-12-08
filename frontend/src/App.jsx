@@ -112,7 +112,7 @@ function LegacyRouteResolver() {
 export default function App() {
   return (
     <StoreProvider>
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <RouteTracker />
         <CookieConsent />
         <Routes>
