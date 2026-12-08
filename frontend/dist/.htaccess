@@ -123,3 +123,26 @@ ErrorDocument 404 /index.html
   RewriteRule ^(?:.*/)?prod_1937\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
   RewriteRule ^(?:.*/)?prod_1938\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
   RewriteRule ^(?:.*/)?prod_1939\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+
+  # Homepage: the prerendered home.html, readable without JavaScript (Google, Bing and AI crawlers).
+  RewriteRule ^$ /home.html [L]
+
+  # Real files and folders (assets, images, prerendered pages) are served as-is.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Old CubeCart SEO URLs keep working at the same address (no redirect), e.g.
+  #   /accessories/helmets/cat_92.html  /about-us/info_5.html
+  # They show the prerendered page, whose canonical tag names the exact old URL.
+  # An id with no page falls through to the real 404 below.
+  RewriteCond %{REQUEST_URI} !^/(cat|prod|info)_[0-9]+\.html$ [NC]
+  RewriteRule ^(?:.*/)?(cat|prod|info)_([0-9]+)\.(?:php|html)$ /$1_$2.html [L,NC]
+
+  # Addresses handled by the React app (its own routes and old CubeCart script addresses).
+  RewriteRule ^(?:index\.php|category/[^/]+|product/[^/]+|search|cart|checkout|login|register|forgot-password|reset-password|account|contact|admin|admin/login)/?$ index.html [L,NC]
+  RewriteRule ^(?:.*/)?(?:tell_[0-9]+|_saleItems|search_[^/]+)(?:\.(?:html|php))?$ index.html [L,NC]
+
+  # Everything else does not exist: real 404 (served with the app's Page Not Found screen).
+  RewriteRule ^ - [R=404,L]
+</IfModule>

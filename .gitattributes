@@ -1,0 +1,2 @@
+# Server config files must keep Unix line endings
+.htaccess text eol=lf

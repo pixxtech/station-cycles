@@ -331,12 +331,23 @@ async function run() {
     };
     const redirects = JSON.parse(fs.readFileSync(REDIRECTS_FILE, 'utf8')).filter((r) => !existing[r.type].has(r.id));
     const rules = redirects.map((r) => `  RewriteRule ^(?:.*/)?${r.type}_${r.id}\\.(?:html|php)$ ${r.to} [R=301,L,NC]`);
-    let htaccess = fs.readFileSync(htaccessPath, 'utf8');
+    // Normalise line endings first: git on Windows may check the file out with CRLF, and a search for
+    // "\n\n" would then fail and cut off every rule after the redirect block.
+    const original = fs.readFileSync(htaccessPath, 'utf8').replace(/\r\n/g, '\n');
+    let htaccess = original;
     const start = htaccess.indexOf(REDIRECT_MARKER);
     if (start !== -1) {
+      const headerEnd = htaccess.indexOf('\n', htaccess.indexOf('\n', start) + 1);
       const blockEnd = htaccess.indexOf('\n\n', start);
-      const header = htaccess.slice(start, htaccess.indexOf('\n', htaccess.indexOf('\n', start) + 1));
+      if (headerEnd === -1 || blockEnd === -1) {
+        throw new Error('.htaccess: LEGACY-REDIRECTS block has no blank line after it; not modified.');
+      }
+      const header = htaccess.slice(start, headerEnd);
       htaccess = `${htaccess.slice(0, start)}${header}\n${rules.join('\n')}${htaccess.slice(blockEnd)}`;
+      // Safety: every rule after the redirect block must survive.
+      if (!htaccess.endsWith(original.slice(blockEnd)) || !htaccess.includes('RewriteRule ^ - [R=404,L]')) {
+        throw new Error('.htaccess: redirect insertion would truncate the file; not modified.');
+      }
       fs.writeFileSync(htaccessPath, htaccess, 'utf8');
     }
     console.log(`Added ${rules.length} redirects for old pages that no longer exist.`);
