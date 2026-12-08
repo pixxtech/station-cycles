@@ -37,6 +37,9 @@ function buildImageIndex(dir) {
 buildImageIndex(uploadsRoot);
 buildImageIndex(legacyUploadsRoot);
 
+// Behind HAW's LiteSpeed proxy set TRUST_PROXY=1 so rate limits see each visitor's own IP.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
@@ -98,7 +101,17 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'online', service: 'Station Bicycles MERN API' });
 });
 
+// A staging API must never appear in search results.
+const isStagingApi = (process.env.APP_ENV || '').trim().toLowerCase() === 'staging';
+if (isStagingApi) {
+  app.use((req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
+}
+
 app.get('/robots.txt', (req, res) => {
+  if (isStagingApi) return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
   const baseUrl = `${req.protocol}://${req.get('host')}`;
   res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${baseUrl}/sitemap.xml\n`);
 });

@@ -1,9 +1,29 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { useStore } from '../context/StoreContext';
 import { api, assetUrl } from '../services/api';
 import { trackPurchase } from '../utils/tracking';
+
+// One checkout reference per basket: if the same basket is submitted twice (double click, lost
+// connection, page reload), the server returns the first order instead of creating another.
+const CHECKOUT_KEY_STORAGE = 'sb_checkout_ref_v1';
+function newKey() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID().replace(/-/g, '');
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+}
+function checkoutKeyFor(cart) {
+  const fingerprint = JSON.stringify(cart.map((i) => [i.productId, i.quantity]));
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(CHECKOUT_KEY_STORAGE) || 'null');
+    if (saved?.fingerprint === fingerprint && saved.key) return saved.key;
+    const key = newKey();
+    sessionStorage.setItem(CHECKOUT_KEY_STORAGE, JSON.stringify({ fingerprint, key }));
+    return key;
+  } catch {
+    return newKey();
+  }
+}
 
 export function CartPage() {
   const { cart, cartTotal, updateCartQty, removeFromCart } = useStore();
@@ -97,14 +117,18 @@ export function CheckoutPage() {
   const [notes, setNotes] = useState('');
   const [orderDone, setOrderDone] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const inFlight = useRef(false);
 
   const shippingCost = deliveryMethod === 'Standard UK Delivery' && cartTotal < 100 ? 15 : 0;
 
   const placeOrder = async (e) => {
     e.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSubmitting(true);
     try {
       const res = await api.post('/orders', {
+        idempotencyKey: checkoutKeyFor(cart),
         customer,
         items: cart,
         deliveryMethod,
@@ -116,10 +140,12 @@ export function CheckoutPage() {
         trackPurchase(res.data.order);
         setOrderDone(res.data.order);
         clearCart();
+        try { sessionStorage.removeItem(CHECKOUT_KEY_STORAGE); } catch { /* ignore */ }
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Order failed');
+      alert(err.response?.data?.message || 'Order failed. Please try again, or call the shop.');
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   };

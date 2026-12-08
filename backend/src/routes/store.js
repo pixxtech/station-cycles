@@ -1,4 +1,7 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { queueContactEmail, queueBookingEmail } from '../services/notifications.js';
+import { isValidEmail } from '../utils/emailAddress.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
 import DocumentPage from '../models/DocumentPage.js';
@@ -19,6 +22,23 @@ import {
 } from '../utils/legacySeo.js';
 
 const router = express.Router();
+
+// Contact and booking forms send an email to the shop, so limit how often one connection can use them.
+const enquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many messages from this connection. Please call the shop or try again later.' }
+});
+
+async function notifyShop(queue, doc) {
+  try {
+    await queue(doc);
+  } catch (err) {
+    console.error('[email] could not queue enquiry email:', err.message);
+  }
+}
 const SPECIAL_OFFERS_CATEGORY_ID = 44;
 const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
 
@@ -394,15 +414,15 @@ router.get('/docs/:slugOrId', async (req, res, next) => {
 });
 
 // POST /api/store/service-booking
-router.post('/service-booking', async (req, res, next) => {
+router.post('/service-booking', enquiryLimiter, async (req, res, next) => {
   try {
     const { name, email, phone, bikeModel, servicePackage, preferredDate, notes } = req.body;
     if (
       typeof name !== 'string' || !name.trim() ||
-      typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-      typeof phone !== 'string' || !phone.trim()
+      !isValidEmail(email) ||
+      typeof phone !== 'string' || !/^[0-9+().\s-]{6,25}$/.test(phone.trim())
     ) {
-      return res.status(400).json({ success: false, message: 'Name, email, and phone are required.' });
+      return res.status(400).json({ success: false, message: 'Name, a valid email and a valid phone number are required.' });
     }
     for (const [field, value] of Object.entries({ bikeModel, servicePackage, preferredDate, notes })) {
       if (value !== undefined && typeof value !== 'string') {
@@ -418,6 +438,7 @@ router.post('/service-booking', async (req, res, next) => {
       preferredDate,
       notes
     });
+    await notifyShop(queueBookingEmail, booking);
     res.status(201).json({ success: true, booking });
   } catch (err) {
     next(err);
@@ -425,13 +446,13 @@ router.post('/service-booking', async (req, res, next) => {
 });
 
 // POST /api/store/contact
-router.post('/contact', async (req, res, next) => {
+router.post('/contact', enquiryLimiter, async (req, res, next) => {
   try {
     const { name, email, phone, subject, message } = req.body;
     if (
       typeof name !== 'string' || !name.trim() ||
-      typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-      typeof message !== 'string' || !message.trim()
+      !isValidEmail(email) ||
+      typeof message !== 'string' || !message.trim() || message.length > 5000
     ) {
       return res.status(400).json({ success: false, message: 'Name, email, and message are required.' });
     }
@@ -445,6 +466,7 @@ router.post('/contact', async (req, res, next) => {
       subject: subject?.trim() || '',
       message: message.trim()
     });
+    await notifyShop(queueContactEmail, entry);
     res.status(201).json({ success: true, inquiry: entry });
   } catch (err) {
     next(err);

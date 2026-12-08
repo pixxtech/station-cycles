@@ -16,6 +16,9 @@ import Review from '../models/Review.js';
 import User from '../models/User.js';
 import StoreSettings from '../models/StoreSettings.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
+import EmailOutbox from '../models/EmailOutbox.js';
+import { kickOutbox } from '../services/notifications.js';
+import { emailStatus } from '../services/email.js';
 import { isValidPassword } from '../utils/password.js';
 import {
   ADMIN_ACTIONS,
@@ -42,7 +45,8 @@ router.use((req, res, next) => {
     customers: 'customers',
     inquiries: 'inquiries',
     'newsletter-subscribers': 'newsletter',
-    users: 'administrators'
+    users: 'administrators',
+    'email-outbox': 'orders'
   };
   const moduleName = modules[section];
   if (!moduleName) {
@@ -1000,6 +1004,34 @@ router.put('/settings', async (req, res, next) => {
       { new: true, upsert: true, runValidators: true }
     );
     res.json({ success: true, settings });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Notification email log: status of every order/enquiry email, with manual retry.
+router.get('/email-outbox', async (req, res, next) => {
+  try {
+    const filter = {};
+    if (typeof req.query.status === 'string' && ['pending', 'sending', 'sent', 'failed', 'dead'].includes(req.query.status)) filter.status = req.query.status;
+    const emails = await EmailOutbox.find(filter).select('-text -html').sort({ createdAt: -1 }).limit(200).lean();
+    res.json({ success: true, config: emailStatus(), emails });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/email-outbox/:id/retry', async (req, res, next) => {
+  try {
+    if (!/^[0-9a-fA-F]{24}$/.test(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid id.' });
+    const email = await EmailOutbox.findOneAndUpdate(
+      { _id: req.params.id, status: { $in: ['failed', 'dead'] } },
+      { $set: { status: 'pending', nextAttemptAt: new Date(), attempts: 0, lastError: '' } },
+      { new: true }
+    ).select('-text -html');
+    if (!email) return res.status(409).json({ success: false, message: 'Only failed emails can be retried.' });
+    kickOutbox();
+    res.json({ success: true, email });
   } catch (err) {
     next(err);
   }

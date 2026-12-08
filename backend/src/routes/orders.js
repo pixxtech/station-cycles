@@ -1,58 +1,112 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { requireAuth } from '../middleware/auth.js';
+import { validateCustomer, validateItems, normaliseIdempotencyKey } from '../utils/orderRules.js';
+import { queueOrderEmails } from '../services/notifications.js';
 
 const router = express.Router();
 
-// POST /api/orders - Checkout (supports guest or logged-in user)
-router.post('/', async (req, res, next) => {
+const PAYMENT_METHODS = Order.schema.path('paymentMethod').enumValues;
+const DELIVERY_METHODS = Order.schema.path('deliveryMethod').enumValues;
+
+const checkoutLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many orders from this connection. Please call the shop or try again later.' }
+});
+
+// Emails are queued after the order is saved; a mail problem never fails the order itself.
+async function notify(order) {
   try {
-    const { customer, items, paymentMethod = 'Pay on Collection', deliveryMethod = 'Store Collection (Station)', notes = '', userId = null } = req.body;
-    if (!customer?.firstName || !customer?.email || !customer?.phone || !items?.length) {
-      return res.status(400).json({ success: false, message: 'Customer details and cart items are required.' });
+    await queueOrderEmails(order);
+  } catch (err) {
+    console.error(`[email] could not queue emails for ${order.orderNumber}:`, err.message);
+  }
+}
+
+// POST /api/orders - Checkout (supports guest or logged-in user)
+router.post('/', checkoutLimiter, async (req, res, next) => {
+  try {
+    const { paymentMethod = 'Pay on Collection', deliveryMethod = 'Store Collection (Station)', userId = null } = req.body;
+    const notes = typeof req.body.notes === 'string' ? req.body.notes.trim().slice(0, 2000) : '';
+
+    const idempotencyKey = normaliseIdempotencyKey(req.body.idempotencyKey);
+    if (idempotencyKey === undefined) {
+      return res.status(400).json({ success: false, message: 'Invalid checkout reference. Please refresh the page.' });
+    }
+    if (idempotencyKey) {
+      const existing = await Order.findOne({ idempotencyKey }).lean();
+      if (existing) return res.status(200).json({ success: true, duplicate: true, order: existing });
+    }
+
+    const { customer, error: customerError } = validateCustomer(req.body.customer);
+    if (customerError) return res.status(400).json({ success: false, message: customerError });
+    const { lines, error: itemsError } = validateItems(req.body.items);
+    if (itemsError) return res.status(400).json({ success: false, message: itemsError });
+    if (!PAYMENT_METHODS.includes(paymentMethod) || !DELIVERY_METHODS.includes(deliveryMethod)) {
+      return res.status(400).json({ success: false, message: 'Please choose a valid delivery and payment method.' });
+    }
+    if (userId !== null && (typeof userId !== 'string' || !/^[0-9a-fA-F]{24}$/.test(userId))) {
+      return res.status(400).json({ success: false, message: 'Invalid account reference.' });
     }
 
     let subtotal = 0;
     const verifiedItems = [];
-
-    for (const item of items) {
-      const prod = await Product.findById(item.productId).lean();
-      if (!prod) continue;
+    const unavailable = [];
+    for (const line of lines) {
+      const prod = await Product.findById(line.productId).lean();
+      if (!prod || prod.disabled) {
+        unavailable.push(line.productId);
+        continue;
+      }
       const unitPrice = prod.salePrice > 0 && prod.salePrice < prod.price ? prod.salePrice : prod.price;
-      const qty = Math.max(1, Number(item.quantity || 1));
-      subtotal += unitPrice * qty;
+      subtotal += unitPrice * line.quantity;
       verifiedItems.push({
         productId: prod._id,
         name: prod.name,
         productCode: prod.productCode || '',
         price: unitPrice,
-        quantity: qty,
+        quantity: line.quantity,
         image: prod.image || ''
       });
     }
-
-    if (verifiedItems.length === 0) {
-      return res.status(400).json({ success: false, message: 'No valid products in cart.' });
+    if (unavailable.length) {
+      return res.status(400).json({ success: false, message: 'Some items in your basket are no longer available. Please remove them and try again.', unavailable });
     }
 
     const shippingCost = deliveryMethod === 'Standard UK Delivery' && subtotal < 100 ? 15 : 0;
     const total = Number((subtotal + shippingCost).toFixed(2));
     const orderNumber = `EC-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
 
-    const order = await Order.create({
-      orderNumber,
-      userId,
-      customer,
-      items: verifiedItems,
-      subtotal: Number(subtotal.toFixed(2)),
-      shippingCost,
-      total,
-      paymentMethod,
-      deliveryMethod,
-      notes
-    });
+    let order;
+    try {
+      order = await Order.create({
+        orderNumber,
+        idempotencyKey: idempotencyKey || undefined,
+        userId,
+        customer,
+        items: verifiedItems,
+        subtotal: Number(subtotal.toFixed(2)),
+        shippingCost,
+        total,
+        paymentMethod,
+        deliveryMethod,
+        notes
+      });
+    } catch (err) {
+      // Two identical submits arrived at the same moment: return the order the first one created.
+      if (err?.code === 11000 && idempotencyKey && err.keyPattern?.idempotencyKey) {
+        const existing = await Order.findOne({ idempotencyKey }).lean();
+        if (existing) return res.status(200).json({ success: true, duplicate: true, order: existing });
+      }
+      throw err;
+    }
 
+    await notify(order);
     res.status(201).json({ success: true, order });
   } catch (err) {
     next(err);

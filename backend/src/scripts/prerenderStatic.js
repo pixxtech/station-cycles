@@ -323,6 +323,11 @@ async function run() {
 
   // 301 redirects for old pages Google indexed that are not in the database, unless the page exists again.
   const htaccessPath = path.join(DIST_DIR, '.htaccess');
+  // Old image URLs redirect to the API this build talks to (staging-api for staging, api for production).
+  if (fs.existsSync(htaccessPath) && API_URL !== 'https://api.stationbicycles.co.uk') {
+    const text = fs.readFileSync(htaccessPath, 'utf8');
+    fs.writeFileSync(htaccessPath, text.split('https://api.stationbicycles.co.uk/$1/$2').join(`${API_URL}/$1/$2`), 'utf8');
+  }
   if (fs.existsSync(htaccessPath) && fs.existsSync(REDIRECTS_FILE)) {
     const existing = {
       cat: new Set(cats.map((c) => c.legacyCatId)),

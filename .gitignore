@@ -3,6 +3,7 @@
 **/.env.*
 !**/.env.example
 !frontend/.env.production
+!frontend/.env.staging
 
 # Dependencies and generated output
 **/node_modules/

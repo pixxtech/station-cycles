@@ -42,7 +42,7 @@ ErrorDocument 404 /index.html
   RewriteRule ^(?:home|index)\.html$ / [R=301,L,NC]
 
   # Old image addresses (indexed by Google Images) now live on the API server.
-  RewriteRule ^(images/uploads|uploads)/(.+)$ https://api.stationbicycles.co.uk/$1/$2 [R=301,L,NC]
+  RewriteRule ^(images/uploads|uploads)/(.+)$ https://staging-api.stationbicycles.co.uk/$1/$2 [R=301,L,NC]
   # Old skin images: /skins/Station_Cycles/styleImages/x.png -> /styleImages/x.png
   RewriteRule ^skins/Station_Cycles/styleImages/(.+)$ /styleImages/$1 [R=301,L,NC]
 

@@ -3,6 +3,9 @@ import path from 'node:path';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { parseCorsOrigins } from './utils/corsOrigins.js';
+import mongoose from 'mongoose';
+import { assertDatabaseMatchesEnv } from './config/appEnv.js';
+import { startOutboxWorker } from './services/notifications.js';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
@@ -22,6 +25,9 @@ if (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET, 'utf8')
 }
 
 await connectDB();
+const appEnv = assertDatabaseMatchesEnv(mongoose.connection.name);
+console.log(`APP_ENV: ${appEnv} (database ${mongoose.connection.name})`);
+startOutboxWorker();
 
 app.listen(PORT, () => {
   console.log(`Station Bicycles API running on port ${PORT}`);
