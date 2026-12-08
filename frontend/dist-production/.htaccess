@@ -26,6 +26,9 @@ ErrorDocument 404 /index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # SSL certificate checks (AutoSSL / Let's Encrypt): never redirect these, or the certificate cannot be issued.
+  RewriteRule ^\.well-known/(acme-challenge|cpanel-dcv|pki-validation)/ - [L]
+
   # Search Console ownership files are served as-is on every host and protocol (no redirect),
   # so the existing property (http://stationbicycles.co.uk/) stays verified after the move.
   RewriteRule ^google[0-9a-f]+\.html$ - [L]
