@@ -64,13 +64,13 @@ export function orderShopEmail(order) {
     ...totalsText(order),
     '',
     `Delivery method: ${order.deliveryMethod}`,
-    `Payment method: ${order.paymentMethod}`,
+    `Preferred payment: ${order.paymentMethod} (NOT PAID – no online payment; arrange with the customer)`,
     `Customer notes: ${order.notes || '(none)'}`
   ].join('\n');
   const html = wrap(`<h2 style="margin:0 0 8px">New order ${esc(order.orderNumber)}</h2><p>Placed: ${esc(when(order.createdAt))}</p>`
     + `<h3>Customer</h3><p>${customerLines(c).map(esc).join('<br>')}</p>`
     + `<h3>Items</h3>${itemsHtml(order)}`
-    + `<p><strong>Delivery method:</strong> ${esc(order.deliveryMethod)}<br><strong>Payment method:</strong> ${esc(order.paymentMethod)}<br><strong>Customer notes:</strong> ${esc(order.notes || '(none)')}</p>`);
+    + `<p><strong>Delivery method:</strong> ${esc(order.deliveryMethod)}<br><strong>Preferred payment:</strong> ${esc(order.paymentMethod)} <strong style="color:#b00">(NOT PAID – arrange with the customer)</strong><br><strong>Customer notes:</strong> ${esc(order.notes || '(none)')}</p>`);
   return { subject, text, html, replyTo: c.email };
 }
 
@@ -90,7 +90,8 @@ export function orderCustomerEmail(order) {
     ...totalsText(order),
     '',
     `Delivery method: ${order.deliveryMethod}`,
-    `Payment method: ${order.paymentMethod}`,
+    `Preferred payment: ${order.paymentMethod}`,
+    'No payment has been taken online. We will contact you to arrange payment when we confirm your order.',
     '',
     'If anything is wrong, reply to this email or call us, quoting your order number.',
     shopFooterText
@@ -98,7 +99,8 @@ export function orderCustomerEmail(order) {
   const html = wrap(`<p>Hello ${esc(c.firstName)},</p><p>Thank you for your order! We have received your order and our team will review it. We will contact you shortly to confirm your order and arrange the next steps.</p>`
     + `<p><strong>Order number:</strong> ${esc(order.orderNumber)}<br><strong>Placed:</strong> ${esc(when(order.createdAt))}</p>`
     + itemsHtml(order)
-    + `<p><strong>Delivery method:</strong> ${esc(order.deliveryMethod)}<br><strong>Payment method:</strong> ${esc(order.paymentMethod)}</p>`
+    + `<p><strong>Delivery method:</strong> ${esc(order.deliveryMethod)}<br><strong>Preferred payment:</strong> ${esc(order.paymentMethod)}</p>`
+    + '<p>No payment has been taken online. We will contact you to arrange payment when we confirm your order.</p>'
     + `<p>If anything is wrong, reply to this email or call us, quoting your order number.</p>${shopFooterHtml}`);
   return { subject, text, html, replyTo: BUSINESS.email };
 }

@@ -513,6 +513,28 @@ router.patch('/orders/:id/status', async (req, res, next) => {
   }
 });
 
+// Mark an order paid only after a real, verified payment (cash/card in store, bank transfer received).
+router.patch('/orders/:id/payment', async (req, res, next) => {
+  try {
+    const { paymentStatus } = req.body;
+    const note = typeof req.body.paymentNote === 'string' ? req.body.paymentNote.trim().slice(0, 300) : '';
+    if (!['Paid', 'Unpaid'].includes(paymentStatus)) {
+      return res.status(400).json({ success: false, message: 'Invalid payment status.' });
+    }
+    if (paymentStatus === 'Paid' && note.length < 3) {
+      return res.status(400).json({ success: false, message: 'Describe the payment received (e.g. "Card in store 12/12, receipt 431").' });
+    }
+    const update = paymentStatus === 'Paid'
+      ? { paymentStatus, paymentNote: note, paidAt: new Date(), paidBy: req.user.email || req.user.username || String(req.user._id) }
+      : { paymentStatus, paymentNote: note, paidAt: null, paidBy: '' };
+    const order = await Order.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+    res.json({ success: true, order });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Service Bookings
 router.get('/bookings', async (req, res, next) => {
   try {

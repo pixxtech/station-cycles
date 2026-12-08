@@ -5,6 +5,7 @@ import { isValidEmail, maskEmail, oneLine } from '../utils/emailAddress.js';
 import { validateCustomer, validateItems, normaliseIdempotencyKey } from '../utils/orderRules.js';
 import { orderShopEmail, orderCustomerEmail, contactShopEmail } from './emailTemplates.js';
 import { safeError } from './notifications.js';
+import Order from '../models/Order.js';
 
 test('staging must use a *_staging database and redirect all email', () => {
   const env = { APP_ENV: 'staging', EMAIL_REDIRECT_TO: 'test@example.com' };
@@ -105,4 +106,19 @@ test('contact email subject cannot inject headers', () => {
 test('stored errors keep only code and message', () => {
   const e = Object.assign(new Error('Invalid login'), { code: 'EAUTH', response: '535 5.7.8 Authentication failed' });
   assert.equal(safeError(e), 'EAUTH: 535 5.7.8 Authentication failed');
+});
+
+test('order model enforces unpaid default and offline payment methods', () => {
+  const methods = Order.schema.path('paymentMethod').enumValues;
+  assert.deepEqual(methods, ['Pay on Collection', 'Card Payment (arranged by the shop)', 'Bank Transfer']);
+  assert.equal(Order.schema.path('paymentStatus').options.default, 'Unpaid');
+  assert.deepEqual(Order.schema.path('paymentStatus').enumValues, ['Unpaid', 'Paid']);
+  assert.equal(Order.schema.path('status').options.default, 'Pending');
+});
+
+test('order emails state no online payment was taken', () => {
+  assert.ok(orderShopEmail(order).text.includes('NOT PAID'));
+  const cust = orderCustomerEmail(order);
+  assert.ok(cust.text.includes('No payment has been taken online'));
+  assert.ok(cust.text.includes('Preferred payment: Pay on Collection'));
 });

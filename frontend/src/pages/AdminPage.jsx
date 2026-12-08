@@ -4,6 +4,7 @@ import { api, assetUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import '../styles/admin.css';
 import { prodHref } from '../utils/links';
+import EmailLogSection from '../components/admin/EmailLogSection';
 
 const emptyProduct = {
   name: '',
@@ -162,6 +163,7 @@ export default function AdminPage() {
     categories: 'categories',
     reviews: 'reviews',
     orders: 'orders',
+    emails: 'orders',
     customers: 'customers',
     bookings: 'bookings',
     inquiries: 'inquiries',
@@ -632,6 +634,7 @@ export default function AdminPage() {
           <div className="cc-nav-title"><span>Customers &amp; Orders</span></div>
           <ul className="cc-nav-list">
             {can('orders') && <li><button className={`cc-nav-link ${section === 'orders' ? 'active' : ''}`} onClick={() => switchSection('orders')}>Orders ({orders.length})</button></li>}
+            {can('orders') && <li><button className={`cc-nav-link ${section === 'emails' ? 'active' : ''}`} onClick={() => switchSection('emails')}>Email Log</button></li>}
             {can('customers') && <li><button className={`cc-nav-link ${section === 'customers' ? 'active' : ''}`} onClick={() => switchSection('customers')}>View Customers ({customers.length})</button></li>}
             {can('bookings') && <li><button className={`cc-nav-link ${section === 'bookings' ? 'active' : ''}`} onClick={() => switchSection('bookings')}>Service Bookings ({bookings.length})</button></li>}
             {can('inquiries') && <li>
@@ -1219,18 +1222,41 @@ export default function AdminPage() {
                 </div>
                 <table className="cc-main-table">
                   <thead>
-                    <tr><th colSpan={5} className="cc-td-title">Orders ({filteredOrders.length})</th></tr>
-                    <tr className="cc-sub-head"><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
+                    <tr><th colSpan={6} className="cc-td-title">Orders ({filteredOrders.length})</th></tr>
+                    <tr className="cc-sub-head"><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>
                   </thead>
                   <tbody>
                     {filteredOrders.length === 0 ? (
-                      <tr><td colSpan={5} className="cc-td-odd" style={{ textAlign: 'center', color: '#666' }}>No orders found.</td></tr>
+                      <tr><td colSpan={6} className="cc-td-odd" style={{ textAlign: 'center', color: '#666' }}>No orders found.</td></tr>
                     ) : filteredOrders.map((o, idx) => (
                       <tr key={o._id} className={idx % 2 === 0 ? 'cc-td-odd' : 'cc-td-even'}>
                         <td><strong>{o.orderNumber}</strong><div style={{ fontSize: 10 }}>{new Date(o.createdAt).toLocaleString()}</div></td>
                         <td>{o.customer?.firstName} {o.customer?.lastName}<div style={{ fontSize: 10 }}>{o.customer?.email} | {o.customer?.phone}</div></td>
                         <td>{o.items?.length || 0} item(s)</td>
                         <td><strong>£{Number(o.total || 0).toFixed(2)}</strong></td>
+                        <td>
+                          <div style={{ fontSize: 11 }}>{o.paymentMethod}</div>
+                          {o.paymentStatus === 'Paid' ? (
+                            <div><strong style={{ color: '#1b5e20' }}>Paid</strong><div style={{ fontSize: 10 }}>{o.paymentNote}</div></div>
+                          ) : (
+                            <div>
+                              <strong style={{ color: '#b26a00' }}>Not paid</strong>
+                              {can('orders', 'edit') && (
+                                <button type="button" className="cc-btn-secondary" style={{ marginLeft: 6, fontSize: 10 }} onClick={async () => {
+                                  const note = window.prompt('Only mark as paid after the money has actually been received.\nDescribe the payment (e.g. "Card in store 12/12, receipt 431"):');
+                                  if (!note || note.trim().length < 3) return;
+                                  try {
+                                    await api.patch(`/admin/orders/${o._id}/payment`, { paymentStatus: 'Paid', paymentNote: note.trim() });
+                                    showMsg('Payment recorded.');
+                                    loadAll();
+                                  } catch (err) {
+                                    showMsg(err.response?.data?.message || 'Could not record payment.', true);
+                                  }
+                                }}>Record payment</button>
+                              )}
+                            </div>
+                          )}
+                        </td>
                         <td>
                           <select className="cc-textbox" disabled={!can('orders', 'edit')} value={o.status} onChange={async (e) => { await api.patch(`/admin/orders/${o._id}/status`, { status: e.target.value }); showMsg('Order status updated.'); loadAll(); }}>
                             <option>Pending</option><option>Processing</option><option>Ready for Collection</option><option>Shipped</option><option>Completed</option><option>Cancelled</option>
@@ -1242,6 +1268,9 @@ export default function AdminPage() {
                 </table>
               </>
             )}
+
+            {/* 6b. NOTIFICATION EMAIL LOG */}
+            {section === 'emails' && <EmailLogSection canRetry={can('orders', 'write')} showMsg={showMsg} />}
 
             {/* 7. CUSTOMERS */}
             {section === 'customers' && (

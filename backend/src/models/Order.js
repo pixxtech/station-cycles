@@ -29,11 +29,18 @@ const orderSchema = new mongoose.Schema({
   subtotal: { type: Number, required: true },
   shippingCost: { type: Number, default: 0 },
   total: { type: Number, required: true },
+  // The customer's preferred way to pay. No payment is taken online: the shop contacts the customer
+  // to confirm the order and arrange payment.
   paymentMethod: {
     type: String,
-    enum: ['Pay on Collection', 'Card / Online', 'Bank Transfer'],
+    enum: ['Pay on Collection', 'Card Payment (arranged by the shop)', 'Bank Transfer'],
     default: 'Pay on Collection'
   },
+  // Only an administrator can set "Paid", and only with a note of the real payment (see admin route).
+  paymentStatus: { type: String, enum: ['Unpaid', 'Paid'], default: 'Unpaid' },
+  paymentNote: { type: String, default: '' },
+  paidAt: { type: Date, default: null },
+  paidBy: { type: String, default: '' },
   deliveryMethod: {
     type: String,
     enum: ['Store Collection (Station)', 'Standard UK Delivery'],

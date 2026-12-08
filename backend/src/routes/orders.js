@@ -94,6 +94,7 @@ router.post('/', checkoutLimiter, async (req, res, next) => {
         shippingCost,
         total,
         paymentMethod,
+        paymentStatus: 'Unpaid', // never set from the browser; no online payment exists
         deliveryMethod,
         notes
       });

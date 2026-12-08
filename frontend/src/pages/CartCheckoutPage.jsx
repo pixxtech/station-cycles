@@ -154,10 +154,11 @@ export function CheckoutPage() {
     return (
       <Layout showHero={false}>
         <div style={{ padding: 20, background: '#e6f7ea', border: '1px solid #2e7d32', borderRadius: 6 }}>
-          <h2 style={{ color: '#1b5e20', marginBottom: 8 }}>Order Confirmed!</h2>
+          <h2 style={{ color: '#1b5e20', marginBottom: 8 }}>Order Received!</h2>
           <p><strong>Order Number:</strong> {orderDone.orderNumber}</p>
           <p><strong>Total:</strong> £{Number(orderDone.total).toFixed(2)}</p>
-          <p style={{ marginTop: 8 }}>Thank you for shopping with Station Bicycles. We will contact you shortly.</p>
+          <p style={{ marginTop: 8 }}>Thank you for your order! We have received your order and our team will review it. We will contact you shortly to confirm your order and arrange the next steps.</p>
+          <p style={{ marginTop: 4 }}>No payment has been taken. An email with your order details is on its way to {orderDone.customer?.email}.</p>
           <Link to="/" className="ec-btn-details" style={{ marginTop: 12 }}>Back to Home</Link>
         </div>
       </Layout>
@@ -189,13 +190,13 @@ export function CheckoutPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 10 }}>
-            <select value={deliveryMethod} onChange={(e) => setDeliveryMethod(e.target.value)} style={{ flex: 1, padding: 8, border: '1px solid #ccc', borderRadius: 4 }}>
+            <select aria-label="Delivery method" value={deliveryMethod} onChange={(e) => setDeliveryMethod(e.target.value)} style={{ flex: 1, padding: 8, border: '1px solid #ccc', borderRadius: 4 }}>
               <option>Store Collection (Station)</option>
               <option>Standard UK Delivery</option>
             </select>
-            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} style={{ flex: 1, padding: 8, border: '1px solid #ccc', borderRadius: 4 }}>
+            <select aria-label="Preferred payment method" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} style={{ flex: 1, padding: 8, border: '1px solid #ccc', borderRadius: 4 }}>
               <option>Pay on Collection</option>
-              <option>Card / Online</option>
+              <option>Card Payment (arranged by the shop)</option>
               <option>Bank Transfer</option>
             </select>
           </div>
@@ -210,8 +211,13 @@ export function CheckoutPage() {
             </div>
           </div>
 
+          <p className="ec-checkout-payment-note" style={{ margin: 0, padding: 10, background: '#fff8e1', border: '1px solid #f0d58c', borderRadius: 6 }}>
+            <strong>No payment is taken online.</strong> Your order is sent to the shop as awaiting confirmation.
+            Our team will contact you to confirm it and arrange payment using your preferred method.
+          </p>
+
           <button type="submit" disabled={submitting} className="ec-btn-details" style={{ padding: 12, fontSize: 15 }}>
-            {submitting ? 'Placing Order...' : 'Confirm Order'}
+            {submitting ? 'Placing Order...' : 'Place Order'}
           </button>
         </form>
       )}
