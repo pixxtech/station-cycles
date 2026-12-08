@@ -1,0 +1,452 @@
+[
+ {
+  "type": "cat",
+  "id": 245,
+  "from": "/bicycles-by-type/gravel-bicycles/cat_245.html",
+  "to": "/our-bikes/bikes-by-type/cat_172.html"
+ },
+ {
+  "type": "cat",
+  "id": 247,
+  "from": "/electric-bikes/electric-hybrid-bikes/cat_247.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "cat",
+  "id": 248,
+  "from": "/electric-bicycles/electric-road-bicycles/cat_248.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "cat",
+  "id": 249,
+  "from": "/electric-bicycles/electric-mountain-bikes/cat_249.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "cat",
+  "id": 250,
+  "from": "/electric-bicycles/new-electric-folding-bicycles/cat_250.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "cat",
+  "id": 251,
+  "from": "/electric-bicycles/used-electric-bicycles/cat_251.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "cat",
+  "id": 259,
+  "from": "/helmets/adults-helmets/cat_259.html",
+  "to": "/accessories/helmets/cat_92.html"
+ },
+ {
+  "type": "cat",
+  "id": 260,
+  "from": "/helmets/kids-helmet/cat_260.html",
+  "to": "/accessories/helmets/cat_92.html"
+ },
+ {
+  "type": "cat",
+  "id": 261,
+  "from": "/accessories/cleats/cat_261.html",
+  "to": "/parts/pedal-cleat-set/cat_221.html"
+ },
+ {
+  "type": "cat",
+  "id": 262,
+  "from": "/accessories/luggage/cat_262.html",
+  "to": "/accessories/pannier-bags/cat_99.html"
+ },
+ {
+  "type": "cat",
+  "id": 263,
+  "from": "/accessories/luggage/bicycle-racks/cat_263.html",
+  "to": "/accessories/carriers-and-parts/cat_100.html"
+ },
+ {
+  "type": "cat",
+  "id": 267,
+  "from": "/accessories/hydration/cat_267.html",
+  "to": "/accessories/cat_123.html"
+ },
+ {
+  "type": "cat",
+  "id": 268,
+  "from": "/accessories/hydration/bottle-cage/cat_268.html",
+  "to": "/accessories/cat_123.html"
+ },
+ {
+  "type": "cat",
+  "id": 269,
+  "from": "/accessories/hydration/water-bottles/cat_269.html",
+  "to": "/accessories/cat_123.html"
+ },
+ {
+  "type": "cat",
+  "id": 270,
+  "from": "/accessories/gloves/cat_270.html",
+  "to": "/summer-deals/gloves/cat_217.html"
+ },
+ {
+  "type": "cat",
+  "id": 271,
+  "from": "/accessories/rider-protection/cat_271.html",
+  "to": "/accessories/cat_123.html"
+ },
+ {
+  "type": "cat",
+  "id": 272,
+  "from": "/accessories/rider-protection/trouser-bands/cat_272.html",
+  "to": "/accessories/cat_123.html"
+ },
+ {
+  "type": "cat",
+  "id": 273,
+  "from": "/accessories/rider-protection/high-viz-vest/cat_273.html",
+  "to": "/accessories/cat_123.html"
+ },
+ {
+  "type": "cat",
+  "id": 274,
+  "from": "/accessories/rider-protection/cycle-covers/cat_274.html",
+  "to": "/accessories/cat_123.html"
+ },
+ {
+  "type": "cat",
+  "id": 275,
+  "from": "/handlebar-grip/tapes/bar-tapes/cat_275.html",
+  "to": "/accessories/grips/cat_49.html"
+ },
+ {
+  "type": "cat",
+  "id": 276,
+  "from": "/handlebar-grip/tapes/grips/cat_276.html",
+  "to": "/accessories/grips/cat_49.html"
+ },
+ {
+  "type": "cat",
+  "id": 278,
+  "from": "/brakes-and-components/brakes-pads/cat_278.html",
+  "to": "/parts/breaks-and-parts/cat_11.html"
+ },
+ {
+  "type": "cat",
+  "id": 279,
+  "from": "/brakes-and-components/brakes-and-parts/cat_279.html",
+  "to": "/parts/breaks-and-parts/cat_11.html"
+ },
+ {
+  "type": "cat",
+  "id": 289,
+  "from": "/bike-repair-and-maintenance/all-services/cat_289.html",
+  "to": "/bike-repair-maintenance-services/cat_187.html"
+ },
+ {
+  "type": "cat",
+  "id": 290,
+  "from": "/gift-voucher/cat_290.html",
+  "to": "/index.php?_a=giftCert"
+ },
+ {
+  "type": "cat",
+  "id": 300,
+  "from": "/accessories/rider-protection/cycle-mirrors/cat_300.html",
+  "to": "/accessories/bicycle-mirror/cat_224.html"
+ },
+ {
+  "type": "cat",
+  "id": 317,
+  "from": "/bicycles-by-brand/emu/cat_317.html",
+  "to": "/our-bikes/bikes-by-brand/cat_196.html"
+ },
+ {
+  "type": "cat",
+  "id": 318,
+  "from": "/bicycles-by-brand/ezego/cat_318.html",
+  "to": "/our-bikes/bikes-by-brand/cat_196.html"
+ },
+ {
+  "type": "info",
+  "id": 111,
+  "from": "/customer-review/info_111.html",
+  "to": "/customer-review/info_112.html"
+ },
+ {
+  "type": "info",
+  "id": 114,
+  "from": "/cycle-security-pledge/info_114.html",
+  "to": "/"
+ },
+ {
+  "type": "prod",
+  "id": 76,
+  "from": "/accessories/muti-tool/etc-multi-tool-10/prod_76.html",
+  "to": "/accessories/muti-tool/cat_101.html"
+ },
+ {
+  "type": "prod",
+  "id": 543,
+  "from": "/accessories/locks/oxford-hercules-u-lock/prod_543.html",
+  "to": "/accessories/locks/cat_85.html"
+ },
+ {
+  "type": "prod",
+  "id": 544,
+  "from": "/accessories/lights/dawes-supper-bright-5led-light/prod_544.html",
+  "to": "/accessories/lights/cat_86.html"
+ },
+ {
+  "type": "prod",
+  "id": 639,
+  "from": "/electic-bikes-e-bike-range-/raleigh-motus-low-step-electric-bike/prod_639.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 640,
+  "from": "/electic-bikes-e-bike-range-/claud-butler-glide-2-electric-bike/prod_640.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 641,
+  "from": "/electic-bikes-e-bike-range-/raleigh-velo-cita-700c-wheel-electric-bike/prod_641.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 642,
+  "from": "/electic-bikes-e-bike-range-/raleigh-motus-cross-bar/prod_642.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 763,
+  "from": "/electic-bikes-e-bike-range-/ridgeback-electron/prod_763.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 846,
+  "from": "/electic-bikes-e-bike-range-/dawes-arc-folding-e-bike/prod_846.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 847,
+  "from": "/electic-bikes-e-bike-range-/urban-race-gents-electric-bike/prod_847.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 848,
+  "from": "/electic-bikes-e-bike-range-/ridgeback-e-flight-di2/prod_848.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 896,
+  "from": "/electic-bikes-e-bike-range-/electron-plus-large-bike/prod_896.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1746,
+  "from": "/accessories/lights/oxford-ultratorch-cube-x-f75-front-light/prod_1746.html",
+  "to": "/accessories/lights/cat_86.html"
+ },
+ {
+  "type": "prod",
+  "id": 1747,
+  "from": "/accessories/lights/oxford-ultratorch-cube-x-r25-rear-light/prod_1747.html",
+  "to": "/accessories/lights/cat_86.html"
+ },
+ {
+  "type": "prod",
+  "id": 1752,
+  "from": "/accessories/helmets/oxford-scout-helmet-pink/prod_1752.html",
+  "to": "/accessories/helmets/cat_92.html"
+ },
+ {
+  "type": "prod",
+  "id": 1753,
+  "from": "/accessories/locks/abus-granit-53-d-lock/prod_1753.html",
+  "to": "/accessories/locks/cat_85.html"
+ },
+ {
+  "type": "prod",
+  "id": 1761,
+  "from": "/accessories/pumps/oxford-airflow-alloy-mini-pump-with-gauge/prod_1761.html",
+  "to": "/accessories/pumps/cat_103.html"
+ },
+ {
+  "type": "prod",
+  "id": 1762,
+  "from": "/accessories/pumps/oxford-airflow-alloy-mini-pump/prod_1762.html",
+  "to": "/accessories/pumps/cat_103.html"
+ },
+ {
+  "type": "prod",
+  "id": 1789,
+  "from": "/accessories/gloves/madison-freewheel-mitts/prod_1789.html",
+  "to": "/summer-deals/gloves/cat_217.html"
+ },
+ {
+  "type": "prod",
+  "id": 1792,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/ezego-commute-int-gents-electric-bicycle-19/21-inch/prod_1792.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1794,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/ezego-commute-int-unisex-electric-bicycle-15/17-inch/prod_1794.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1797,
+  "from": "/electric-bicycles/new-electric-folding-bicycles/ezego-fold-ls-electric-bicycle-16-inch/prod_1797.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1798,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/ezego-step-nx-26-electric-bicycle-16-inch/prod_1798.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1799,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/ezego-step-nx-700-electric-bicycle-18-inch/prod_1799.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1800,
+  "from": "/electric-bicycles/new-electric-mountain-bicycles/ezego-trail-destroyer-ii-electric-bicycle-15/17/19-inch/prod_1800.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1803,
+  "from": "/electric-bicycles/new-electric-mountain-bicycles/ezego-trail-destroyer-ii-electric-bicycle-15/17/19-inch/prod_1803.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1806,
+  "from": "/bicycles-by-type/new-folding-cycles/tiger-origami-folding-bicycle/prod_1806.html",
+  "to": "/folding-bikes/cat_135.html"
+ },
+ {
+  "type": "prod",
+  "id": 1807,
+  "from": "/brakes-and-components/disc-brake-pads/yichao-disc-brake-pad/prod_1807.html",
+  "to": "/parts/disc-brake-pads/cat_222.html"
+ },
+ {
+  "type": "prod",
+  "id": 1818,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/ebeco-street-2-electric-hybrid-bicycle-17-inch/prod_1818.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1819,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/ebeco-urban-2t-electric-hybrid-bicycle-17/19/21-inch/prod_1819.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1820,
+  "from": "/electric-bicycles/new-electric-mountain-bicycles/ebeco-adventure-3r-electric-mountain-bicycle-17a-/19a-/21a-/prod_1820.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1821,
+  "from": "/handlebar-grip/tapes/bar-tapes/oxford-cork-handlebar-tape-black/prod_1821.html",
+  "to": "/accessories/grips/cat_49.html"
+ },
+ {
+  "type": "prod",
+  "id": 1823,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/viking-urban-eco-sport-/-s-ride-s/m/l-e-hybrid-bicycle/prod_1823.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1824,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/viking-urban-eco-comfort-e-hybrid-bicycle/prod_1824.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1827,
+  "from": "/electric-bicycles/new-electric-mountain-bicycles/falcon-spark-19-electric-mountain-bicycle/prod_1827.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1846,
+  "from": "/electric-bicycles/new-electric-mountain-bicycles/viking-city-trekking-sport-electric-hybrid-bicycle/prod_1846.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1847,
+  "from": "/accessories/phone-holder/oxford-dryphone-pro-samsung-s8-/s9-/prod_1847.html",
+  "to": "/accessories/phone-holder/cat_225.html"
+ },
+ {
+  "type": "prod",
+  "id": 1848,
+  "from": "/accessories/phone-holder/oxford-dryphone-pro-for-iphone-x/xs/prod_1848.html",
+  "to": "/accessories/phone-holder/cat_225.html"
+ },
+ {
+  "type": "prod",
+  "id": 1908,
+  "from": "/accessories/carrier-racks/m-wave-racky-baseplate-carrier-plate/prod_1908.html",
+  "to": "/accessories/car-racks/cat_83.html"
+ },
+ {
+  "type": "prod",
+  "id": 1911,
+  "from": "/accessories/bells/airbell-bell-with-airtag-holder-a-22-mm-clamp/prod_1911.html",
+  "to": "/accessories/bells/cat_59.html"
+ },
+ {
+  "type": "prod",
+  "id": 1924,
+  "from": "/accessories/gloves/oxford-bright-gloves-3-0-black/prod_1924.html",
+  "to": "/summer-deals/gloves/cat_217.html"
+ },
+ {
+  "type": "prod",
+  "id": 1936,
+  "from": "/electric-bicycles/new-electric-hybrid-bicycles/engwe-l20-electric-bicycle/prod_1936.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1937,
+  "from": "/electric-bicycles/new-electric-folding-bicycles/engwe-t14-foldable-electric-bicycle/prod_1937.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1938,
+  "from": "/electric-bicycles/new-electric-folding-bicycles/engwe-engine-pro-2-0-foldable-electric-bicycle/prod_1938.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ },
+ {
+  "type": "prod",
+  "id": 1939,
+  "from": "/electric-bicycles/new-electric-folding-bicycles/engwe-ep2-pro-foldable-electric-bicycle/prod_1939.html",
+  "to": "/electric-bikes-e-bikes-range-/cat_182.html"
+ }
+]

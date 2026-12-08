@@ -1483,3 +1483,30 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+/* Customer review page: Google reviews call to action */
+.ec-google-reviews {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: #fff4d8;
+  border: 1px solid #fcb107;
+  border-radius: 6px;
+}
+.ec-google-reviews h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: #4e3301;
+}
+.ec-google-reviews p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ec-google-reviews-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ec-google-reviews-actions .ec-btn-details {
+  display: inline-block;
+}

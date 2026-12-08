@@ -113,3 +113,39 @@ Checkout/payment choices remain display-only. Do not configure or advertise paym
 - Verify API health, login, admin authorization, product images, cart behavior, and the display-only checkout choices against production data before announcing the site. Do not test or advertise payment processing; it is not implemented.
 - Check that CORS only lists the intended website origins and that the Vercel response includes the configured security headers.
 - Configure backups and a rollback path before importing or modifying production catalogue data.
+
+## Moving stationbicycles.co.uk from the old PHP site to this site
+
+Goal: Google keeps the rankings. Every old URL, title and description stays the same, and Google
+sees a single address (`https://www.stationbicycles.co.uk`).
+
+Before the switch:
+
+1. Import the newest old-site database if IONOS can provide it (`npm run import:sql -- --apply --replace-existing-data`,
+   then `npm run seo:legacy-map`), so categories and products added after May 2024 keep their URLs.
+2. Build and prerender: `cd frontend && npm run build`, then `cd ../backend && npm run seo:prerender`.
+   Always run the prerender after a build, because the build empties `frontend/dist`.
+3. Upload `deploy-zips/api-public-uploads.zip` to the API folder and extract it so `public/uploads/flashbanner`
+   exists (homepage banners). It is not in Git.
+4. Deploy (cPanel Git: Update from Remote, then Deploy HEAD Commit) and check `https://api.stationbicycles.co.uk/api/health`.
+5. In HAW cPanel, add `stationbicycles.co.uk` and `www.stationbicycles.co.uk` as domains pointing at the
+   frontend folder, and issue SSL certificates for both (AutoSSL).
+6. API environment: `PUBLIC_SITE_URL=https://www.stationbicycles.co.uk`, and `CORS_ORIGINS` includes
+   `https://www.stationbicycles.co.uk,https://stationbicycles.co.uk`.
+
+The switch (IONOS DNS):
+
+7. Change only the `A` records for `@` and `www` (and `AAAA` if present) to the HAW server IP.
+   Do not touch `MX`, `TXT` (SPF/DKIM/Google verification) or the `blog` record: email and the blog keep working.
+
+Straight after the switch:
+
+8. Check: `http://stationbicycles.co.uk/about-us/info_5.html` redirects once to `https://www.stationbicycles.co.uk/about-us/info_5.html`,
+   the page title is unchanged, `/sitemap.xml`, `/robots.txt` and `/llms.txt` load, and an old image such as
+   `/images/uploads/01.jpg` redirects to the API.
+9. Google Search Console: URL Inspection on the homepage and a few product pages, then submit `/sitemap.xml`.
+10. Bing Webmaster Tools: add the site and submit the sitemap (ChatGPT search and Copilot use Bing's index).
+11. Google Business Profile: website field stays `https://www.stationbicycles.co.uk/`; reviews are attached to
+    the profile, not the hosting, so they are not affected.
+12. Watch Search Console > Pages for new 404 errors during the first two weeks and add redirects for any old URL
+    in `backend/src/data/legacyRedirects.json`, then prerender and deploy again.

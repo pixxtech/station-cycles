@@ -3,7 +3,26 @@ import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, API_BASE, assetUrl } from '../services/api';
 import { setSeoMeta } from '../utils/seo';
-import { docHref, LEGACY_LINKS } from '../utils/links';
+import { docHref, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, LEGACY_LINKS } from '../utils/links';
+
+const REVIEWS_DOC_ID = 112; // /customer-review/info_112.html
+
+/** Points customers to the shop's Google reviews: read them, or leave a new one. */
+function GoogleReviewsPanel() {
+  return (
+    <section className="ec-google-reviews">
+      <h2>Customer reviews of Station Bicycles</h2>
+      <p>
+        Bought a bike, had a repair or sold us your old bike? Your review helps other cyclists in Walthamstow
+        find us. It only takes a minute.
+      </p>
+      <div className="ec-google-reviews-actions">
+        <a className="ec-btn-details" href={GOOGLE_REVIEW_URL} target="_blank" rel="noreferrer">Write a Google review</a>
+        <a className="ec-btn-details" href={GOOGLE_MAPS_URL} target="_blank" rel="noreferrer">Read our Google reviews</a>
+      </div>
+    </section>
+  );
+}
 
 export function DocumentPageView({ legacyDocId }) {
   const { slug } = useParams();
@@ -66,6 +85,7 @@ export function DocumentPageView({ legacyDocId }) {
               )}
             </div>
           )}
+          {Number(doc.legacyDocId) === REVIEWS_DOC_ID && <GoogleReviewsPanel />}
           <div
             style={{ marginTop: 14, fontSize: 13, lineHeight: 1.65 }}
             dangerouslySetInnerHTML={{

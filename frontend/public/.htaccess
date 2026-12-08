@@ -4,15 +4,34 @@ DirectoryIndex index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # One address for Google: https://www.stationbicycles.co.uk (the host the old site was indexed on).
+  # Only the main domain is touched; new.stationbicycles.co.uk and api.stationbicycles.co.uk are left alone.
+  RewriteCond %{HTTP_HOST} ^stationbicycles\.co\.uk$ [NC]
+  RewriteRule ^ https://www.stationbicycles.co.uk%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^www\.stationbicycles\.co\.uk$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://www.stationbicycles.co.uk%{REQUEST_URI} [R=301,L]
+
+  # Old image addresses (indexed by Google Images) now live on the API server.
+  RewriteRule ^(images/uploads|uploads)/(.+)$ https://api.stationbicycles.co.uk/$1/$2 [R=301,L,NC]
+  # Old skin images: /skins/Station_Cycles/styleImages/x.png -> /styleImages/x.png
+  RewriteRule ^skins/Station_Cycles/styleImages/(.+)$ /styleImages/$1 [R=301,L,NC]
+
+  # LEGACY-REDIRECTS (filled in by backend/src/scripts/prerenderStatic.js):
+  # old pages Google indexed that no longer exist go to the closest current page.
+
+  # Homepage: the prerendered home.html, readable without JavaScript (Google, Bing and AI crawlers).
+  RewriteRule ^$ /home.html [L]
+
   # Real files and folders (assets, images, prerendered pages) are served as-is.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
   # Old CubeCart SEO URLs keep working at the same address (no redirect), e.g.
-  #   /accessories/helmets/cat_92.php  /about-us/info_5.php
-  #   /accessories/locks/metalok-u/prod_50.html (older .html form)
-  # They show the prerendered page, whose canonical tag names the old .php URL.
+  #   /accessories/helmets/cat_92.html  /about-us/info_5.html
+  # They show the prerendered page, whose canonical tag names the exact old URL.
   RewriteCond %{REQUEST_URI} !^/(cat|prod|info)_[0-9]+\.html$
   RewriteRule ^(?:.*/)?(cat|prod|info)_([0-9]+)\.(?:php|html)$ /$1_$2.html [L]
 

@@ -4,15 +4,109 @@ DirectoryIndex index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # One address for Google: https://www.stationbicycles.co.uk (the host the old site was indexed on).
+  # Only the main domain is touched; new.stationbicycles.co.uk and api.stationbicycles.co.uk are left alone.
+  RewriteCond %{HTTP_HOST} ^stationbicycles\.co\.uk$ [NC]
+  RewriteRule ^ https://www.stationbicycles.co.uk%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^www\.stationbicycles\.co\.uk$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://www.stationbicycles.co.uk%{REQUEST_URI} [R=301,L]
+
+  # Old image addresses (indexed by Google Images) now live on the API server.
+  RewriteRule ^(images/uploads|uploads)/(.+)$ https://api.stationbicycles.co.uk/$1/$2 [R=301,L,NC]
+  # Old skin images: /skins/Station_Cycles/styleImages/x.png -> /styleImages/x.png
+  RewriteRule ^skins/Station_Cycles/styleImages/(.+)$ /styleImages/$1 [R=301,L,NC]
+
+  # LEGACY-REDIRECTS (filled in by backend/src/scripts/prerenderStatic.js):
+  # old pages Google indexed that no longer exist go to the closest current page.
+  RewriteRule ^(?:.*/)?cat_245\.(?:html|php)$ /our-bikes/bikes-by-type/cat_172.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_247\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_248\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_249\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_250\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_251\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_259\.(?:html|php)$ /accessories/helmets/cat_92.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_260\.(?:html|php)$ /accessories/helmets/cat_92.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_261\.(?:html|php)$ /parts/pedal-cleat-set/cat_221.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_262\.(?:html|php)$ /accessories/pannier-bags/cat_99.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_263\.(?:html|php)$ /accessories/carriers-and-parts/cat_100.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_267\.(?:html|php)$ /accessories/cat_123.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_268\.(?:html|php)$ /accessories/cat_123.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_269\.(?:html|php)$ /accessories/cat_123.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_270\.(?:html|php)$ /summer-deals/gloves/cat_217.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_271\.(?:html|php)$ /accessories/cat_123.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_272\.(?:html|php)$ /accessories/cat_123.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_273\.(?:html|php)$ /accessories/cat_123.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_274\.(?:html|php)$ /accessories/cat_123.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_275\.(?:html|php)$ /accessories/grips/cat_49.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_276\.(?:html|php)$ /accessories/grips/cat_49.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_278\.(?:html|php)$ /parts/breaks-and-parts/cat_11.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_279\.(?:html|php)$ /parts/breaks-and-parts/cat_11.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_289\.(?:html|php)$ /bike-repair-maintenance-services/cat_187.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_290\.(?:html|php)$ /index.php?_a=giftCert [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_300\.(?:html|php)$ /accessories/bicycle-mirror/cat_224.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_317\.(?:html|php)$ /our-bikes/bikes-by-brand/cat_196.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?cat_318\.(?:html|php)$ /our-bikes/bikes-by-brand/cat_196.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?info_111\.(?:html|php)$ /customer-review/info_112.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?info_114\.(?:html|php)$ / [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_76\.(?:html|php)$ /accessories/muti-tool/cat_101.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_543\.(?:html|php)$ /accessories/locks/cat_85.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_544\.(?:html|php)$ /accessories/lights/cat_86.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_639\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_640\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_641\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_642\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_763\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_846\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_847\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_848\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_896\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1746\.(?:html|php)$ /accessories/lights/cat_86.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1747\.(?:html|php)$ /accessories/lights/cat_86.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1752\.(?:html|php)$ /accessories/helmets/cat_92.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1753\.(?:html|php)$ /accessories/locks/cat_85.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1761\.(?:html|php)$ /accessories/pumps/cat_103.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1762\.(?:html|php)$ /accessories/pumps/cat_103.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1789\.(?:html|php)$ /summer-deals/gloves/cat_217.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1792\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1794\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1797\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1798\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1799\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1800\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1803\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1806\.(?:html|php)$ /folding-bikes/cat_135.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1807\.(?:html|php)$ /parts/disc-brake-pads/cat_222.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1818\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1819\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1820\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1821\.(?:html|php)$ /accessories/grips/cat_49.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1823\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1824\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1827\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1846\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1847\.(?:html|php)$ /accessories/phone-holder/cat_225.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1848\.(?:html|php)$ /accessories/phone-holder/cat_225.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1908\.(?:html|php)$ /accessories/car-racks/cat_83.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1911\.(?:html|php)$ /accessories/bells/cat_59.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1924\.(?:html|php)$ /summer-deals/gloves/cat_217.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1936\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1937\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1938\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+  RewriteRule ^(?:.*/)?prod_1939\.(?:html|php)$ /electric-bikes-e-bikes-range-/cat_182.html [R=301,L,NC]
+
+  # Homepage: the prerendered home.html, readable without JavaScript (Google, Bing and AI crawlers).
+  RewriteRule ^$ /home.html [L]
+
   # Real files and folders (assets, images, prerendered pages) are served as-is.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
   # Old CubeCart SEO URLs keep working at the same address (no redirect), e.g.
-  #   /accessories/helmets/cat_92.php  /about-us/info_5.php
-  #   /accessories/locks/metalok-u/prod_50.html (older .html form)
-  # They show the prerendered page, whose canonical tag names the old .php URL.
+  #   /accessories/helmets/cat_92.html  /about-us/info_5.html
+  # They show the prerendered page, whose canonical tag names the exact old URL.
   RewriteCond %{REQUEST_URI} !^/(cat|prod|info)_[0-9]+\.html$
   RewriteRule ^(?:.*/)?(cat|prod|info)_([0-9]+)\.(?:php|html)$ /$1_$2.html [L]
 

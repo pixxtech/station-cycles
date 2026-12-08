@@ -51,3 +51,7 @@ export const LEGACY_LINKS = {
   bikeSizingGuide: '/bike-sizing-guide/info_113.html',
   cycleSecurityPledge: '/cycle-security-pledge/info_114.html'
 };
+
+/** Google Business Profile: map listing (shows reviews) and the "write a review" link. */
+export const GOOGLE_MAPS_URL = 'https://goo.gl/maps/r1MeaehDUwz';
+export const GOOGLE_REVIEW_URL = import.meta.env.VITE_GOOGLE_REVIEW_URL || GOOGLE_MAPS_URL;

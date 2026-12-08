@@ -5,11 +5,13 @@ import { connectDB } from '../config/db.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
 import DocumentPage from '../models/DocumentPage.js';
+import { BUSINESS } from '../config/business.js';
 import {
   categorySeoMeta,
   categorySeoPath,
   docSeoMeta,
   docSeoPath,
+  homeSeoMeta,
   productSeoMeta,
   productSeoPath,
   toLegacyCategories
@@ -19,6 +21,9 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://www.stationbicycles.co.uk').replace(/\/$/, '');
 const DIST_DIR = path.resolve(process.cwd(), '../frontend/dist');
+const REVIEWS_DOC_ID = 112; // /customer-review/info_112.html
+const REDIRECTS_FILE = new URL('../data/legacyRedirects.json', import.meta.url);
+const REDIRECT_MARKER = '  # LEGACY-REDIRECTS';
 
 // Old meta text already contains entities such as "&amp;": do not double-escape them.
 function escapeHtml(str) {
@@ -78,6 +83,15 @@ async function run() {
   const cats = allCats.filter((c) => !c.hide);
   const legacyCats = toLegacyCategories(allCats);
   const absolute = (seoPath) => `${SITE_URL}${encodeURI(seoPath)}`;
+  const link = (href, text) => `<a href="${escapeHtml(encodeURI(href))}">${escapeHtml(text)}</a>`;
+  const priceOf = (p) => (p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price);
+  const childrenOf = (legacyId) => cats.filter((c) => c.parentLegacyId === legacyId && c.legacyCatId);
+  const productsIn = (legacyId) => prods.filter((p) => (p.legacyCatIds || []).includes(legacyId) && p.legacyProductId);
+  const catByLegacyId = new Map(allCats.map((c) => [c.legacyCatId, c]));
+  const visitUsHtml = `<section><h2>Visit ${escapeHtml(BUSINESS.name)}</h2>`
+    + `<p>${escapeHtml(BUSINESS.street)}, ${escapeHtml(BUSINESS.locality)} ${escapeHtml(BUSINESS.postcode)}. ${escapeHtml(BUSINESS.directions)}</p>`
+    + `<p>Phone: <a href="tel:${BUSINESS.phoneIntl}">${BUSINESS.phone}</a> · WhatsApp: ${escapeHtml(BUSINESS.whatsapp)} · Email: <a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a></p>`
+    + `<ul>${BUSINESS.hours.map(([d, h]) => `<li>${escapeHtml(d)}: ${escapeHtml(h)}</li>`).join('')}</ul></section>`;
   let count = 0;
   const sitemapUrls = [
     `<url><loc>${SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`
@@ -90,10 +104,15 @@ async function run() {
     const canonicalUrl = absolute(categorySeoPath(c));
     const meta = categorySeoMeta(c, legacyCats);
     const intro = stripTags(c.description || c.metaDesc).slice(0, 300);
+    const subCats = childrenOf(c.legacyCatId);
+    const catProducts = productsIn(c.legacyCatId);
     const html = renderPage(template, {
       ...meta,
       canonicalUrl,
-      bodyHtml: `<main><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(intro)}</p></main>`
+      bodyHtml: `<main><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(intro)}</p>`
+        + (subCats.length ? `<ul>${subCats.map((s) => `<li>${link(categorySeoPath(s), s.name)}</li>`).join('')}</ul>` : '')
+        + (catProducts.length ? `<ul>${catProducts.map((p) => `<li>${link(productSeoPath(p), p.name)} – £${Number(priceOf(p) || 0).toFixed(2)}</li>`).join('')}</ul>` : '')
+        + '</main>'
     });
     fs.writeFileSync(path.join(DIST_DIR, relPath), html, 'utf8');
     sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
@@ -135,7 +154,9 @@ async function run() {
       canonicalUrl,
       ogImage,
       jsonLd,
-      bodyHtml: `<main><h1>${escapeHtml(p.name)}</h1><p>Price: £${Number(finalPrice || 0).toFixed(2)}</p><p>${escapeHtml(desc)}</p></main>`
+      bodyHtml: `<main><h1>${escapeHtml(p.name)}</h1><p>Price: £${Number(finalPrice || 0).toFixed(2)}</p><p>${escapeHtml(desc)}</p>`
+        + (catByLegacyId.get(p.primaryLegacyCatId) ? `<p>Category: ${link(categorySeoPath(catByLegacyId.get(p.primaryLegacyCatId)), catByLegacyId.get(p.primaryLegacyCatId).name)}</p>` : '')
+        + `<p>Available at ${escapeHtml(BUSINESS.name)}, ${escapeHtml(BUSINESS.street)}, ${escapeHtml(BUSINESS.locality)} ${escapeHtml(BUSINESS.postcode)} · ${BUSINESS.phone}</p></main>`
     });
     fs.writeFileSync(path.join(DIST_DIR, relPath), html, 'utf8');
     sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`);
@@ -150,12 +171,17 @@ async function run() {
 
     if (d.legacyDocId) {
       const relPath = `info_${d.legacyDocId}.html`;
+      const reviewsHtml = d.legacyDocId === REVIEWS_DOC_ID
+        ? `<section><h2>Customer reviews of ${escapeHtml(BUSINESS.name)}</h2>`
+          + `<p>Read what customers say about our used bicycles, new bikes and repair service, or leave your own review.</p>`
+          + `<p><a href="${BUSINESS.googleMapsUrl}">Read our Google reviews</a> · <a href="${BUSINESS.googleReviewUrl}">Write a Google review</a></p></section>`
+        : '';
       const html = renderPage(template, {
         title,
         description,
         keywords,
         canonicalUrl,
-        bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1><p>${escapeHtml(desc)}</p></main>`
+        bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1><p>${escapeHtml(desc)}</p>${reviewsHtml}</main>`
       });
       fs.writeFileSync(path.join(DIST_DIR, relPath), html, 'utf8');
       sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`);
@@ -175,6 +201,72 @@ async function run() {
       if (!d.legacyDocId) sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`);
       count++;
     }
+  }
+
+  // Homepage -> home.html (served at "/" by .htaccess). index.html stays the empty app shell
+  // for every other address, so those never look like a copy of the homepage.
+  const topCats = cats.filter((c) => c.parentLegacyId === 0 && c.legacyCatId);
+  const infoDocs = docs.filter((d) => d.legacyDocId);
+  const homeIntro = 'Station Bicycles is the well reputed and trusted name in the field of bicycle repair and supply of '
+    + 'second hand bicycles in Walthamstow London. We get second hand bicycles through auctions from various sources and '
+    + 'provide complete service to these bicycles before sale. Station Bicycles also offers a vast range of accessories, '
+    + 'including saddles, helmets, multi-tools, lights, bells, grips, pumps and locks.';
+  const homeHtml = renderPage(template, {
+    ...homeSeoMeta(),
+    canonicalUrl: `${SITE_URL}/`,
+    bodyHtml: `<main><h1>Welcome To ${escapeHtml(BUSINESS.name)}</h1><p>${escapeHtml(homeIntro)}</p>`
+      + `<p>${escapeHtml(BUSINESS.summary)}</p>${visitUsHtml}`
+      + `<section><h2>Products Offered</h2><ul>${topCats.map((c) => `<li>${link(categorySeoPath(c), c.name)}`
+        + (childrenOf(c.legacyCatId).length ? `<ul>${childrenOf(c.legacyCatId).map((s) => `<li>${link(categorySeoPath(s), s.name)}</li>`).join('')}</ul>` : '')
+        + '</li>').join('')}</ul></section>`
+      + `<section><h2>Information</h2><ul>${infoDocs.map((d) => `<li>${link(docSeoPath(d), d.title)}</li>`).join('')}</ul></section></main>`
+  });
+  fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeHtml, 'utf8');
+  count++;
+
+  // llms.txt: a plain summary that AI assistants (ChatGPT, Claude, Gemini, Perplexity) can read directly.
+  const llms = [
+    `# ${BUSINESS.name}`,
+    '',
+    `> ${BUSINESS.summary}`,
+    '',
+    `Also known as: ${BUSINESS.alsoKnownAs.join(', ')}.`,
+    `Address: ${BUSINESS.street}, ${BUSINESS.locality} ${BUSINESS.postcode}, United Kingdom. ${BUSINESS.directions}`,
+    `Phone: ${BUSINESS.phone} · WhatsApp: ${BUSINESS.whatsapp} · Email: ${BUSINESS.email}`,
+    `Opening hours: ${BUSINESS.hours.map(([d, h]) => `${d} ${h}`).join('; ')}.`,
+    `Google Maps and reviews: ${BUSINESS.googleMapsUrl}`,
+    '',
+    '## Shop categories',
+    ...topCats.map((c) => `- [${c.name}](${absolute(categorySeoPath(c))})`),
+    '',
+    '## Information pages',
+    ...infoDocs.map((d) => `- [${d.title}](${absolute(docSeoPath(d))})`),
+    '',
+    `## Sitemap`,
+    `- ${SITE_URL}/sitemap.xml`,
+    ''
+  ].join('\n');
+  fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), llms, 'utf8');
+
+  // 301 redirects for old pages Google indexed that are not in the database, unless the page exists again.
+  const htaccessPath = path.join(DIST_DIR, '.htaccess');
+  if (fs.existsSync(htaccessPath) && fs.existsSync(REDIRECTS_FILE)) {
+    const existing = {
+      cat: new Set(cats.map((c) => c.legacyCatId)),
+      prod: new Set(prods.map((p) => p.legacyProductId)),
+      info: new Set(docs.map((d) => d.legacyDocId))
+    };
+    const redirects = JSON.parse(fs.readFileSync(REDIRECTS_FILE, 'utf8')).filter((r) => !existing[r.type].has(r.id));
+    const rules = redirects.map((r) => `  RewriteRule ^(?:.*/)?${r.type}_${r.id}\\.(?:html|php)$ ${r.to} [R=301,L,NC]`);
+    let htaccess = fs.readFileSync(htaccessPath, 'utf8');
+    const start = htaccess.indexOf(REDIRECT_MARKER);
+    if (start !== -1) {
+      const blockEnd = htaccess.indexOf('\n\n', start);
+      const header = htaccess.slice(start, htaccess.indexOf('\n', htaccess.indexOf('\n', start) + 1));
+      htaccess = `${htaccess.slice(0, start)}${header}\n${rules.join('\n')}${htaccess.slice(blockEnd)}`;
+      fs.writeFileSync(htaccessPath, htaccess, 'utf8');
+    }
+    console.log(`Added ${rules.length} redirects for old pages that no longer exist.`);
   }
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.join('\n')}\n</urlset>`;
