@@ -60,11 +60,15 @@ echo "Deploying $TARGET (branch $BRANCH): frontend -> $FRONTEND_PATH, API -> $BA
 # Remove shop pages (cat_N / prod_N / info_N .html) left from an earlier build. Without this a product
 # the shop has deleted keeps answering 200 with its old page instead of 404. Only files with exactly
 # that generated name pattern are touched, and only when the new build does not contain them.
+# (A plain temp file, not "< <(...)": cPanel's deploy shell has no /dev/fd.)
 PRUNED=0
+LIST="$(/bin/mktemp)"
+find "$FRONTEND_PATH" -type f -regextype posix-extended -regex '.*/(cat|prod|info)_[0-9]+\.html' -print0 > "$LIST"
 while IFS= read -r -d '' f; do
   rel="${f#"$FRONTEND_PATH"/}"
   if [ ! -f "$DIST/$rel" ]; then /bin/rm -f -- "$f"; PRUNED=$((PRUNED + 1)); fi
-done < <(find "$FRONTEND_PATH" -type f -regextype posix-extended -regex '.*/(cat|prod|info)_[0-9]+\.html' -print0)
+done < "$LIST"
+/bin/rm -f "$LIST"
 echo "Removed $PRUNED stale shop pages from earlier builds."
 /bin/touch "$BACKEND_PATH/tmp/restart.txt"
 echo "Done."
