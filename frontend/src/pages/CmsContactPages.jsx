@@ -71,7 +71,9 @@ export function DocumentPageView({ legacyDocId }) {
                 <img
                   src={assetUrl((doc.image || doc.imageOne).includes('/') ? (doc.image || doc.imageOne) : `/images/uploads/docImages/${doc.image || doc.imageOne}`)}
                   alt={doc.title}
-                  style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
+                  width="348"
+                  height="348"
+                  style={{ width: '48%', maxWidth: '49%', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', display: 'block' }}
                   onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
               )}
@@ -79,7 +81,9 @@ export function DocumentPageView({ legacyDocId }) {
                 <img
                   src={assetUrl(doc.imageTwo.includes('/') ? doc.imageTwo : `/images/uploads/docImages/${doc.imageTwo}`)}
                   alt={`${doc.title} 2`}
-                  style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
+                  width="348"
+                  height="348"
+                  style={{ width: '48%', maxWidth: '49%', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', display: 'block' }}
                   onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
               )}
@@ -135,13 +139,17 @@ export function ContactPage() {
         <img
           src={assetUrl('/images/uploads/docImages/23112024160641_1.jpg')}
           alt="Station Bicycles Shop"
-          style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
+          width="348"
+                  height="348"
+                  style={{ width: '48%', maxWidth: '49%', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', display: 'block' }}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
         <img
           src={assetUrl('/images/uploads/docImages/23112024160641_2.jpg')}
           alt="Station Bicycles Cycling"
-          style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
+          width="348"
+                  height="348"
+                  style={{ width: '48%', maxWidth: '49%', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', display: 'block' }}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
       </div>

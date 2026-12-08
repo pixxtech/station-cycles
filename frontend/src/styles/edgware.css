@@ -1594,3 +1594,8 @@ body {
 @media (max-width: 600px) {
   .ec-cookie-bar { top: 8px; bottom: auto; right: 8px; max-width: none; }
 }
+/* Phones: the sidebar sits below the page content. Reserve a full screen for the content so the
+   sidebar never appears at the top first and then jumps away when products load (CLS 0.64 -> 0). */
+@media (max-width: 900px) {
+  .ec-right-panel { min-height: 100vh; }
+}
