@@ -78,7 +78,7 @@ The 6 administrator accounts created in the new admin (including product-only st
 | Garbled image names | 72 renamed on the server, 0 skipped |
 | Images | 861/862 load. The one failure was "BULK Alloy 170mm L/H Crank – Black": its path said `Bike services /`, but the file is in `Bike services/`. Fixed in staging, and it must be repeated in Step 2 |
 | Order + emails | Pending/Unpaid, idempotent; 4 emails sent first attempt, all redirected to the test inbox. Test data deleted |
-| Old URLs | 1,197/1,757 as expected. **560 answer 200 instead of 404**: these are pages left over from the previous build of products and categories the shop deleted. `deploy/cpanel-deploy.sh` now prunes them; this needs one staging deploy and a re-check |
+| Old URLs | 1,197/1,757 as expected on the first run; the 560 leftover pages of deleted products/categories were removed by the fixed deploy (8 Dec, 21:42) and all 560 now return 404 |
 
 For your review:
 - `cat_289` now redirects to the Repair/Services page, because its old target `cat_187` is hidden in the new data and returns 404.
