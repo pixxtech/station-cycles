@@ -1,0 +1,138 @@
+# Production deployment checklist
+
+8 December 2026. Branch `production` holds the release (code plus the production build). `main` is untouched.
+
+**Status: technically ready.** The live staging test on HAW passed on 8 Dec 2026 (14:35–14:40):
+
+| Check | Result |
+|---|---|
+| Order | Pending/Unpaid, no duplicate |
+| Order email to the customer | sent first attempt, redirected to the test inbox |
+| Order email to the shop | sent first attempt, redirected to the test inbox |
+| Contact enquiry email | sent first attempt, redirected to the test inbox |
+| Service booking email | sent first attempt, redirected to the test inbox |
+| Payment recording | refused without a note, recorded with a note |
+| Database | saved only to the staging database |
+
+The test data was deleted afterwards.
+
+Nothing below has been done. ⛔ marks steps that need your explicit approval at the time.
+
+---
+
+## Risks to accept before launch
+
+### R1. Product data is from May 2024 (IONOS database still "Access denied")
+
+| What is missing or out of date | Size | Effect | How it is limited |
+|---|---|---|---|
+| Pages created on the old site after May 2024 | **146 addresses: 68 categories, 78 products** (`post-may-2024-urls.csv`). Mostly used bicycles (45), tyres (17), parts (17), new bikes by type and brand (26), and new kids' categories by wheel size | These addresses return **404** after the switch. Any Google ranking they had is lost until the pages exist again. | Option A: wait for IONOS. Option B: launch, and re-create the categories in the admin later; same ID and path give the same URL. Option C: on your approval, add 301s from each one to its clear parent category (e.g. `/used-bicycles/…` → Used Bicycles), the closest genuinely relevant page. **Your choice.** |
+| Prices and stock changed since May 2024 | unknown | Wrong prices or availability shown. 123 products are marked in stock. Used bikes are one-offs, so many are probably sold. | No payment is taken online, and the shop confirms every order by phone. Before launch, staff should check the in-stock list in Admin → Products and untick what is sold (15–30 min). |
+| Products added since May 2024 | 78 known | Not on the new site | Add them in the admin when needed. |
+| Customer accounts created since May 2024 | unknown | Those customers must register again. | Ordering works without an account. |
+| Old-site order history | all | Not migrated (it was never in scope) | It stays in the IONOS database. |
+
+**Safe to proceed on May-2024 data?** Yes, if you accept R1. Nothing is invented. Prices are confirmed by the shop before payment. The old database stays at IONOS and can be compared and imported later with the tools in `database-migration-report.md`, without overwriting anything.
+
+### Other risks
+
+| # | Risk | Mitigation |
+|---|---|---|
+| R2 | Idle Node apps take 8–30 s to wake up (measured), and the server is sometimes slow to accept connections | Keep-alive cron every 5 minutes (step 9). Ask HAW about the idle timeout. |
+| R3 | 16 product photos missing (`image-recovery-report.md`) | A "no image" placeholder is shown. Fix after launch. |
+| R4 | A few seconds to minutes of certificate warning right after the DNS switch, until AutoSSL runs | Switch at a quiet time and run AutoSSL immediately (step 14). |
+| R5 | A DNS rollback returns visitors to the broken old site | Fix forward on the new site; rollback steps are below anyway. |
+| R6 | Phone 020 8520 6988 (site, Google profile) vs 7557 (stored shop settings) | Tell me which is right before launch. |
+
+---
+
+## A. Preparation (no effect on the live site)
+
+| ☐ | # | Step | Who | Exact screen |
+|---|---|---|---|---|
+| ☐ | 1 | Decide R1 (A, B or C) and R6 | you | — |
+| ☐ | 2 | Back up the old website files | you | IONOS → **Hosting** → your package → **Webspace Explorer** → select all → **Download**. Or **SFTP & SSH** credentials + WinSCP → copy everything to `D:\Web development\ionos-webspace-backup\` |
+| ☐ | 3 | Back up the DNS settings | you | IONOS → **Domains & SSL** → `stationbicycles.co.uk` → **DNS** → full-page screenshot, saved next to the webspace backup |
+| ☐ | 4 | Back up the hosting configuration | you | HAW cPanel → **Backup** → **Download a Full Account Backup** → Home Directory → Generate; download when ready. Also screenshot cPanel → **Setup Node.js App** → api app → Edit (root, URL, variables) |
+| ☐ | 5 | Production database user | you | cloud.mongodb.com → **Security → Database Access** → **Add New Database User** → Password → username `station_production`, **Autogenerate Secure Password** (copy it somewhere safe) → **Database User Privileges** → **Specific Privileges** → `readWrite` on database `station_bicycles` → **Add User** |
+| ☐ | 6 | Atlas network access | you | **Security → Network Access**: entry `69.72.244.203/32` exists. Remove `0.0.0.0/0` only after the launch works. |
+| ☐ | 7 | Main domain on HAW | you | cPanel → **Domains** → **Create A New Domain** → `stationbicycles.co.uk`, untick "Share document root", document root `stationbicycles.co.uk` → **Submit**. (www is added automatically.) |
+| ☐ | 8 | Deploy settings file | you | cPanel → **File Manager** → `/home/leabridg` → **+ File** `station-production-deploy.conf` → Edit: <br>`FRONTEND_PATH=/home/leabridg/stationbicycles.co.uk`<br>`BACKEND_PATH=/home/leabridg/station-api-app` |
+| ☐ | 9 | Keep-alive for staging, now | you | cPanel → **Cron Jobs** → Once Per Five Minutes → `/usr/bin/curl -fsS -o /dev/null https://staging-api.stationbicycles.co.uk/api/health` |
+| ☐ | 10 | Copy the release onto the server | you | cPanel → **Git™ Version Control** → **Create** → Clone URL `https://github.com/pixxtech/station-cycles.git`, Repository Path `repositories/station-production`, Name `station-production` → Create → **Manage** → Checked-Out Branch **production** → Update → **Pull or Deploy** → **Deploy HEAD Commit**. This fills the main-domain folder and `/home/leabridg/station-api-app`. The live site is unaffected, because DNS still points to IONOS. |
+| ☐ | 11 | Images for the production API | you | **File Manager** → `/home/leabridg/staging-api-app/public` → **Copy** → `/home/leabridg/station-api-app/public` |
+| ☐ | 12 | Final MongoDB backup | me | `backupDatabase.mjs station_bicycles` (checksums), on the day |
+
+## B. ⛔ Replace the production API (needs your approval)
+
+This changes `api.stationbicycles.co.uk`. Nothing uses it for real customers yet, because the old site doesn't call it.
+
+1. cPanel → **Setup Node.js App** → the `api.stationbicycles.co.uk` app → **Stop App**.
+2. Click **Edit** (pencil):
+   - **Application root:** `station-api-app`
+   - **Application startup file:** `loader.cjs`
+   - **Environment variables:** exactly as in `deploy/production.env.example`:
+     - `APP_ENV=production`, `NODE_ENV=production`, `TRUST_PROXY=1`;
+     - `MONGODB_URI` with the `station_production` user and database `station_bicycles`;
+     - a **new** `JWT_SECRET` (generate it with the PowerShell line in the template);
+     - `CORS_ORIGINS=https://www.stationbicycles.co.uk,https://stationbicycles.co.uk`;
+     - `PUBLIC_SITE_URL=https://www.stationbicycles.co.uk`;
+     - the SMTP settings (same as staging);
+     - `SHOP_NOTIFY_EMAIL=info@stationbicycles.co.uk`.
+   - **No `EMAIL_REDIRECT_TO`.** The API refuses to start with it in production.
+   - **Save**.
+3. **Run NPM Install** → **Start App**.
+4. **File Manager** → `/home/leabridg/api.stationbicycles.co.uk`:
+   - create the folder `/home/leabridg/api-old-backup`;
+   - **move** (not delete) `src`, `package.json`, `package-lock.json`, `loader.cjs`, `node_modules`, `tmp` into it;
+   - **leave `.htaccess` and `public` in place.**
+5. cPanel → **Domains** → `api.stationbicycles.co.uk` → **Force HTTPS Redirect** on.
+6. Cron (Once Per Five Minutes): `/usr/bin/curl -fsS -o /dev/null https://api.stationbicycles.co.uk/api/health`
+7. **Me:** check:
+   - `/api/health` returns 200;
+   - `/src/server.js` returns 404;
+   - CORS allows only the www and root origins;
+   - no noindex header;
+   - products load.
+
+## C. Test the real production site before DNS (me + you)
+
+1. On one PC, run Notepad as administrator → open `C:\Windows\System32\drivers\etc\hosts` → add this line and save:
+   `69.72.244.203 www.stationbicycles.co.uk stationbicycles.co.uk`
+2. **Me:** run the full suite with `--expect production`: all 1,757 old URLs, every image, redirects, 404s, security, no noindex, tracking IDs present, sitemap.
+3. **You:** place one real order. Check that:
+   - the shop email arrives at `info@`;
+   - the customer email arrives at your own address;
+   - Admin → Orders shows it as Unpaid.
+   Then delete it.
+4. Remove the hosts line.
+
+## D. ⛔ Switch the domain (needs your approval)
+
+| ☐ | # | Step |
+|---|---|---|
+| ☐ | 13 | **24–48 h before:** IONOS → DNS → edit `@` A and `www` A → TTL **5 minutes (300)**. Values unchanged. |
+| ☐ | 14 | **Switch, at a quiet time:** IONOS → **Domains & SSL** → `stationbicycles.co.uk` → **DNS** → edit **`@` A**: `217.160.0.79` → **`69.72.244.203`** → Save. Edit **`www` A**: `217.160.0.79` → **`69.72.244.203`** → Save. **Touch nothing else.** These stay as they are: MX, SPF TXT, DKIM CNAMEs, `_dmarc`, `autodiscover`, `ftp`, `blog`, `api`, `new`, `staging-api`, and the nameservers. |
+| ☐ | 15 | **SSL immediately:** cPanel → **SSL/TLS Status** → tick `stationbicycles.co.uk` and `www.stationbicycles.co.uk` → **Run AutoSSL**. Wait for the green padlock. |
+| ☐ | 16 | **Me, live checks:** `https://www.stationbicycles.co.uk` 200 with a valid certificate. `https://stationbicycles.co.uk`, `http://` and `http://www` all → 301 → `https://www.stationbicycles.co.uk/`. Full suite. Tag Assistant: GTM, Ads and Pixel fire once per page, after consent. Email to `info@` still arrives (MX unchanged). |
+| ☐ | 17 | **Search Console (you, `stationcyclesuk@gmail.com`):** the existing property stays verified (its verification files and meta tag are on the new site) → **Sitemaps** → `https://www.stationbicycles.co.uk/sitemap.xml` → Submit → **URL Inspection** → Request indexing for the home page and the top 10 pages. Do not remove properties, change ownership or use Change of Address. |
+| ☐ | 18 | **Bing:** Bing Webmaster Tools → sign in with Google → **Import from Google Search Console**. |
+| ☐ | 19 | **Monitoring (me):** days 1, 3, 7, 14, 28. Check Search Console Pages (404 and soft 404), clicks and impressions against the baseline, and Core Web Vitals. Re-run the suite on day 7. |
+| ☐ | 20 | After 7 stable days: TTL back to 3600. Keep IONOS (files, database, hosting) for at least 30 days, and until you confirm. |
+
+## E. Rollback (any time in the first 72 hours)
+
+| Problem | Undo | Time |
+|---|---|---|
+| New API broken | Setup Node.js App → api app → Stop → Edit → Application root back to `api.stationbicycles.co.uk` → move the files back from `api-old-backup` → Start | 5 min |
+| Bad data | Restore the backup into a **new empty** database (`restoreDatabase.mjs`), point `MONGODB_URI` at it, Restart. Never restore over the live database. | 15 min |
+| Whole switch | IONOS DNS: `@` A and `www` A back to `217.160.0.79` | 5–15 min with TTL 300 |
+
+The old site currently shows the IONOS database error, so a DNS rollback only helps after IONOS fixes it. Otherwise, fix forward.
+
+**When to roll back:**
+- orders fail to save;
+- the shop stops receiving order emails;
+- more than 1% of old URLs open the wrong page;
+- no SSL within 1 hour;
+- `@stationbicycles.co.uk` email stops working.

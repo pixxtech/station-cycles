@@ -429,6 +429,10 @@ router.post('/service-booking', enquiryLimiter, async (req, res, next) => {
         return res.status(400).json({ success: false, message: `${field} must be text.` });
       }
     }
+    const packages = ServiceBooking.schema.path('servicePackage').enumValues;
+    if (servicePackage !== undefined && !packages.includes(servicePackage)) {
+      return res.status(400).json({ success: false, message: 'Please choose a service package from the list.' });
+    }
     const booking = await ServiceBooking.create({
       name: name.trim(),
       email: email.trim().toLowerCase(),
