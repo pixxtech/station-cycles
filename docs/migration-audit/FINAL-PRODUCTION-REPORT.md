@@ -6,27 +6,13 @@
 - `main` untouched (`d39b5b8`);
 - rollback branch `rollback/pre-phase3`.
 
-## Answer
+## Answer (updated 8 Dec 2026, 14:45)
 
-**IS THE NEW MERN WEBSITE READY TO REPLACE THE OLD PHP WEBSITE? NO, not yet. One genuine blocker remains, and one decision is needed from you.**
+**IS THE NEW MERN WEBSITE READY TO REPLACE THE OLD PHP WEBSITE? YES: technically ready, subject to your approval and your acceptance of the May-2024 data risk.**
 
-1. **Blocker: order emails have not yet been proven on HAW.** The live staging API has no `EMAIL_REDIRECT_TO`, so it runs in "email disabled" mode and the live email test could not run. The shop depends on these emails to learn about orders.
-   - Fix (2 minutes, you): cPanel → **Setup Node.js App** → the staging app → **Environment variables** → add `EMAIL_REDIRECT_TO` = your test inbox → **Save** → **Restart**.
-   - Then I re-run the live order test, about 5 minutes. When it passes, the answer becomes **YES**.
-2. **Decision (not a technical blocker): launch on the May-2024 catalogue.** IONOS still returns "Access denied" (checked again today), so no newer export exists.
-   - **Missing** from the new site:
-     - products added after May 2024;
-     - price and stock changes since then;
-     - customer accounts registered since then;
-     - orders placed on the old site since then.
-   - **Not missing:**
-     - all 1,246 products, 135 categories, 18 pages and 117 reviews from May 2024;
-     - 1,615 customer accounts;
-     - the page and category image updates made in the new admin.
-   - **Safe to proceed?** Yes, if you accept that. Nothing is invented, and the old database stays at IONOS untouched, so a later export can still be imported and compared. The old site has been showing an error page instead of products, so every day of delay costs search visibility.
-   - Tell me "launch with May-2024 data", or wait for IONOS.
-
-Everything else is ready.
+- The former blocker is closed. On 8 Dec 14:35–14:40 the live staging test on HAW sent all four email types on the first attempt, redirected only to the test inbox: order to the customer, order to the shop, contact enquiry and service booking.
+- Remaining risk **R1**: the product data is from May 2024. **146 old addresses created after May 2024 will return 404**, and prices and stock may be out of date. See `PRODUCTION-CHECKLIST.md` for the options.
+- The step-by-step launch, the production API replacement, the DNS switch and the rollback are in **`PRODUCTION-CHECKLIST.md`**. It supersedes section 8 below.
 
 ## 1. Completed tasks (verified)
 
