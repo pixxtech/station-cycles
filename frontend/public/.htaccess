@@ -49,6 +49,12 @@ ErrorDocument 404 /index.html
   # LEGACY-REDIRECTS (filled in by backend/src/scripts/prerenderStatic.js):
   # old pages Google indexed that no longer exist go to the closest current page.
 
+  # Internal targets of the rewrites below stop here. (LiteSpeed runs the rules again after an internal
+  # rewrite, and in that pass its -f file test does not see the new target: without these lines every
+  # rewritten address fell through to the 404 rule.) A target that does not exist still gives a real 404.
+  RewriteRule ^(?:index|home)\.html$ - [L,NC]
+  RewriteRule ^(?:cat|prod|info)_[0-9]+\.html$ - [L,NC]
+
   # Homepage: the prerendered home.html, readable without JavaScript (Google, Bing and AI crawlers).
   RewriteRule ^$ /home.html [L]
 
