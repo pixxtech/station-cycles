@@ -6,7 +6,7 @@ const storeSettingsSchema = new mongoose.Schema(
     storeName: { type: String, default: 'Station Bicycles' },
     siteTitle: { type: String, default: 'Station Bicycles |Used Bicycle |Repair Bicycle |Kids bicycle' },
     email: { type: String, default: 'info@stationbicycles.co.uk' },
-    phone: { type: String, default: '020 8520 7557' },
+    phone: { type: String, default: '020 8520 6988' },
     whatsapp: { type: String, default: '+44 7460 306205' },
     address: { type: String, default: '1 Upper Walthamstow Road, London E17 3QG' },
     openingHoursMonSat: { type: String, default: '9:30am - 6:30pm' },

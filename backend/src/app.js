@@ -77,15 +77,18 @@ app.get('/images/uploads/*', (req, res, next) => {
 });
 
 // Serve local images when durable object storage is not configured.
-app.use('/images', express.static(path.resolve(process.cwd(), 'public/images')));
-app.use('/uploads', express.static(path.resolve(process.cwd(), 'public/uploads')));
+// Browsers may keep images for 7 days, so returning visitors do not request every picture again
+// (the host drops some connections when a page asks for many images at once).
+const IMAGE_CACHE = { maxAge: '7d' };
+app.use('/images', express.static(path.resolve(process.cwd(), 'public/images'), IMAGE_CACHE));
+app.use('/uploads', express.static(path.resolve(process.cwd(), 'public/uploads'), IMAGE_CACHE));
 app.get('/images/uploads/*', (req, res, next) => {
   // req.params[0] is URL-decoded by Express; req.path still holds %20 etc.
   const filename = path.basename(req.params[0] || '').toLowerCase();
   let found = imageIndex.get(filename);
   if (!found) found = imageIndex.get(`thumb_${filename}`);
   if (!found) found = imageIndex.get(`tiny_${filename}`);
-  if (found) return res.sendFile(found);
+  if (found) return res.sendFile(found, IMAGE_CACHE);
   return res.sendStatus(404);
 });
 
