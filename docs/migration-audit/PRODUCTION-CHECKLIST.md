@@ -81,6 +81,7 @@ This changes `api.stationbicycles.co.uk`. Nothing uses it for real customers yet
      - `SHOP_NOTIFY_EMAIL=info@stationbicycles.co.uk`.
    - **No `EMAIL_REDIRECT_TO`.** The API refuses to start with it in production.
    - **Save**.
+   - If your cPanel does not allow changing **Application root** in Edit: write down the old app's settings, then click the trash icon to **remove the app**. This removes only the app entry, not its files. Then **Create Application** with the same URL `api.stationbicycles.co.uk`, root `station-api-app`, startup `loader.cjs` and the variables above.
 3. **Run NPM Install** → **Start App**.
 4. **File Manager** → `/home/leabridg/api.stationbicycles.co.uk`:
    - create the folder `/home/leabridg/api-old-backup`;
