@@ -47,3 +47,21 @@ See the "Live order test" section at the end of this file for the result.
 4. cPanel → **Setup Node.js App** → the staging app → **Restart**.
 
 Then tell me, and I will re-run the test suite. This changes only `new.stationbicycles.co.uk` and `/home/leabridg/staging-api-app`.
+
+## Live order test (8 Dec 2026, 14:24, live staging API)
+
+The test script first read the live email configuration and would have stopped if the API was in live-email mode.
+
+| Check | Result |
+|---|---|
+| Email configuration reported by the live staging API | `appEnv: staging`, **`emailMode: disabled`**, `redirectTo: ""`, SMTP configured. **`EMAIL_REDIRECT_TO` is missing on the live app**, so staging sends no email at all. That is safe, but the email test cannot run. |
+| Product ETC Gel Saddle Covers (£17.99) ordered, Pay on Collection | **201**, order `EC-854840-825`, status **Pending**, payment **Unpaid**, even though the request also sent `paymentStatus: "Paid"` |
+| Same order submitted twice at the same moment | second reply **200** with the **same** order (no duplicate) |
+| Customer and shop emails | both queued (`pending`), not sent, because email is disabled |
+| Admin: record payment without a note | **400** (refused) |
+| Admin: record payment with a note | **200**, Paid, `paidBy` and `paidAt` recorded |
+| Admin orders without login | **401** |
+| Where the order was stored | `station_bicycles_staging`: 1 · `station_bicycles` (production): 0 |
+| Clean-up | the test order, its 2 queued emails and the temporary admin were deleted. Staging has 0 orders and 0 queued emails. |
+
+**To fix (you):** cPanel → Setup Node.js App → staging app → Environment variables → add `EMAIL_REDIRECT_TO` = your test inbox address (exactly this name) → **Save** → **Restart**. Then I re-run this test, including the emails.
