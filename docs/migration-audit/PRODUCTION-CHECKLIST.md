@@ -16,7 +16,24 @@
 
 The test data was deleted afterwards.
 
-Nothing below has been done. ⛔ marks steps that need your explicit approval at the time.
+**Done on 8 Dec 2026 (no live system changed):**
+- New production database `station_live_20261207`, created with `createProductionFromImport.mjs`:
+  - June 2026 data: 878 products, 225 categories, 19 pages, 2,221 customers;
+  - the 6 admins and the shop settings, read from `station_bicycles`;
+  - the crank image path fix;
+  - all indexes.
+- Backup of the new database: `station_live_20261207-2026-12-08T15-46-24-048Z`.
+- `station_bicycles` is unchanged (1,246 products) and remains the rollback copy.
+- Branch `production` rebuilt from the new database and pushed (`c4b6be29`):
+  - 1,097 pages, sitemap 1,078 URLs, 14 redirects;
+  - calls `api.stationbicycles.co.uk` only;
+  - GTM, Ads and Pixel IDs present; Search Console files present.
+- The deploy script removes pages left over from earlier builds.
+- `main` is untouched.
+
+**Checked on 8 Dec 2026:** the HAW server does not yet serve `stationbicycles.co.uk` (empty page and another site's expired certificate). Steps A7–A11 are still to do.
+
+⛔ marks steps that need your explicit approval at the time.
 
 ---
 
@@ -63,7 +80,7 @@ Solved by the June 2026 export of the live shop database (`dbs12930163`): 457 of
 | ☐ | 9 | Keep-alive for staging, now | you | cPanel → **Cron Jobs** → Once Per Five Minutes → `/usr/bin/curl -fsS -o /dev/null https://staging-api.stationbicycles.co.uk/api/health` |
 | ☐ | 10 | Copy the release onto the server | you | cPanel → **Git™ Version Control** → **Create** → Clone URL `https://github.com/pixxtech/station-cycles.git`, Repository Path `repositories/station-production`, Name `station-production` → Create → **Manage** → Checked-Out Branch **production** → Update → **Pull or Deploy** → **Deploy HEAD Commit**. This fills the main-domain folder and `/home/leabridg/station-api-app`. The live site is unaffected, because DNS still points to IONOS. |
 | ☐ | 11 | Images for the production API | you | **File Manager** → `/home/leabridg/staging-api-app/public` → **Copy** → `/home/leabridg/station-api-app/public` |
-| ☐ | 12 | Final MongoDB backup | me | `backupDatabase.mjs station_bicycles` (checksums), on the day |
+| ☑ | 12 | Final MongoDB backup | me | Done: `station_bicycles-2026-12-08T14-24-52-026Z` and `station_live_20261207-2026-12-08T15-46-24-048Z`. Repeat for `station_live_20261207` on switch day if admins changed anything |
 
 ## B. ⛔ Replace the production API (needs your approval)
 
@@ -116,7 +133,7 @@ This changes `api.stationbicycles.co.uk`. Nothing uses it for real customers yet
 |---|---|---|
 | ☐ | 13 | **24–48 h before:** IONOS → DNS → edit `@` A and `www` A → TTL **5 minutes (300)**. Values unchanged. |
 | ☐ | 14 | **Switch, at a quiet time:** IONOS → **Domains & SSL** → `stationbicycles.co.uk` → **DNS** → edit **`@` A**: `217.160.0.79` → **`69.72.244.203`** → Save. Edit **`www` A**: `217.160.0.79` → **`69.72.244.203`** → Save. **Touch nothing else.** These stay as they are: MX, SPF TXT, DKIM CNAMEs, `_dmarc`, `autodiscover`, `ftp`, `blog`, `api`, `new`, `staging-api`, and the nameservers. |
-| ☐ | 15 | **SSL immediately:** cPanel → **SSL/TLS Status** → tick `stationbicycles.co.uk` and `www.stationbicycles.co.uk` → **Run AutoSSL**. Wait for the green padlock. |
+| ☐ | 15 | **SSL immediately** (AutoSSL can only validate after DNS points to HAW, so expect a few minutes of certificate warning; switch at a quiet time): cPanel → **SSL/TLS Status** → tick `stationbicycles.co.uk` and `www.stationbicycles.co.uk` → **Run AutoSSL**. Wait for the green padlock. |
 | ☐ | 16 | **Me, live checks:** `https://www.stationbicycles.co.uk` 200 with a valid certificate. `https://stationbicycles.co.uk`, `http://` and `http://www` all → 301 → `https://www.stationbicycles.co.uk/`. Full suite. Tag Assistant: GTM, Ads and Pixel fire once per page, after consent. Email to `info@` still arrives (MX unchanged). |
 | ☐ | 17 | **Search Console (you, `stationcyclesuk@gmail.com`):** the existing property stays verified (its verification files and meta tag are on the new site) → **Sitemaps** → `https://www.stationbicycles.co.uk/sitemap.xml` → Submit → **URL Inspection** → Request indexing for the home page and the top 10 pages. Do not remove properties, change ownership or use Change of Address. |
 | ☐ | 18 | **Bing:** Bing Webmaster Tools → sign in with Google → **Import from Google Search Console**. |
