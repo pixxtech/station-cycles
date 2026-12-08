@@ -163,9 +163,28 @@ Test script: every one of the 1,757 old page URLs, 1,450 archived image URLs and
 | Missing product id → 404 | pass |
 | /, /faq/, /llms.txt, /sitemap.xml, /robots.txt, index.php routes, tellafriend, cart, admin | 200 (FAQ and llms.txt were only "200" because of the soft 404) |
 
-### Staging after Phase 2
+### Staging after Phase 2 (commit `d39b5b8`, measured 8 Dec 2026)
 
-_Pending cPanel deploy; the same script will be re-run and this section completed._
+Each page was checked for content (title and canonical match the expected page), not only for a 200 status.
+
+| Old URLs | Result |
+|---|---|
+| Same URL (729) | 725 PASS (correct page), 4 × 404 (hidden categories 188, 212, 17, 140) |
+| Served, canonical differs (605) | 604 PASS, 1 × 404 (hidden category 119) |
+| Redirect prepared (75) | 72 × 301 → correct 200 page, **3 × 301 → 404** (target cat_217 is hidden). Full review: `redirect-review.csv` |
+| Missing, no redirect (348) | 404, as intended (awaiting the latest IONOS database) |
+| 1,450 old image URLs | 1,234 × 301 → real image on the API; **216 files missing** (list: `image-recovery-list.csv`) |
+
+| Special case | After |
+|---|---|
+| http → https | PASS (301) |
+| Unknown and nested-unknown URL | PASS (404) |
+| /home.html, /index.html | PASS (301 → /) |
+| Old skin image path | PASS (301) |
+| Missing product id | PASS (404) |
+| /, /faq/, /llms.txt, /sitemap.xml (1,393 URLs), /robots.txt | PASS (200, correct content) |
+| index.php routes, tellafriend, search, cart, checkout, login, register, admin | PASS (200, app renders the right page) |
+| X-Robots-Tag noindex on staging | PASS (every response) |
 
 ---
 
