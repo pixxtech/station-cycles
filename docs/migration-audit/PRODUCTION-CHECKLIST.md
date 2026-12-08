@@ -1,6 +1,6 @@
 # Production deployment checklist
 
-8 December 2026. Branch `production` holds the release (code plus the production build). `main` is untouched.
+8 December 2026. **Updated after the June 2026 data refresh: see `FINAL-AUDIT-2026-12-08.md` for the current state and order of steps.** Production now uses a new database `station_live_20261207` (June 2026 data, created in Step 2 on your approval). `station_bicycles` (May 2024) is kept untouched as the rollback copy. The `production` branch must be rebuilt from the new data (Step 3) before step A10. `main` is untouched.
 
 **Status: technically ready.** The live staging test on HAW passed on 8 Dec 2026 (14:35–14:40):
 
@@ -22,7 +22,9 @@ Nothing below has been done. ⛔ marks steps that need your explicit approval at
 
 ## Risks to accept before launch
 
-### R1. Product data is from May 2024 (IONOS database still "Access denied")
+### R1. (Superseded) Product data from May 2024
+
+Solved by the June 2026 export of the live shop database (`dbs12930163`): 457 of the 462 pages live in 2025 are covered. The table below describes the old May-2024 position and is kept for reference only.
 
 | What is missing or out of date | Size | Effect | How it is limited |
 |---|---|---|---|
@@ -54,7 +56,7 @@ Nothing below has been done. ⛔ marks steps that need your explicit approval at
 | ☐ | 2 | Back up the old website files | you | IONOS → **Hosting** → your package → **Webspace Explorer** → select all → **Download**. Or **SFTP & SSH** credentials + WinSCP → copy everything to `D:\Web development\ionos-webspace-backup\` |
 | ☐ | 3 | Back up the DNS settings | you | IONOS → **Domains & SSL** → `stationbicycles.co.uk` → **DNS** → full-page screenshot, saved next to the webspace backup |
 | ☐ | 4 | Back up the hosting configuration | you | HAW cPanel → **Backup** → **Download a Full Account Backup** → Home Directory → Generate; download when ready. Also screenshot cPanel → **Setup Node.js App** → api app → Edit (root, URL, variables) |
-| ☐ | 5 | Production database user | you | cloud.mongodb.com → **Security → Database Access** → **Add New Database User** → Password → username `station_production`, **Autogenerate Secure Password** (copy it somewhere safe) → **Database User Privileges** → **Specific Privileges** → `readWrite` on database `station_bicycles` → **Add User** |
+| ☐ | 5 | Production database user | you | cloud.mongodb.com → **Security → Database Access** → **Add New Database User** → Password → username `station_production`, **Autogenerate Secure Password** (copy it somewhere safe) → **Database User Privileges** → **Specific Privileges** → `readWrite` on database `station_live_20261207` → **Add User** |
 | ☐ | 6 | Atlas network access | you | **Security → Network Access**: entry `69.72.244.203/32` exists. Remove `0.0.0.0/0` only after the launch works. |
 | ☐ | 7 | Main domain on HAW | you | cPanel → **Domains** → **Create A New Domain** → `stationbicycles.co.uk`, untick "Share document root", document root `stationbicycles.co.uk` → **Submit**. (www is added automatically.) |
 | ☐ | 8 | Deploy settings file | you | cPanel → **File Manager** → `/home/leabridg` → **+ File** `station-production-deploy.conf` → Edit: <br>`FRONTEND_PATH=/home/leabridg/stationbicycles.co.uk`<br>`BACKEND_PATH=/home/leabridg/station-api-app` |
@@ -73,7 +75,7 @@ This changes `api.stationbicycles.co.uk`. Nothing uses it for real customers yet
    - **Application startup file:** `loader.cjs`
    - **Environment variables:** exactly as in `deploy/production.env.example`:
      - `APP_ENV=production`, `NODE_ENV=production`, `TRUST_PROXY=1`;
-     - `MONGODB_URI` with the `station_production` user and database `station_bicycles`;
+     - `MONGODB_URI` with the `station_production` user and database `station_live_20261207`;
      - a **new** `JWT_SECRET` (generate it with the PowerShell line in the template);
      - `CORS_ORIGINS=https://www.stationbicycles.co.uk,https://stationbicycles.co.uk`;
      - `PUBLIC_SITE_URL=https://www.stationbicycles.co.uk`;
@@ -126,7 +128,7 @@ This changes `api.stationbicycles.co.uk`. Nothing uses it for real customers yet
 | Problem | Undo | Time |
 |---|---|---|
 | New API broken | Setup Node.js App → api app → Stop → Edit → Application root back to `api.stationbicycles.co.uk` → move the files back from `api-old-backup` → Start | 5 min |
-| Bad data | Restore the backup into a **new empty** database (`restoreDatabase.mjs`), point `MONGODB_URI` at it, Restart. Never restore over the live database. | 15 min |
+| Bad data | Point `MONGODB_URI` back to `station_bicycles` (untouched May 2024 copy) and Restart, or restore the backup into a **new empty** database (`restoreDatabase.mjs`), point `MONGODB_URI` at it, Restart. Never restore over the live database. | 15 min |
 | Whole switch | IONOS DNS: `@` A and `www` A back to `217.160.0.79` | 5–15 min with TTL 300 |
 
 The old site currently shows the IONOS database error, so a DNS rollback only helps after IONOS fixes it. Otherwise, fix forward.

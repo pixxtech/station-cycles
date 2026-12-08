@@ -76,3 +76,19 @@ Tested on 2026-12-08:
 4. Save the `.sql` file into `D:\Web development\stationbackup-latest\` (a new folder) and tell me the file name.
 
 Nothing is deleted or changed at IONOS by an export.
+
+## 5. Export received 8 Dec 2026 (db385792817): not the live shop database
+
+The owner exported `db385792817` again (phpMyAdmin, 8 Dec 2026 14:44). It is **byte-for-byte the same** as the earlier copy, except the export timestamp and one WordPress cache value. Its newest record is dated 17 May 2024.
+
+This database is not the one the live shop was using:
+
+| | Old site's own URLs (live until 2025) | `db385792817` export |
+|---|---|---|
+| Highest product ID | **1984** | 1726 |
+| Highest category ID | **324** | about 290 |
+| Products with ID above 1726 | 78 known URLs | none |
+
+`db385792817` holds the old CubeCart tables plus a WordPress install, frozen in May 2024. The live shop moved to another database: the site's error names user `dbu5401793`, and the owner's notes name `dbs12930163` on `db5015859814.hosting-data.io`. **That** database has the data from June 2024 onward, and it is the one that returns "Access denied".
+
+Nothing was imported, because the file contains nothing new.

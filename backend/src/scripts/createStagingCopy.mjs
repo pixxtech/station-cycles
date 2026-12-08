@@ -19,8 +19,14 @@ const maskEmail = (kind, id) => `${kind}-${id}@staging.invalid`;
 const unusablePassword = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), 10);
 
 const MASKS = {
-  users: (d) => (d.role === 'admin' ? d : {
+  // Customers lose username and any reset token entirely (setting them to undefined would store null).
+  users: ({ username, resetPasswordTokenHash, resetPasswordExpiresAt, ...d }) => (d.role === 'admin'
+    ? { ...d, ...(username !== undefined ? { username } : {}), ...(resetPasswordTokenHash !== undefined ? { resetPasswordTokenHash, resetPasswordExpiresAt } : {}) }
+    : {
     ...d,
+    title: '',
+    firstName: 'Customer',
+    lastName: String(d.legacyCustomerId ?? d._id),
     email: maskEmail('customer', d._id),
     password: unusablePassword,
     passwordScheme: 'bcrypt',
@@ -30,13 +36,11 @@ const MASKS = {
     companyName: '',
     notes: '',
     address: { line1: '', line2: '', town: '', county: '', postcode: '', country: d.address?.country || 'United Kingdom' },
-    resetPasswordTokenHash: undefined,
-    resetPasswordExpiresAt: undefined
   }),
   reviews: (d) => ({ ...d, email: d.email ? maskEmail('reviewer', d._id) : '' }),
-  orders: (d) => ({ ...d, customer: { ...d.customer, email: maskEmail('order', d._id), phone: '00000000000', addressLine1: 'Masked', addressLine2: '', postcode: 'E17 0AA' } }),
-  contactmessages: (d) => ({ ...d, email: maskEmail('contact', d._id), phone: '' }),
-  servicebookings: (d) => ({ ...d, email: maskEmail('booking', d._id), phone: '00000000000' }),
+  orders: (d) => ({ ...d, customer: { ...d.customer, firstName: 'Customer', lastName: 'Masked', email: maskEmail('order', d._id), phone: '00000000000', addressLine1: 'Masked', addressLine2: '', postcode: 'E17 0AA' } }),
+  contactmessages: (d) => ({ ...d, name: 'Masked contact', email: maskEmail('contact', d._id), phone: '' }),
+  servicebookings: (d) => ({ ...d, name: 'Masked booking', email: maskEmail('booking', d._id), phone: '00000000000' }),
   newslettersubscribers: (d) => ({ ...d, email: maskEmail('newsletter', d._id) })
 };
 
