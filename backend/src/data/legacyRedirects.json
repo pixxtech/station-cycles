@@ -87,7 +87,7 @@
   "type": "cat",
   "id": 270,
   "from": "/accessories/gloves/cat_270.html",
-  "to": "/summer-deals/gloves/cat_217.html"
+  "to": "/accessories/cat_123.html"
  },
  {
   "type": "cat",
@@ -129,7 +129,7 @@
   "type": "cat",
   "id": 278,
   "from": "/brakes-and-components/brakes-pads/cat_278.html",
-  "to": "/parts/breaks-and-parts/cat_11.html"
+  "to": "/parts/disc-brake-pads/cat_222.html"
  },
  {
   "type": "cat",
@@ -142,12 +142,6 @@
   "id": 289,
   "from": "/bike-repair-and-maintenance/all-services/cat_289.html",
   "to": "/bike-repair-maintenance-services/cat_187.html"
- },
- {
-  "type": "cat",
-  "id": 290,
-  "from": "/gift-voucher/cat_290.html",
-  "to": "/index.php?_a=giftCert"
  },
  {
   "type": "cat",
@@ -172,12 +166,6 @@
   "id": 111,
   "from": "/customer-review/info_111.html",
   "to": "/customer-review/info_112.html"
- },
- {
-  "type": "info",
-  "id": 114,
-  "from": "/cycle-security-pledge/info_114.html",
-  "to": "/"
  },
  {
   "type": "prod",
@@ -291,7 +279,7 @@
   "type": "prod",
   "id": 1789,
   "from": "/accessories/gloves/madison-freewheel-mitts/prod_1789.html",
-  "to": "/summer-deals/gloves/cat_217.html"
+  "to": "/accessories/cat_123.html"
  },
  {
   "type": "prod",
@@ -411,7 +399,7 @@
   "type": "prod",
   "id": 1908,
   "from": "/accessories/carrier-racks/m-wave-racky-baseplate-carrier-plate/prod_1908.html",
-  "to": "/accessories/car-racks/cat_83.html"
+  "to": "/accessories/carriers-and-parts/cat_100.html"
  },
  {
   "type": "prod",
@@ -423,7 +411,7 @@
   "type": "prod",
   "id": 1924,
   "from": "/accessories/gloves/oxford-bright-gloves-3-0-black/prod_1924.html",
-  "to": "/summer-deals/gloves/cat_217.html"
+  "to": "/accessories/cat_123.html"
  },
  {
   "type": "prod",

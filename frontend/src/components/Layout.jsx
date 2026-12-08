@@ -357,7 +357,7 @@ export default function Layout({ children }) {
               <Link to={LEGACY_LINKS.secondhandWalthamstow}>Secondhand bicycles in walthamstow</Link> |
               <Link to={LEGACY_LINKS.customerReviews}>Customer Review</Link> |
               <Link to={LEGACY_LINKS.bikeSizingGuide}>Bike Sizing Guide</Link> |
-              <Link to={LEGACY_LINKS.cycleSecurityPledge}>Cycle Security Pledge</Link> |
+              {/* "Cycle Security Pledge" (info_114) removed: the page is not in the database. Restore if the latest IONOS export contains it. */}
               <Link to="/faq/">FAQ</Link> |{' '}
               <Link to={LEGACY_LINKS.siteMap}>Sitemap</Link>
             </div>

@@ -71,6 +71,18 @@ async function runImport() {
 
   await connectDB();
 
+  // Never replace the production catalogue by accident. Import the latest IONOS export into a new
+  // database first (e.g. station_bicycles_import_20261210), compare it, and switch only after approval.
+  const { default: mongoose } = await import('mongoose');
+  const targetDb = mongoose.connection.name;
+  if (targetDb === 'station_bicycles' && process.env.IMPORT_ALLOW_PRODUCTION !== 'yes-verified-backup-exists') {
+    throw new Error('Refusing to replace data in the production database station_bicycles. Import into a new database instead.');
+  }
+  if (process.env.IMPORT_TARGET_DB && process.env.IMPORT_TARGET_DB !== targetDb) {
+    throw new Error(`Connected to ${targetDb}, but IMPORT_TARGET_DB is ${process.env.IMPORT_TARGET_DB}. Stopping.`);
+  }
+  console.log(`Importing into database: ${targetDb}`);
+
   // This is an explicit full replacement, not an incremental import.
   await Promise.all([
     Category.deleteMany({}),
