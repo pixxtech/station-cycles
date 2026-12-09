@@ -63,9 +63,26 @@ const withCatPath = (c) => c && {
 const withProdPath = (p) => p && { ...p, seoPath: productSeoPath(p) };
 const withDocPath = (d) => d && { ...d, seoPath: docSeoPath(d) };
 
-// GET /api/store/home - Homepage data matching live stationbicycles.co.uk
+// GET /api/store/home - Homepage data matching live stationbicycles.co.uk.
+// Only the fields the homepage, sidebar and sitemap use (full descriptions made the reply 300 KB).
+const HOME_CATEGORY_FIELDS = '_id legacyCatId name slug image parentLegacyId priority';
+const HOME_PRODUCT_FIELDS = '_id legacyProductId name slug image price salePrice';
+const shortText = (html, max = 200) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// The database is far from the web server, so keep the homepage reply for a minute.
+// Any admin change clears it at once (see clearStoreCache in routes/admin.js).
+const HOME_CACHE_MS = 60_000;
+let homeCache = { at: 0, body: null };
+export function clearStoreCache() {
+  homeCache = { at: 0, body: null };
+  blockedDatesCache = { at: 0, dates: [] };
+}
+
 router.get('/home', async (req, res, next) => {
   try {
+    if (homeCache.body && Date.now() - homeCache.at < HOME_CACHE_MS) {
+      return res.json(homeCache.body);
+    }
     const [
       banners,
       rootCategories,
@@ -75,14 +92,14 @@ router.get('/home', async (req, res, next) => {
       docs
     ] = await Promise.all([
       Banner.find({ active: true }).sort({ priority: 1, _id: 1 }).lean(),
-      Category.find({ parentLegacyId: 0, hide: false }).sort({ priority: 1, name: 1 }).lean(),
-      Category.find({ hide: false }).sort({ priority: 1, name: 1 }).lean(),
-      Product.find({ disabled: false, name: { $not: /^product$/i } }).sort({ popularity: -1, _id: -1 }).limit(4).lean(),
+      Category.find({ parentLegacyId: 0, hide: false }).sort({ priority: 1, name: 1 }).select(HOME_CATEGORY_FIELDS).lean(),
+      Category.find({ hide: false }).sort({ priority: 1, name: 1 }).select(HOME_CATEGORY_FIELDS).lean(),
+      Product.find({ disabled: false, name: { $not: /^product$/i } }).sort({ popularity: -1, _id: -1 }).limit(4).select(`${HOME_PRODUCT_FIELDS} description`).lean(),
       Product.find({
         disabled: false,
         legacyCatIds: SPECIAL_OFFERS_CATEGORY_ID,
         name: { $not: /^product$/i }
-      }).sort({ legacyProductId: -1, _id: -1 }).limit(HOMEPAGE_SPECIAL_OFFERS_LIMIT).lean(),
+      }).sort({ legacyProductId: -1, _id: -1 }).limit(HOMEPAGE_SPECIAL_OFFERS_LIMIT).select(HOME_PRODUCT_FIELDS).lean(),
       DocumentPage.find({}).sort({ order: 1 }).select('title slug legacyDocId').lean()
     ]);
 
@@ -118,7 +135,7 @@ router.get('/home', async (req, res, next) => {
       accessories = allCategories.filter((c) => c.parentLegacyId > 0).slice(0, 8);
     }
 
-    res.json({
+    const body = {
       success: true,
       seo: homeSeoMeta(),
       banners,
@@ -126,9 +143,11 @@ router.get('/home', async (req, res, next) => {
       ourBikes: ourBikes.map(withCatPath),
       accessories: accessories.map(withCatPath),
       specialOffers: specialOffers.map(withProdPath),
-      topSellers: topSellers.map(withProdPath),
+      topSellers: topSellers.map((p) => withProdPath({ ...p, description: shortText(p.description) })),
       docs: docs.map(withDocPath)
-    });
+    };
+    homeCache = { at: Date.now(), body };
+    res.json(body);
   } catch (err) {
     next(err);
   }
