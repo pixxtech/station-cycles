@@ -415,9 +415,14 @@ router.get('/docs/:slugOrId', async (req, res, next) => {
   }
 });
 
+// Closed days change rarely: keep them for a minute so a booking needs one fewer database trip.
+let blockedDatesCache = { at: 0, dates: [] };
 async function bookingBlockedDates() {
-  const settings = await StoreSettings.findOne({ key: 'default' }).select('bookingBlockedDates').lean();
-  return settings?.bookingBlockedDates || [];
+  if (Date.now() - blockedDatesCache.at > 60_000) {
+    const settings = await StoreSettings.findOne({ key: 'default' }).select('bookingBlockedDates').lean();
+    blockedDatesCache = { at: Date.now(), dates: settings?.bookingBlockedDates || [] };
+  }
+  return blockedDatesCache.dates;
 }
 
 const slotLabel = (date, time) => `${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}, ${time}`;
@@ -489,11 +494,12 @@ router.post('/service-booking', enquiryLimiter, async (req, res, next) => {
       }
       throw err;
     }
-    await notifyShop(queueBookingEmail, booking);
+    // The booking is saved: answer the customer now and queue the emails afterwards (notifyShop logs any failure).
     res.status(201).json({
       success: true,
       booking: { id: booking._id, name: booking.name, servicePackage: booking.servicePackage, preferredDate: booking.preferredDate, bookingDate, bookingTime }
     });
+    notifyShop(queueBookingEmail, booking);
   } catch (err) {
     next(err);
   }
