@@ -114,9 +114,34 @@ export function contactShopEmail(msg) {
 }
 
 export function bookingShopEmail(b) {
-  const subject = `Service booking request – ${oneLine(b.servicePackage || 'Service', 60)} – ${oneLine(b.name, 60)}`;
-  const lines = [`Name: ${b.name}`, `Email: ${b.email}`, `Phone: ${b.phone}`, `Bike: ${b.bikeModel || '(not given)'}`, `Service: ${b.servicePackage || '(not given)'}`, `Preferred date: ${b.preferredDate || '(not given)'}`, `Received: ${when(b.createdAt)}`];
-  const text = ['New service booking request from the website.', '', ...lines, '', 'Notes:', b.notes || '(none)', '', 'Reply to this email to answer the customer.'].join('\n');
-  const html = wrap(`<h2 style="margin:0 0 8px">New service booking request</h2><p>${lines.map(esc).join('<br>')}</p><h3>Notes</h3><p style="white-space:pre-wrap">${esc(b.notes || '(none)')}</p><p style="color:#555">Reply to this email to answer the customer.</p>`);
+  const subject = `Service booking – ${oneLine(b.preferredDate || 'no date', 40)} – ${oneLine(b.servicePackage || 'Service', 60)} – ${oneLine(b.name, 60)}`;
+  const lines = [`Booked for: ${b.preferredDate || '(not given)'}`, `Name: ${b.name}`, `Email: ${b.email}`, `Phone: ${b.phone}`, `Bike: ${b.bikeModel || '(not given)'}`, `Service: ${b.servicePackage || '(not given)'}`, `Received: ${when(b.createdAt)}`];
+  const text = ['New service booking from the website.', '', ...lines, '', 'Notes:', b.notes || '(none)', '', 'Reply to this email to answer the customer.'].join('\n');
+  const html = wrap(`<h2 style="margin:0 0 8px">New service booking</h2><p>${lines.map(esc).join('<br>')}</p><h3>Notes</h3><p style="white-space:pre-wrap">${esc(b.notes || '(none)')}</p><p style="color:#555">Reply to this email to answer the customer.</p>`);
   return { subject, text, html, replyTo: b.email };
+}
+
+export function bookingCustomerEmail(b) {
+  const subject = `Your Station Bicycles service booking – ${oneLine(b.preferredDate || '', 40)}`;
+  const lines = [`Date and time: ${b.preferredDate}`, `Service: ${b.servicePackage}`, `Bike: ${b.bikeModel || '(not given)'}`];
+  const text = [
+    `Hello ${b.name},`,
+    '',
+    'Thank you for booking your bike service with Station Bicycles. Your booking is below.',
+    '',
+    ...lines,
+    '',
+    `Please bring your bike to the shop at the time you booked: ${BUSINESS.street}, London ${BUSINESS.postcode}.`,
+    'Service prices are for labour; parts are extra. If your bike needs a part, we will call you before we fit it.',
+    'You pay in the shop when you collect your bike. No payment is taken online.',
+    '',
+    'To change or cancel your booking, reply to this email or call us.',
+    shopFooterText
+  ].join('\n');
+  const html = wrap(`<p>Hello ${esc(b.name)},</p><p>Thank you for booking your bike service with Station Bicycles. Your booking is below.</p>`
+    + `<p>${lines.map(esc).join('<br>')}</p>`
+    + `<p>Please bring your bike to the shop at the time you booked: ${esc(BUSINESS.street)}, London ${esc(BUSINESS.postcode)}.</p>`
+    + '<p>Service prices are for labour; parts are extra. If your bike needs a part, we will call you before we fit it.<br>You pay in the shop when you collect your bike. No payment is taken online.</p>'
+    + `<p>To change or cancel your booking, reply to this email or call us.</p>${shopFooterHtml}`);
+  return { subject, text, html, replyTo: BUSINESS.email };
 }

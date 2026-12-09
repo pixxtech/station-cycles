@@ -4,7 +4,7 @@ import { BUSINESS } from '../config/business.js';
 import { resolveAppEnv } from '../config/appEnv.js';
 import { deliver } from './email.js';
 import { maskEmail } from '../utils/emailAddress.js';
-import { orderShopEmail, orderCustomerEmail, contactShopEmail, bookingShopEmail } from './emailTemplates.js';
+import { orderShopEmail, orderCustomerEmail, contactShopEmail, bookingShopEmail, bookingCustomerEmail } from './emailTemplates.js';
 
 export const MAX_ATTEMPTS = 6;
 // Wait after attempt n fails: 1 min, 5 min, 15 min, 1 h, 4 h. After attempt 6 the email is "dead".
@@ -56,7 +56,8 @@ export function queueContactEmail(msg) {
 }
 
 export function queueBookingEmail(booking) {
-  return enqueue([{ key: `booking:${booking._id}:shop`, kind: 'booking-shop', refType: 'ServiceBooking', refId: booking._id, reference: booking.servicePackage || 'booking', to: shopNotifyAddress(), ...bookingShopEmail(booking) }]);
+  return enqueue([{ key: `booking:${booking._id}:shop`, kind: 'booking-shop', refType: 'ServiceBooking', refId: booking._id, reference: booking.servicePackage || 'booking', to: shopNotifyAddress(), ...bookingShopEmail(booking) },
+    { key: `booking:${booking._id}:customer`, kind: 'booking-customer', refType: 'ServiceBooking', refId: booking._id, reference: booking.servicePackage || 'booking', to: booking.email, ...bookingCustomerEmail(booking) }]);
 }
 
 // Claim one due email atomically, so two workers (or two server processes) never send the same one.

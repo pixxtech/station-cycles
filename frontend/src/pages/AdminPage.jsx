@@ -1320,7 +1320,7 @@ export default function AdminPage() {
                 <table className="cc-main-table">
                   <thead>
                     <tr><th colSpan={5} className="cc-td-title">Service Bookings ({bookings.length})</th></tr>
-                    <tr className="cc-sub-head"><th>Customer</th><th>Package</th><th>Bike Model</th><th>Preferred Date</th><th>Status</th></tr>
+                    <tr className="cc-sub-head"><th>Customer</th><th>Service</th><th>Bike Model</th><th>Booked For</th><th>Status</th></tr>
                   </thead>
                   <tbody>
                     {bookings.length === 0 ? (
@@ -1330,9 +1330,9 @@ export default function AdminPage() {
                         <td><strong>{b.name}</strong><div style={{ fontSize: 10 }}>{b.phone} | {b.email}</div></td>
                         <td><strong>{b.servicePackage}</strong></td>
                         <td>{b.bikeModel || 'N/A'}</td>
-                        <td>{b.preferredDate || '-'}</td>
+                        <td>{b.preferredDate || '-'}{b.notes && <div style={{ fontSize: 10, color: '#555', whiteSpace: 'pre-wrap' }}>{b.notes}</div>}</td>
                         <td>
-                          <select className="cc-textbox" disabled={!can('bookings', 'edit')} value={b.status} onChange={async (e) => { await api.patch(`/admin/bookings/${b._id}/status`, { status: e.target.value }); showMsg('Booking status updated.'); loadAll(); }}>
+                          <select className="cc-textbox" disabled={!can('bookings', 'edit')} value={b.status} onChange={async (e) => { try { await api.patch(`/admin/bookings/${b._id}/status`, { status: e.target.value }); showMsg('Booking status updated.'); } catch (err) { showMsg(err.response?.data?.message || 'Failed to update booking.', true); } loadAll(); }}>
                             <option>New</option><option>Confirmed</option><option>In Workshop</option><option>Completed</option><option>Cancelled</option>
                           </select>
                         </td>
@@ -1527,6 +1527,22 @@ export default function AdminPage() {
                       <tr><td className="cc-td-even"><strong>Mon–Sat / Sun Hours</strong></td><td className="cc-td-even" style={{ display: 'flex', gap: 8 }}><input className="cc-textbox" value={settingsForm.openingHoursMonSat || ''} onChange={(e) => setSettingsForm({ ...settingsForm, openingHoursMonSat: e.target.value })} /><input className="cc-textbox" value={settingsForm.openingHoursSunHol || ''} onChange={(e) => setSettingsForm({ ...settingsForm, openingHoursSunHol: e.target.value })} /></td></tr>
                       <tr><td className="cc-td-odd"><strong>Low Stock Warn Level</strong></td><td className="cc-td-odd"><input type="number" className="cc-textbox" style={{ width: 80 }} value={settingsForm.lowStockWarnLevel ?? 5} onChange={(e) => setSettingsForm({ ...settingsForm, lowStockWarnLevel: e.target.value })} /></td></tr>
                       <tr><td className="cc-td-even"><strong>SEO Meta Description</strong></td><td className="cc-td-even"><textarea rows={3} className="cc-textbox" style={{ width: '100%' }} value={settingsForm.metaDescription || ''} onChange={(e) => setSettingsForm({ ...settingsForm, metaDescription: e.target.value })} /></td></tr>
+                      <tr>
+                        <td className="cc-td-odd"><strong>Workshop Closed Days</strong><div style={{ fontSize: 10, color: '#666' }}>No online service bookings on these days</div></td>
+                        <td className="cc-td-odd">
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
+                            {(settingsForm.bookingBlockedDates || []).length === 0 && <span style={{ color: '#666' }}>None</span>}
+                            {(settingsForm.bookingBlockedDates || []).map((d) => (
+                              <span key={d} style={{ background: '#eef5f5', border: '1px solid #b9d4d4', borderRadius: 4, padding: '2px 6px' }}>
+                                {new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                                {' '}<button type="button" aria-label={`Remove ${d}`} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#a12117' }} onClick={() => setSettingsForm({ ...settingsForm, bookingBlockedDates: settingsForm.bookingBlockedDates.filter((x) => x !== d) })}>✕</button>
+                              </span>
+                            ))}
+                          </div>
+                          <input type="date" className="cc-textbox" aria-label="Add a closed day" onChange={(e) => { const d = e.target.value; if (d) setSettingsForm({ ...settingsForm, bookingBlockedDates: [...new Set([...(settingsForm.bookingBlockedDates || []), d])].sort() }); e.target.value = ''; }} />
+                          <span style={{ fontSize: 10, color: '#666', marginLeft: 6 }}>Pick a date to add it, then click Update Settings.</span>
+                        </td>
+                      </tr>
                       {can('settings', 'edit') && <tr><td colSpan={2} className="cc-td-odd" style={{ textAlign: 'right' }}><button type="submit" className="cc-submit">Update Settings</button></td></tr>}
                     </tbody>
                   </table>

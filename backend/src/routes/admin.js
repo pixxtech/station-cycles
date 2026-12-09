@@ -15,6 +15,7 @@ import Banner from '../models/Banner.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import StoreSettings from '../models/StoreSettings.js';
+import { isValidBlockedDates } from '../utils/bookingRules.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
 import EmailOutbox from '../models/EmailOutbox.js';
 import { kickOutbox } from '../services/notifications.js';
@@ -557,9 +558,19 @@ router.patch('/bookings/:id/status', async (req, res, next) => {
     if (!bookingStatuses.includes(req.body.status)) {
       return res.status(400).json({ success: false, message: 'Invalid booking status.' });
     }
-    const booking = await ServiceBooking.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true, runValidators: true });
-    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found.' });
-    res.json({ success: true, booking });
+    const current = await ServiceBooking.findById(req.params.id).lean();
+    if (!current) return res.status(404).json({ success: false, message: 'Booking not found.' });
+    // A cancelled booking frees its time slot; un-cancelling takes the slot back if it is still free.
+    const update = { $set: { status: req.body.status } };
+    if (req.body.status === 'Cancelled') update.$unset = { slotKey: 1 };
+    else if (current.bookingDate && current.bookingTime && !current.slotKey) update.$set.slotKey = `${current.bookingDate} ${current.bookingTime}`;
+    try {
+      const booking = await ServiceBooking.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+      res.json({ success: true, booking });
+    } catch (err) {
+      if (err?.code === 11000) return res.status(409).json({ success: false, message: 'Another booking now has this time slot, so this booking cannot be restored. Contact the customer to rebook.' });
+      throw err;
+    }
   } catch (err) {
     next(err);
   }
@@ -1002,7 +1013,8 @@ router.delete('/users/:id', async (req, res, next) => {
 // Store Settings (General Configuration)
 const settingsFields = [
   'storeName', 'siteTitle', 'email', 'phone', 'whatsapp', 'address',
-  'openingHoursMonSat', 'openingHoursSunHol', 'currencySymbol', 'lowStockWarnLevel', 'metaDescription'
+  'openingHoursMonSat', 'openingHoursSunHol', 'currencySymbol', 'lowStockWarnLevel', 'metaDescription',
+  'bookingBlockedDates'
 ];
 
 router.get('/settings', async (req, res, next) => {
@@ -1026,6 +1038,12 @@ router.put('/settings', async (req, res, next) => {
         return res.status(400).json({ success: false, message: 'Low stock warning level must be 0 or greater.' });
       }
       data.lowStockWarnLevel = level;
+    }
+    if (Object.hasOwn(data, 'bookingBlockedDates')) {
+      if (!isValidBlockedDates(data.bookingBlockedDates)) {
+        return res.status(400).json({ success: false, message: 'Closed dates must be a list of dates (YYYY-MM-DD).' });
+      }
+      data.bookingBlockedDates = [...new Set(data.bookingBlockedDates)].sort();
     }
     const settings = await StoreSettings.findOneAndUpdate(
       { key: 'default' },

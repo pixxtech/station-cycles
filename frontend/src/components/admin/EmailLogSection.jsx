@@ -6,7 +6,8 @@ const KIND_LABELS = {
   'order-shop': 'Order → shop',
   'order-customer': 'Order → customer',
   'contact-shop': 'Contact form → shop',
-  'booking-shop': 'Service booking → shop'
+  'booking-shop': 'Service booking → shop',
+  'booking-customer': 'Service booking → customer'
 };
 
 // Notification email log: what was sent, what failed, and a retry button for failed emails.

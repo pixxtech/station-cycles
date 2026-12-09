@@ -141,6 +141,12 @@ export default function Layout({ children }) {
     setExpandedCategoryIds((current) => ({ ...current, [categoryId]: !current[categoryId] }));
   };
   const closeMobileMenu = () => setMobileMenuOpen(false);
+  // Opens the Tawk.to chat window; if Tawk has not loaded (blocked or offline), go to the contact page.
+  const openChat = () => {
+    const tawk = window.Tawk_API;
+    if (tawk && typeof tawk.maximize === 'function') tawk.maximize();
+    else navigate(LEGACY_LINKS.contactUs);
+  };
 
   return (
     <>
@@ -377,28 +383,26 @@ export default function Layout({ children }) {
       {/* Floating Overlays matching live site (hidden on admin dashboard) */}
       { !isAdmin && (
         <>
-          <div className="ec-float-service" onClick={() => setServiceModalOpen(true)}>
+          <button type="button" className="ec-float-service" onClick={() => setServiceModalOpen(true)}>
             Book A Service
-          </div>
+          </button>
           <a
             href="https://wa.me/447460306205"
             target="_blank"
             rel="noreferrer"
             className="ec-float-whatsapp"
+            aria-label="WhatsApp us on +44 7460 306205"
           >
-            +44 7460 306205
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M16.04 3C8.86 3 3.02 8.83 3.02 16c0 2.3.6 4.54 1.74 6.52L3 29l6.65-1.74A13 13 0 0 0 16.04 29C23.2 29 29 23.17 29 16S23.2 3 16.04 3Zm0 23.8c-2 0-3.95-.54-5.65-1.55l-.4-.24-3.95 1.03 1.05-3.84-.26-.4A10.76 10.76 0 0 1 5.2 16c0-5.96 4.86-10.8 10.84-10.8 5.97 0 10.8 4.84 10.8 10.8 0 5.97-4.84 10.8-10.8 10.8Zm5.93-8.09c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.73.16-.22.33-.84 1.06-1.03 1.27-.19.22-.38.25-.7.08-.33-.16-1.38-.5-2.62-1.6-.97-.87-1.62-1.93-1.81-2.26-.19-.33-.02-.5.14-.66.15-.15.33-.38.49-.57.16-.19.22-.33.33-.54.11-.22.05-.41-.03-.57-.08-.16-.73-1.77-1-2.42-.27-.64-.54-.55-.73-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.71s1.17 3.15 1.33 3.37c.16.22 2.3 3.5 5.57 4.91.78.34 1.39.54 1.86.69.78.25 1.5.21 2.06.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.62-.38Z" />
+            </svg>
+            <span className="ec-float-whatsapp-number">+44 7460 306205</span>
           </a>
-          <div
-            className="ec-float-online"
-            onClick={() => navigate(LEGACY_LINKS.contactUs)}
-            style={{
-              position: 'fixed', right: 16, bottom: 0, background: '#f5c700', color: '#000',
-              fontWeight: 'bold', padding: '8px 24px', borderRadius: '6px 6px 0 0',
-              boxShadow: '0 -2px 8px rgba(0,0,0,0.2)', cursor: 'pointer', zIndex: 900, fontSize: 13
-            }}
-          >
-            ONLINE — Contact / Chat
-          </div>
+          <button type="button" className="ec-float-online" onClick={openChat}>
+            <span className="ec-float-online-dot" aria-hidden="true" />
+            <span className="ec-float-online-long">ONLINE — Contact / Chat</span>
+            <span className="ec-float-online-short">Live Chat</span>
+          </button>
         </>
       )}
 

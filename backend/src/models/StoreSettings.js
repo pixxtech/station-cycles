@@ -13,6 +13,8 @@ const storeSettingsSchema = new mongoose.Schema(
     openingHoursSunHol: { type: String, default: '11:00am - 6:00pm' },
     currencySymbol: { type: String, default: '£' },
     lowStockWarnLevel: { type: Number, default: 5 },
+    // Dates (YYYY-MM-DD) when the workshop takes no online bookings, e.g. Christmas Day.
+    bookingBlockedDates: { type: [String], default: [] },
     metaDescription: {
       type: String,
       default: 'Station Bicycle Walthamstow provide New and Second hand bicycles with all accessories & service facility on discounted prices. Deal in all type of cycles Brand.'
