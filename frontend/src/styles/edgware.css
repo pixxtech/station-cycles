@@ -1656,3 +1656,13 @@ body {
 @media (max-width: 900px) {
   .ec-right-panel { min-height: 100vh; }
 }
+
+/* Product descriptions (and the admin editor): tables with border="1" (pasted from Word or made in the
+   editor) get neat boxes. Older descriptions' tables without a border keep their old look. */
+.ec-rich-text table[border]:not([border="0"]) { border-collapse: collapse; margin: 8px 0 12px; max-width: 100%; }
+.ec-rich-text table[border]:not([border="0"]) td,
+.ec-rich-text table[border]:not([border="0"]) th { border: 1px solid #555; padding: 4px 10px; vertical-align: top; text-align: left; }
+.ec-rich-text table[border]:not([border="0"]) th { background: #f2f2f2; }
+@media (max-width: 600px) {
+  .ec-rich-text table[border]:not([border="0"]) { display: block; overflow-x: auto; }
+}

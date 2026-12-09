@@ -16,6 +16,7 @@ import Review from '../models/Review.js';
 import User from '../models/User.js';
 import StoreSettings from '../models/StoreSettings.js';
 import { isValidBlockedDates } from '../utils/bookingRules.js';
+import { clearStoreCache } from './store.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
 import EmailOutbox from '../models/EmailOutbox.js';
 import { kickOutbox } from '../services/notifications.js';
@@ -31,6 +32,11 @@ import {
 
 const router = express.Router();
 router.use(requireAuth, requireAdmin);
+// Any admin change (banner, product, category, settings…) clears the shop's cached homepage at once.
+router.use((req, res, next) => {
+  if (req.method !== 'GET') res.on('finish', () => { if (res.statusCode < 400) clearStoreCache(); });
+  next();
+});
 router.use((req, res, next) => {
   const section = req.path.split('/')[1];
   const modules = {

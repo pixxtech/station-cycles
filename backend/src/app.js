@@ -1,6 +1,7 @@
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -57,6 +58,22 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(morgan('dev'));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Gzip JSON replies over 1 KB (the homepage data shrinks about 6x). Uses Node's built-in zlib,
+// because the cPanel deploy does not install new npm packages.
+app.use((req, res, next) => {
+  if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return next();
+  const sendJson = res.json.bind(res);
+  res.json = (body) => {
+    const text = JSON.stringify(body);
+    if (text === undefined || text.length < 1024) return sendJson(body);
+    res.vary('Accept-Encoding');
+    res.set('Content-Encoding', 'gzip');
+    res.type('application/json');
+    return res.send(zlib.gzipSync(text, { level: 6 }));
+  };
+  next();
+});
 
 // A staging API must never appear in search results.
 const isStagingApi = (process.env.APP_ENV || '').trim().toLowerCase() === 'staging';

@@ -5,6 +5,7 @@ import { useStore } from '../context/StoreContext';
 import '../styles/admin.css';
 import { prodHref } from '../utils/links';
 import EmailLogSection from '../components/admin/EmailLogSection';
+import RichTextEditor from '../components/admin/RichTextEditor';
 
 const emptyProduct = {
   name: '',
@@ -109,6 +110,7 @@ export default function AdminPage() {
   const [prodPage, setProdPage] = useState(1);
   const [prodSearch, setProdSearch] = useState('');
   const [categories, setCategories] = useState([]);
+  const [catFilter, setCatFilter] = useState('');
   const [orders, setOrders] = useState([]);
   const [orderSearch, setOrderSearch] = useState('');
   const [bookings, setBookings] = useState([]);
@@ -573,6 +575,14 @@ export default function AdminPage() {
   };
 
   const catNameById = new Map(categories.map((c) => [c.legacyCatId, c.name]));
+  // Category list for the product form: A–Z, with the parent shown when two categories share a name.
+  const nameCounts = categories.reduce((m, c) => m.set(c.name, (m.get(c.name) || 0) + 1), new Map());
+  const sortedCategoryOptions = categories
+    .map((c) => {
+      const parent = c.parentLegacyId ? catNameById.get(c.parentLegacyId) : '';
+      return { key: c._id, value: c.legacyCatId || '', label: nameCounts.get(c.name) > 1 && parent ? `${c.name} (${parent})` : c.name };
+    })
+    .sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base', numeric: true }));
   const totalProdPages = Math.max(1, Math.ceil(prodTotal / 30));
 
   const filteredOrders = orders.filter((o) =>
@@ -1000,9 +1010,19 @@ export default function AdminPage() {
                       <tr>
                         <td className="cc-td-odd"><strong>Primary Category</strong></td>
                         <td className="cc-td-odd">
+                          <input
+                            className="cc-textbox"
+                            style={{ width: 170, marginRight: 6 }}
+                            placeholder="Type to filter…"
+                            aria-label="Filter categories"
+                            value={catFilter}
+                            onChange={(e) => setCatFilter(e.target.value)}
+                          />
                           <select className="cc-textbox" value={prodForm.primaryLegacyCatId} onChange={(e) => setProdForm({ ...prodForm, primaryLegacyCatId: e.target.value })}>
                             <option value="">-- Select Category --</option>
-                            {categories.map((c) => <option key={c._id} value={c.legacyCatId || ''}>{c.name}</option>)}
+                            {sortedCategoryOptions
+                              .filter((o) => !catFilter.trim() || o.label.toLowerCase().includes(catFilter.trim().toLowerCase()) || String(o.value) === String(prodForm.primaryLegacyCatId))
+                              .map((o) => <option key={o.key} value={o.value}>{o.label}</option>)}
                           </select>
                         </td>
                       </tr>
@@ -1026,9 +1046,9 @@ export default function AdminPage() {
                         </td>
                       </tr>
                       <tr>
-                        <td className="cc-td-even"><strong>Description (HTML)</strong></td>
+                        <td className="cc-td-even"><strong>Description</strong><div style={{ fontSize: 10, color: '#666', fontWeight: 'normal' }}>Paste from Word to keep tables and bold text</div></td>
                         <td className="cc-td-even">
-                          <textarea rows={5} className="cc-textbox" style={{ width: '100%' }} value={prodForm.description} onChange={(e) => setProdForm({ ...prodForm, description: e.target.value })} />
+                          <RichTextEditor value={prodForm.description} onChange={(html) => setProdForm((f) => ({ ...f, description: html }))} placeholder="Type or paste the product description and specification table here…" />
                         </td>
                       </tr>
                       <tr>

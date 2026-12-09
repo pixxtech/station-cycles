@@ -4,6 +4,8 @@
  * styles, forms, event handlers and inline styles.
  */
 
+import { descriptionHtml } from './plainTextHtml.js';
+
 const ALLOWED = new Set([
   'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'h5', 'h6',
   'a', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'blockquote', 'span', 'div', 'img'
@@ -34,7 +36,7 @@ function safeUrl(url, { allowRelative = true } = {}) {
  * @param {{ resolveImage?: (src: string) => string }} [options]
  */
 export function sanitizeHtml(html, { resolveImage } = {}) {
-  let s = String(html || '');
+  let s = descriptionHtml(html); // plain text (e.g. pasted from Word) becomes paragraphs and tables
   s = s.replace(/<!--[\s\S]*?-->/g, '');
   for (const tag of DROP_WITH_CONTENT) {
     s = s.replace(new RegExp(`<${tag}\\b[\\s\\S]*?<\\/${tag}\\s*>`, 'gi'), ' ');
@@ -58,6 +60,11 @@ export function sanitizeHtml(html, { resolveImage } = {}) {
       const w = attr(full, 'width').replace(/[^0-9]/g, '');
       const h = attr(full, 'height').replace(/[^0-9]/g, '');
       return `<img src="${escAttr(src)}" alt="${escAttr(alt)}"${w ? ` width="${w}"` : ''}${h ? ` height="${h}"` : ''} loading="lazy">`;
+    }
+    if (mapped === 'table') {
+      // Keep "has borders" so specification tables still show boxes on the prerendered pages.
+      const border = attr(full, 'border').replace(/[^0-9]/g, '');
+      return border && border !== '0' ? '<table border="1">' : '<table>';
     }
     if (mapped === 'td' || mapped === 'th') {
       const colspan = attr(full, 'colspan').replace(/[^0-9]/g, '');
