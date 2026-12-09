@@ -26,3 +26,9 @@ test('unknown tags are unwrapped, text kept', () => {
 test('plainText strips tags', () => {
   assert.equal(plainText('<p>a&nbsp;<b>b</b></p><script>c</script>'), 'a b');
 });
+
+test('keeps "has borders" on tables and drops other table attributes', () => {
+  assert.equal(sanitizeHtml('<table border="1" style="width:100%"><tr><td>Make</td></tr></table>'), '<table border="1"><tr><td>Make</td></tr></table>');
+  assert.equal(sanitizeHtml('<table border="0" class="x"><tr><td>a</td></tr></table>'), '<table><tr><td>a</td></tr></table>');
+  assert.equal(sanitizeHtml('<table><tr><td>a</td></tr></table>'), '<table><tr><td>a</td></tr></table>');
+});

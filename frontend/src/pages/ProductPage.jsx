@@ -238,6 +238,7 @@ export default function ProductPage({ legacyId }) {
 
           {/* Description / Spec */}
           <div
+            className="ec-rich-text"
             style={{ fontSize: 13, lineHeight: 1.55, color: '#333' }}
             dangerouslySetInnerHTML={{ __html: product.description || '<p>No additional description available.</p>' }}
           />

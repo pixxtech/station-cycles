@@ -59,6 +59,11 @@ export function sanitizeHtml(html, { resolveImage } = {}) {
       const h = attr(full, 'height').replace(/[^0-9]/g, '');
       return `<img src="${escAttr(src)}" alt="${escAttr(alt)}"${w ? ` width="${w}"` : ''}${h ? ` height="${h}"` : ''} loading="lazy">`;
     }
+    if (mapped === 'table') {
+      // Keep "has borders" so specification tables still show boxes on the prerendered pages.
+      const border = attr(full, 'border').replace(/[^0-9]/g, '');
+      return border && border !== '0' ? '<table border="1">' : '<table>';
+    }
     if (mapped === 'td' || mapped === 'th') {
       const colspan = attr(full, 'colspan').replace(/[^0-9]/g, '');
       return `<${mapped}${colspan ? ` colspan="${colspan}"` : ''}>`;
