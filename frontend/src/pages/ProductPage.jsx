@@ -5,6 +5,7 @@ import { api, assetUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import { setSeoMeta } from '../utils/seo';
 import { catHref, prodHref } from '../utils/links';
+import { descriptionHtml } from '../utils/plainTextHtml';
 
 export default function ProductPage({ legacyId }) {
   const { id } = useParams();
@@ -240,7 +241,7 @@ export default function ProductPage({ legacyId }) {
           <div
             className="ec-rich-text"
             style={{ fontSize: 13, lineHeight: 1.55, color: '#333' }}
-            dangerouslySetInnerHTML={{ __html: product.description || '<p>No additional description available.</p>' }}
+            dangerouslySetInnerHTML={{ __html: descriptionHtml(product.description) || '<p>No additional description available.</p>' }}
           />
         </div>
       </div>

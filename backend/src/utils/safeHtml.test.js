@@ -32,3 +32,12 @@ test('keeps "has borders" on tables and drops other table attributes', () => {
   assert.equal(sanitizeHtml('<table border="0" class="x"><tr><td>a</td></tr></table>'), '<table><tr><td>a</td></tr></table>');
   assert.equal(sanitizeHtml('<table><tr><td>a</td></tr></table>'), '<table><tr><td>a</td></tr></table>');
 });
+
+test('plain text pasted from Word becomes paragraphs and a bordered table', () => {
+  const text = 'Rek 7.2 FX Hybrid Bike \nSpecification:\nMake\tTrek\nTyre Size\t700 × 35C\nPrice\t£299\n';
+  assert.equal(
+    sanitizeHtml(text),
+    '<p>Rek 7.2 FX Hybrid Bike</p><p>Specification:</p><table border="1"><tbody><tr><td>Make</td><td>Trek</td></tr><tr><td>Tyre Size</td><td>700 × 35C</td></tr><tr><td>Price</td><td>£299</td></tr></tbody></table>'
+  );
+  assert.equal(sanitizeHtml('<p>Already <b>HTML</b></p>'), '<p>Already <b>HTML</b></p>');
+});

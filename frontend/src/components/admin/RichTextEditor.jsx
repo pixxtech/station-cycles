@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { descriptionHtml, plainTextToHtml } from '../../utils/plainTextHtml';
 
 // Simple word-processor style editor for product descriptions: bold, underline, lists, headings,
 // tables and links. Pasting from Word or a web page keeps tables, lists and bold text but drops
@@ -94,7 +95,7 @@ export default function RichTextEditor({ value, onChange, placeholder = '' }) {
   // Load the value into the editor when it changes from outside (e.g. opening another product).
   useEffect(() => {
     const el = ref.current;
-    if (el && !showHtml && el.innerHTML !== (value || '')) el.innerHTML = value || '';
+    if (el && !showHtml && el.innerHTML !== (value || '')) el.innerHTML = descriptionHtml(value);
   }, [value, showHtml]);
 
   const emit = () => onChange(ref.current.innerHTML === '<br>' ? '' : ref.current.innerHTML);
@@ -123,7 +124,14 @@ export default function RichTextEditor({ value, onChange, placeholder = '' }) {
 
   const onPaste = (e) => {
     const html = e.clipboardData.getData('text/html');
-    if (!html) return; // plain text: let the browser paste it
+    if (!html) {
+      const text = e.clipboardData.getData('text/plain');
+      if (!text.includes('	')) return; // ordinary text: let the browser paste it
+      e.preventDefault();
+      document.execCommand('insertHTML', false, plainTextToHtml(text));
+      emit();
+      return;
+    }
     e.preventDefault();
     document.execCommand('insertHTML', false, cleanHtml(html));
     emit();
