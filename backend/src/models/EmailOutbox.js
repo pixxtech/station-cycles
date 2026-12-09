@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 // The unique `key` (e.g. "order:<id>:shop") makes each email exist once, however often it is queued.
 const emailOutboxSchema = new mongoose.Schema({
   key: { type: String, required: true, unique: true },
-  kind: { type: String, required: true, enum: ['order-shop', 'order-customer', 'contact-shop', 'booking-shop'] },
+  kind: { type: String, required: true, enum: ['order-shop', 'order-customer', 'contact-shop', 'booking-shop', 'booking-customer'] },
   refType: { type: String, required: true },
   refId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
   reference: { type: String, default: '' },

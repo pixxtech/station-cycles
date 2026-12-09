@@ -1066,6 +1066,8 @@ body {
   background: #f5a406;
   color: #000;
   font-weight: bold;
+  font-family: inherit;
+  border: none;
   padding: 12px 8px;
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -1080,15 +1082,42 @@ body {
   position: fixed;
   left: 14px;
   bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   background: #25d366;
   color: #fff;
   font-weight: bold;
-  padding: 10px 14px;
+  padding: 8px 14px 8px 10px;
   border-radius: 24px;
   box-shadow: 0 3px 10px rgba(0,0,0,0.25);
   z-index: 900;
   font-size: 13px;
+  text-decoration: none;
 }
+.ec-float-whatsapp svg { flex: none; }
+
+.ec-float-online {
+  position: fixed;
+  right: 16px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #f5c700;
+  color: #000;
+  font-weight: bold;
+  font-family: inherit;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
+  cursor: pointer;
+  z-index: 900;
+  font-size: 13px;
+}
+.ec-float-online-dot { width: 9px; height: 9px; border-radius: 50%; background: #1fa64a; box-shadow: 0 0 0 2px rgba(255,255,255,0.8); }
+.ec-float-online-short { display: none; }
 
 /* ═══════════════════════════════════
    HOMEPAGE HERO — Slider + Hours Card
@@ -1173,18 +1202,47 @@ body {
     font-size: 11px;
     text-align: center;
   }
+  /* Phones: WhatsApp icon bottom left, "Book A Service" bottom centre, "Live Chat" tag above the Tawk bubble (bottom right). */
   .ec-float-service {
-    display: none; /* Hide side sticky button on mobile so it doesn't cover text/menu */
+    top: auto;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    writing-mode: horizontal-tb;
+    border-radius: 24px;
+    padding: 12px 20px;
+    font-size: 14px;
+    white-space: nowrap;
+    background: #005f62;
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
   }
   .ec-float-whatsapp {
-    bottom: 10px;
-    left: 8px;
-    font-size: 11px;
-    padding: 5px 10px;
+    left: 12px;
+    bottom: 12px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .ec-float-whatsapp svg { width: 32px; height: 32px; }
+  .ec-float-whatsapp-number {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
   .ec-float-online {
-    display: none !important;
+    right: 10px;
+    bottom: 86px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
+  .ec-float-online-long { display: none; }
+  .ec-float-online-short { display: inline; }
+  /* Leave room at the bottom of the page so the floating buttons never cover the footer. */
+  .ec-container:not(.ec-admin-site) { padding-bottom: 84px; }
   .ec-header {
     flex-direction: column;
     align-items: center;

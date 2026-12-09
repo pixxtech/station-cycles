@@ -8,6 +8,8 @@ import DocumentPage from '../models/DocumentPage.js';
 import Banner from '../models/Banner.js';
 import Review from '../models/Review.js';
 import ServiceBooking from '../models/ServiceBooking.js';
+import StoreSettings from '../models/StoreSettings.js';
+import { availability, isRealDate, londonNow, addDays, slotProblem, SERVICE_PACKAGES, BOOK_AHEAD_DAYS } from '../utils/bookingRules.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
 import { isPlaceholderProductName, LEGACY_CATEGORY_ALIASES, parsePagination } from '../utils/catalogRules.js';
 import {
@@ -413,10 +415,43 @@ router.get('/docs/:slugOrId', async (req, res, next) => {
   }
 });
 
+async function bookingBlockedDates() {
+  const settings = await StoreSettings.findOne({ key: 'default' }).select('bookingBlockedDates').lean();
+  return settings?.bookingBlockedDates || [];
+}
+
+const slotLabel = (date, time) => `${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}, ${time}`;
+
+// GET /api/store/booking/availability?from=YYYY-MM-DD&to=YYYY-MM-DD
+// Free workshop slots per date (at most BOOK_AHEAD_DAYS ahead), plus the service list.
+router.get('/booking/availability', async (req, res, next) => {
+  try {
+    const today = londonNow().date;
+    const from = isRealDate(req.query.from) ? req.query.from : today;
+    let to = isRealDate(req.query.to) ? req.query.to : addDays(from, 41);
+    if (to < from) to = from;
+    if (to > addDays(from, 45)) to = addDays(from, 45);
+    const [booked, blockedDates] = await Promise.all([
+      ServiceBooking.find({ bookingDate: { $gte: from, $lte: to }, slotKey: { $exists: true } }).select('slotKey').lean(),
+      bookingBlockedDates()
+    ]);
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      success: true,
+      today,
+      lastDate: addDays(today, BOOK_AHEAD_DAYS),
+      dates: availability({ from, to, booked: booked.map((b) => b.slotKey), blockedDates }),
+      services: SERVICE_PACKAGES
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // POST /api/store/service-booking
 router.post('/service-booking', enquiryLimiter, async (req, res, next) => {
   try {
-    const { name, email, phone, bikeModel, servicePackage, preferredDate, notes } = req.body;
+    const { name, email, phone, bikeModel, servicePackage, bookingDate, bookingTime, notes } = req.body;
     if (
       typeof name !== 'string' || !name.trim() ||
       !isValidEmail(email) ||
@@ -424,26 +459,41 @@ router.post('/service-booking', enquiryLimiter, async (req, res, next) => {
     ) {
       return res.status(400).json({ success: false, message: 'Name, a valid email and a valid phone number are required.' });
     }
-    for (const [field, value] of Object.entries({ bikeModel, servicePackage, preferredDate, notes })) {
-      if (value !== undefined && typeof value !== 'string') {
+    for (const [field, value] of Object.entries({ bikeModel, notes })) {
+      if (value !== undefined && (typeof value !== 'string' || value.length > 2000)) {
         return res.status(400).json({ success: false, message: `${field} must be text.` });
       }
     }
-    const packages = ServiceBooking.schema.path('servicePackage').enumValues;
-    if (servicePackage !== undefined && !packages.includes(servicePackage)) {
-      return res.status(400).json({ success: false, message: 'Please choose a service package from the list.' });
+    if (!SERVICE_PACKAGES.some((p) => p.name === servicePackage)) {
+      return res.status(400).json({ success: false, message: 'Please choose a service from the list.' });
     }
-    const booking = await ServiceBooking.create({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      phone: phone.trim(),
-      bikeModel,
-      servicePackage,
-      preferredDate,
-      notes
-    });
+    const problem = slotProblem(bookingDate, bookingTime, { blockedDates: await bookingBlockedDates() });
+    if (problem) return res.status(409).json({ success: false, message: problem, slotTaken: true });
+    let booking;
+    try {
+      booking = await ServiceBooking.create({
+        name: name.trim().slice(0, 120),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        bikeModel: (bikeModel || '').trim().slice(0, 200),
+        servicePackage,
+        bookingDate,
+        bookingTime,
+        slotKey: `${bookingDate} ${bookingTime}`,
+        preferredDate: slotLabel(bookingDate, bookingTime),
+        notes: (notes || '').trim()
+      });
+    } catch (err) {
+      if (err?.code === 11000) {
+        return res.status(409).json({ success: false, message: 'Sorry, someone has just booked that time. Please choose another time.', slotTaken: true });
+      }
+      throw err;
+    }
     await notifyShop(queueBookingEmail, booking);
-    res.status(201).json({ success: true, booking });
+    res.status(201).json({
+      success: true,
+      booking: { id: booking._id, name: booking.name, servicePackage: booking.servicePackage, preferredDate: booking.preferredDate, bookingDate, bookingTime }
+    });
   } catch (err) {
     next(err);
   }
