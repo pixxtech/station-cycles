@@ -21,7 +21,10 @@ const emptyProduct = {
   primaryLegacyCatId: '',
   description: '',
   image: '',
-  specifications: []
+  specifications: [],
+  metaTitle: '',
+  metaDesc: '',
+  metaKeywords: ''
 };
 
 const emptyCategory = {
@@ -348,7 +351,10 @@ export default function AdminPage() {
         image: prodForm.image || '',
         specifications: (prodForm.specifications || [])
           .filter((s) => s.label.trim() && s.value.trim())
-          .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
+          .map((s) => ({ label: s.label.trim(), value: s.value.trim() })),
+        metaTitle: (prodForm.metaTitle || '').trim(),
+        metaDesc: (prodForm.metaDesc || '').trim(),
+        metaKeywords: (prodForm.metaKeywords || '').split(',').map((k) => k.trim()).filter(Boolean).join(', ')
       };
       if (editingProdId) {
         await api.put(`/admin/products/${editingProdId}`, payload);
@@ -950,7 +956,10 @@ export default function AdminPage() {
                                 primaryLegacyCatId: p.primaryLegacyCatId || '',
                                 description: p.description || '',
                                 image: p.image || '',
-                                specifications: Array.isArray(p.specifications) ? p.specifications : []
+                                specifications: Array.isArray(p.specifications) ? p.specifications : [],
+                                metaTitle: p.metaTitle || '',
+                                metaDesc: p.metaDesc || '',
+                                metaKeywords: p.metaKeywords || ''
                               });
                               switchSection('product-form', 'edit');
                             }}
@@ -1049,6 +1058,24 @@ export default function AdminPage() {
                         <td className="cc-td-even"><strong>Description</strong><div style={{ fontSize: 10, color: '#666', fontWeight: 'normal' }}>Paste from Word to keep tables and bold text</div></td>
                         <td className="cc-td-even">
                           <RichTextEditor value={prodForm.description} onChange={(html) => setProdForm((f) => ({ ...f, description: html }))} placeholder="Type or paste the product description and specification table here…" />
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="cc-td-odd"><strong>SEO Browser Title</strong><div style={{ fontSize: 10, color: '#666', fontWeight: 'normal' }}>Optional. Shown in Google results and the browser tab</div></td>
+                        <td className="cc-td-odd">
+                          <input className="cc-textbox" style={{ width: '100%' }} maxLength={120} placeholder={prodForm.name || 'e.g. Trek 7.2 FX Used Hybrid Bike London'} value={prodForm.metaTitle} onChange={(e) => setProdForm({ ...prodForm, metaTitle: e.target.value })} />
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="cc-td-even"><strong>SEO Meta Description</strong><div style={{ fontSize: 10, color: '#666', fontWeight: 'normal' }}>Optional. The short text under the title in Google ({(prodForm.metaDesc || '').length}/160)</div></td>
+                        <td className="cc-td-even">
+                          <textarea rows={2} className="cc-textbox" style={{ width: '100%' }} maxLength={300} placeholder="e.g. Used Trek 7.2 FX hybrid bike, 17.5 inch frame, 24 gears, serviced and ready to ride. £299 at Station Bicycles, Walthamstow." value={prodForm.metaDesc} onChange={(e) => setProdForm({ ...prodForm, metaDesc: e.target.value })} />
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="cc-td-odd"><strong>SEO Keywords / Tags</strong><div style={{ fontSize: 10, color: '#666', fontWeight: 'normal' }}>Separate with commas</div></td>
+                        <td className="cc-td-odd">
+                          <input className="cc-textbox" style={{ width: '100%' }} maxLength={500} placeholder="e.g. used hybrid bike, trek 7.2 fx, second hand bike walthamstow" value={prodForm.metaKeywords} onChange={(e) => setProdForm({ ...prodForm, metaKeywords: e.target.value })} />
                         </td>
                       </tr>
                       <tr>
