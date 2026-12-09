@@ -15,6 +15,13 @@ const STEPS = [
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const EMPTY_DETAILS = { firstName: '', lastName: '', phone: '', email: '', bikeModel: '', notes: '' };
 const SHOP_PHONE = '020 8520 6988';
+const SHOP_WHATSAPP = '+44 7460 306205';
+const OPENING_HOURS = [
+  ['Monday – Friday', '9:00am – 6:30pm'],
+  ['Saturday', '9:00am – 6:00pm'],
+  ['Sunday', '11:00am – 5:00pm'],
+  ['Bank Holidays', '10:00am – 5:00pm']
+];
 
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -198,7 +205,20 @@ export default function ServiceBookingModal() {
             <p><strong>{service.title}</strong></p>
             <p>{niceDate(date)} at {niceTime(time)}</p>
             <p>Please bring your bike to Station Bicycles, 1 Upper Walthamstow Road, London E17 3QG.</p>
-            <p>We have emailed the details to <strong>{details.email}</strong>. To change or cancel, call <a href="tel:02085206988">{SHOP_PHONE}</a>.</p>
+            <p>We have emailed the details to <strong>{details.email}</strong>.</p>
+            <div className="sb-done-contact">
+              <p>To change or cancel your booking:</p>
+              <a className="sb-done-call" href="tel:02085206988">📞 Call {SHOP_PHONE}</a>
+              <a className="sb-done-wa" href={`https://wa.me/${SHOP_WHATSAPP.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp {SHOP_WHATSAPP}</a>
+            </div>
+            <div className="sb-done-hours">
+              <h3>Shop opening hours</h3>
+              <dl>
+                {OPENING_HOURS.map(([days, hours]) => (
+                  <React.Fragment key={days}><dt>{days}</dt><dd>{hours}</dd></React.Fragment>
+                ))}
+              </dl>
+            </div>
             <button type="button" className="sb-btn sb-btn-primary" onClick={close}>Close</button>
           </div>
         ) : (
