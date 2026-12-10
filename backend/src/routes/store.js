@@ -98,12 +98,26 @@ const HOME_CATEGORY_FIELDS = '_id legacyCatId name slug image parentLegacyId pri
 const HOME_PRODUCT_FIELDS = '_id legacyProductId name slug image price salePrice';
 const shortText = (html, max = 200) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
-// The database is far from the web server, so keep the homepage reply for a minute.
-// Any admin change clears it at once (see clearStoreCache in routes/admin.js).
+// The database is far from the web server, so the homepage reply is kept in memory.
+// Visitors always get the kept copy at once; when it is over a minute old it is rebuilt
+// in the background for the next visitor. Any admin change rebuilds it straight away
+// (see clearStoreCache in routes/admin.js).
 const HOME_CACHE_MS = 60_000;
 let homeCache = { at: 0, body: null };
+let homeBuild = null;
+function refreshHome() {
+  if (!homeBuild) {
+    homeBuild = buildHomeBody()
+      .then((body) => { homeCache = { at: Date.now(), body }; return body; })
+      .finally(() => { homeBuild = null; });
+  }
+  return homeBuild;
+}
+// Have the homepage ready soon after the server starts.
+setTimeout(() => { refreshHome().catch(() => {}); }, 3_000).unref?.();
 export function clearStoreCache() {
   homeCache = { at: 0, body: null };
+  setTimeout(() => { refreshHome().catch(() => {}); }, 0);
   blockedDatesCache = { at: 0, dates: [] };
   visibleCategoryCache = { at: 0, list: null };
   legacyCategoryCache = { at: 0, list: null };
@@ -111,9 +125,17 @@ export function clearStoreCache() {
 
 router.get('/home', async (req, res, next) => {
   try {
-    if (homeCache.body && Date.now() - homeCache.at < HOME_CACHE_MS) {
+    if (homeCache.body) {
+      if (Date.now() - homeCache.at >= HOME_CACHE_MS) refreshHome().catch(() => {});
       return res.json(homeCache.body);
     }
+    res.json(await refreshHome());
+  } catch (err) {
+    next(err);
+  }
+});
+
+async function buildHomeBody() {
     const [
       banners,
       rootCategories,
@@ -177,12 +199,8 @@ router.get('/home', async (req, res, next) => {
       topSellers: topSellers.map((p) => withProdPath({ ...p, description: shortText(p.description) })),
       docs: docs.map(withDocPath)
     };
-    homeCache = { at: Date.now(), body };
-    res.json(body);
-  } catch (err) {
-    next(err);
-  }
-});
+    return body;
+}
 
 // GET /api/store/categories/:idOrSlug
 router.get('/categories/:idOrSlug', async (req, res, next) => {
