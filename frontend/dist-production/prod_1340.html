@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>Forme Peak Trail 2 - Station Cycles London - New Mountain Cycles - Men&#39;s Mountain Bikes - Forme Peak Trail 2</title>
     <meta name="description" content="Forme Peak Trail 2 MTB is ideal for multi-purpose adventures with the stability of a mountain bike and the larg a road bike." />
     <meta name="keywords" content="Forme Peak Trail 2, Forme, trail, MTB, Mountain bike, Road bike, Station Cycles London" />
@@ -56,7 +68,7 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/mountain-bikes/men-39-s-mountain-bikes/forme-peak-trail-2/prod_1340.html" />
     <meta property="og:image" content="https://api.stationbicycles.co.uk/images/uploads/FORME%20BIKES/Forme%20peak.jpg" />

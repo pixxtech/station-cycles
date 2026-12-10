@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>News Updates &amp; Articles | Station Bicycles in London UK - News &amp; Articles</title>
     <meta name="description" content="London road safety campaign started to raise awareness of cycle riders safety being extended to 5 more cities to reduce the increasing number of bicycle" />
     <meta name="keywords" content="wood street bicycle, upper walthamstow road bicycle, second hand fix, whole sale used bicycles UK, second hand bike parts London" />
@@ -56,9 +68,10 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/news-articles/info_108.html" />
+    <script>["https://api.stationbicycles.co.uk/api/store/picture/doc/108/1","https://api.stationbicycles.co.uk/api/store/picture/doc/108/2"].forEach(function (u, i) { var m = new Image(); if (i === 0) m.fetchPriority = 'high'; m.src = u; });</script>
   </head>
   <body>
     <div id="root"><main><h1>News &amp; Articles</h1><div><h2><strong><span>Think! London Cyclist Safety Campaign rolled out to UK Cities:</span></strong></h2>

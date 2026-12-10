@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('%VITE_API_URL%/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = '%VITE_API_URL%/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>Station Bicycles |Used Bicycle |Repair Bicycle |Kids bicycle</title>
     <meta name="description" content="Station Bicycle Walthamstow provide New and Second hand bicycles with all accessories &amp; service facility on discounted prices. Deal in all  type of cycles Brand." />
     <meta name="keywords" content="Used bicycles in east london, cheap bicycles, upper walthamstow road bicycle, wood street bicycles, station cycles, 2nd hand bicycle for sale, used bicycle for sale, bicycle for sale in london" />

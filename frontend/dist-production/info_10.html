@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>Cash For Bikes | New and Used Bicycle in London - Cash For Bikes</title>
     <meta name="description" content="We buy wood street bicycle @ for cash. This kind of facility is not available in London. If you need to sell your bicycle ASAP come to us for the best price possible." />
     <meta name="keywords" content="wood street bicycle, upper walthamstow road bicycle, second hand fix, whole sale used bicycles UK, second hand bike parts London" />
@@ -56,9 +68,10 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/cash-for-bikes/info_10.html" />
+    <script>["https://api.stationbicycles.co.uk/api/store/picture/doc/10/1","https://api.stationbicycles.co.uk/api/store/picture/doc/10/2"].forEach(function (u, i) { var m = new Image(); if (i === 0) m.fetchPriority = 'high'; m.src = u; });</script>
   </head>
   <body>
     <div id="root"><main><h1>Cash For Bikes</h1><div><h2><span><strong><a href="http://www.stationbicycles.co.uk/index.php"><span>Wood Street Bicycles</span></a><span>&nbsp;</span> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</strong></span></h2>

@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>About Station Bicycles - About Us</title>
     <meta name="description" content="Station Bicycles is the well-reputed and trusted name in the field of second hand bicycles in london and supply of New bicycles and second hand bicycles." />
     <meta name="keywords" content="second hand bicycles, second  hand bicycles in uk, second hand bicycle in london, second hand bikes for sale, second hand bikes for sale, cheap second hand bikes londin, second hand bikes east london" />
@@ -56,9 +68,10 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/about-us/info_5.html" />
+    <script>["https://api.stationbicycles.co.uk/api/store/picture/doc/5/1","https://api.stationbicycles.co.uk/api/store/picture/doc/5/2"].forEach(function (u, i) { var m = new Image(); if (i === 0) m.fetchPriority = 'high'; m.src = u; });</script>
   </head>
   <body>
     <div id="root"><main><h1>About Us</h1><div><p><span><strong><span><a href="http://www.stationbicycles.co.uk/index.php?_a=viewDoc&amp;docId=110"><span>Station Bicycles</span></a></span></strong></span><strong><span> - </span><span><span>Should be Your Preferred Choice</span></span></strong></p>

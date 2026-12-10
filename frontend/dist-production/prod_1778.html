@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>Carrera Cosmos Single Speed kids Bike - Used Bicycles - Used Kids Bicycles - 16-inch Wheel Bicycles - Carrera Cosmos Single Speed kids Bike</title>
     <meta name="description" content="Carrera Cosmos Single Speed kids Bike" />
     <meta name="keywords" content="Carrera, Cosmos, Single, Speed, kids, Bike, Carrera Cosmos, Station Bicycles" />
@@ -56,7 +68,7 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/prod_1778.html" />
     <meta property="og:image" content="https://api.stationbicycles.co.uk/images/uploads/01/Carrera%20Cosmos%20Single%20Speed%20kids%20Bike.jpg" />

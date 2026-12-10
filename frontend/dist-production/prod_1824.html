@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>Viking Urban Eco Comfort M/L E-Hybrid Bicycle | stationbicycle - Electric Bicycles - New Electric Hybrid Bicycles - Viking Urban Eco Comfort E-Hybrid Bicycle</title>
     <meta name="description" content="Viking Urban Eco Comfort M/L E-Hybrid Bicycle | stationbicycle" />
     <meta name="keywords" content="Viking Urban Eco Comfort M/L E-Hybrid Bicycle | stationbicycle,  electric bicycle, bicycle, cylce, london, shop, lightweight, hybrid, small cycle" />
@@ -56,7 +68,7 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/prod_1824.html" />
     <meta property="og:image" content="https://api.stationbicycles.co.uk/images/uploads/Electric%20Hybrid%20bicycles/Viking%20Urban%20Eco%20Comfort%20M_L%20E-Hybrid%20Bicycle/viking%20white%20ladies%20croped.jpg" />

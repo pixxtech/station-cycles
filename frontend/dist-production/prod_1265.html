@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>Reid E4 E Scooter Black - Station Bicycles - New Bicycles by Type - New Scooters - Reid E4 E Scooter Black</title>
     <meta name="description" content="Reid E4 eScooter is an electric scooter designed by Reid. It is equipped with a 250W powerful motor fitted in 8.5” puncture free front wheel. The 8.5″ solid tyres provide a stable, comfortable and confident ride." />
     <meta name="keywords" content="Reid E4 E Scooter Black, Reid eScooter, Reid, E4 eScooter,Station Bicycles, Station Bicycles London" />
@@ -56,7 +68,7 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/micro-scooters/reid-e4-e-scooter-black/prod_1265.html" />
     <meta property="og:image" content="https://api.stationbicycles.co.uk/images/uploads/1/resct2001-reid-e4-escooter-black-angle.jpg" />

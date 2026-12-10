@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>
+      window.__homeP = fetch('https://api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      if (/[?&]_a=contactus/i.test(location.search)) {
+        ['23112024160641_1.jpg', '23112024160641_2.jpg'].forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = 'https://api.stationbicycles.co.uk/images/uploads/docImages/' + f;
+          document.head.appendChild(l);
+        });
+      }
+    </script>
     <title>A Head Stem,road bikes london,road bicycles london,bike shops london,mountain bike shop london,olympic park cycling 2012 london - Parts - Control and Shifters - Stems - A Head Stem</title>
     <meta name="description" content="cheap hybrid bikes london,discount bikes london,cheap bikes london,uk,
 olympic park cycling 2012 london,used bikes in uk,cheap road bikes london,olympic park bicycles london,olympic park bicycling uk,cheap classic bikes london,olympic park bicycling 2012 london,olympic park bicycling 2012 uk,second hand bikes london,secondhand bikes in london,used bikes in london,used bicycles in london,olympic park cycles 2012 london uk,cheap mountain bikes london,secondhand bikes london,cheap road bikes london,second hand bikes london..Tiger Hybrid Bike. 
@@ -68,7 +80,7 @@ olympic park cycling 2012 london,used bikes in uk,cheap road bikes london,olympi
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-Cvw2T35P.js"></script>
+    <script type="module" crossorigin src="/assets/index-Z1i47yY6.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/parts/stems/a-head-stem/prod_384.html" />
     <meta property="og:image" content="https://api.stationbicycles.co.uk/images/uploads/02.jpg" />

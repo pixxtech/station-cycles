@@ -120,6 +120,7 @@ export function clearStoreCache() {
   setTimeout(() => { refreshHome().catch(() => {}); }, 0);
   blockedDatesCache = { at: 0, dates: [] };
   visibleCategoryCache = { at: 0, list: null };
+  docPictureCache = new Map();
   legacyCategoryCache = { at: 0, list: null };
 }
 
@@ -475,6 +476,46 @@ router.get('/docs/:slugOrId', async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Page not found' });
     }
     res.json({ success: true, doc: withDocPath(doc), seo: docSeoMeta(doc) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Fixed picture addresses for the page HTML: each one sends the browser on to the picture that is
+// set in the admin right now, so pages can start downloading it straight away and a banner or
+// page picture changed in the admin still shows at once. The paths match assetUrl in the website.
+function pictureLocation(p) {
+  if (/^https?:\/\//i.test(p)) return p;
+  if (p.startsWith('/images') || p.startsWith('/uploads')) return p;
+  return `/images/uploads/${p.replace(/^\/+/, '')}`;
+}
+function sendToPicture(res, p) {
+  res.set('Cache-Control', 'no-cache');
+  if (!p) return res.sendStatus(404);
+  return res.redirect(302, pictureLocation(p));
+}
+let docPictureCache = new Map();
+router.get('/picture/banner', async (req, res, next) => {
+  try {
+    const body = homeCache.body || await refreshHome();
+    sendToPicture(res, body?.banners?.[0]?.image);
+  } catch (err) {
+    next(err);
+  }
+});
+router.get('/picture/doc/:id/:n', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.sendStatus(404);
+    let kept = docPictureCache.get(id);
+    if (!kept || Date.now() - kept.at > 60_000) {
+      const doc = await DocumentPage.findOne({ legacyDocId: id }).select('image imageOne imageTwo').lean();
+      kept = { at: Date.now(), doc };
+      docPictureCache.set(id, kept);
+    }
+    const d = kept.doc;
+    const name = req.params.n === '2' ? d?.imageTwo : (d?.image || d?.imageOne);
+    sendToPicture(res, name && (name.includes('/') ? name : `/images/uploads/docImages/${name}`));
   } catch (err) {
     next(err);
   }

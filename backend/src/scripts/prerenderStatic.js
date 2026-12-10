@@ -44,7 +44,7 @@ function stripTags(html) {
   return String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function renderPage(template, { title, description, keywords, canonicalUrl, ogImage, jsonLd, bodyHtml }) {
+function renderPage(template, { title, description, keywords, canonicalUrl, ogImage, jsonLd, bodyHtml, preloadImages }) {
   let html = template;
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
@@ -59,6 +59,12 @@ function renderPage(template, { title, description, keywords, canonicalUrl, ogIm
   const extraHead = [
     canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />` : '',
     ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}" />` : '',
+    // Pictures at the top of the page start downloading with the page, like the logo.
+    // (Started from a script: the address leads on to the picture, so a <link rel=preload> would
+    // be reported as unused in the browser console.)
+    preloadImages?.length
+      ? `<script>${JSON.stringify(preloadImages).replace(/</g, '\\u003c')}.forEach(function (u, i) { var m = new Image(); if (i === 0) m.fetchPriority = 'high'; m.src = u; });</script>`
+      : '',
     ...(jsonLd ? [].concat(jsonLd).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`) : [])
   ].filter(Boolean).join('\n    ');
 
@@ -215,6 +221,10 @@ async function run() {
     const { title, description, keywords } = docSeoMeta(d);
     const canonicalUrl = absolute(docSeoPath(d));
     const docBody = `<div>${richHtml(d.content) || `<p>${escapeHtml(desc)}</p>`}</div>`;
+    // Addresses that always lead to the page's current pictures (see /picture/doc in routes/store.js).
+    const docPictures = d.legacyDocId
+      ? [d.image || d.imageOne ? `${API_URL}/api/store/picture/doc/${d.legacyDocId}/1` : '', d.imageTwo ? `${API_URL}/api/store/picture/doc/${d.legacyDocId}/2` : ''].filter(Boolean)
+      : [];
 
     if (d.legacyDocId) {
       const relPath = `info_${d.legacyDocId}.html`;
@@ -228,6 +238,7 @@ async function run() {
         description,
         keywords,
         canonicalUrl,
+        preloadImages: docPictures,
         bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1>${docBody}${reviewsHtml}</main>`
       });
       fs.writeFileSync(path.join(DIST_DIR, relPath), html, 'utf8');
@@ -242,6 +253,7 @@ async function run() {
         description,
         keywords,
         canonicalUrl,
+        preloadImages: docPictures,
         bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1>${docBody}</main>`
       });
       fs.writeFileSync(path.join(pageDir, 'index.html'), html, 'utf8');
@@ -261,6 +273,8 @@ async function run() {
   const homeHtml = renderPage(template, {
     ...homeSeoMeta(),
     canonicalUrl: `${SITE_URL}/`,
+    // Always the first banner set in the admin right now (see /picture/banner in routes/store.js).
+    preloadImages: [`${API_URL}/api/store/picture/banner`],
     bodyHtml: `<main><h1>Welcome To ${escapeHtml(BUSINESS.name)}</h1><p>${escapeHtml(homeIntro)}</p>`
       + `<p>${escapeHtml(BUSINESS.summary)}</p>${visitUsHtml}`
       + `<section><h2>Products Offered</h2><ul>${topCats.map((c) => `<li>${link(categorySeoPath(c), c.name)}`
