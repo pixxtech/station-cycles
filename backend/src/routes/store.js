@@ -46,6 +46,35 @@ const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
 
 // Every category (hidden ones included), as the old site's URL/title builder saw them.
 let legacyCategoryCache = { at: 0, list: null };
+// Short plain-text descriptions for product lists, kept in memory: each product's full description is read
+// from the database only once (and again after it changes: entries are keyed by updatedAt).
+const listTextCache = new Map();
+// Fill it in the background shortly after the server starts, so visitors never wait for the first read.
+setTimeout(async () => {
+  try {
+    for await (const d of Product.find({ disabled: false }).select('description updatedAt').lean().cursor()) {
+      listTextCache.set(String(d._id), { at: d.updatedAt ? new Date(d.updatedAt).getTime() : 0, text: shortText(d.description, 300) });
+    }
+  } catch { /* not important: lists then fill the memory as they are opened */ }
+}, 15_000).unref();
+async function addListDescriptions(products) {
+  const stamp = (p) => (p.updatedAt ? new Date(p.updatedAt).getTime() : 0);
+  const missing = products.filter((p) => listTextCache.get(String(p._id))?.at !== stamp(p)).map((p) => p._id);
+  if (missing.length) {
+    const docs = await Product.find({ _id: { $in: missing } }).select('description updatedAt').lean();
+    for (const d of docs) listTextCache.set(String(d._id), { at: stamp(d), text: shortText(d.description, 300) });
+  }
+  for (const p of products) p.description = listTextCache.get(String(p._id))?.text || '';
+}
+
+let visibleCategoryCache = { at: 0, list: null };
+async function getVisibleCategories() {
+  if (!visibleCategoryCache.list || Date.now() - visibleCategoryCache.at > 60_000) {
+    visibleCategoryCache = { at: Date.now(), list: await Category.find({ hide: false }).lean() };
+  }
+  return visibleCategoryCache.list;
+}
+
 async function getLegacyCategories() {
   if (!legacyCategoryCache.list || Date.now() - legacyCategoryCache.at > 60_000) {
     const all = await Category.find({}).select('legacyCatId name parentLegacyId').lean();
@@ -69,20 +98,44 @@ const HOME_CATEGORY_FIELDS = '_id legacyCatId name slug image parentLegacyId pri
 const HOME_PRODUCT_FIELDS = '_id legacyProductId name slug image price salePrice';
 const shortText = (html, max = 200) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
-// The database is far from the web server, so keep the homepage reply for a minute.
-// Any admin change clears it at once (see clearStoreCache in routes/admin.js).
+// The database is far from the web server, so the homepage reply is kept in memory.
+// Visitors always get the kept copy at once; when it is over a minute old it is rebuilt
+// in the background for the next visitor. Any admin change rebuilds it straight away
+// (see clearStoreCache in routes/admin.js).
 const HOME_CACHE_MS = 60_000;
 let homeCache = { at: 0, body: null };
+let homeBuild = null;
+function refreshHome() {
+  if (!homeBuild) {
+    homeBuild = buildHomeBody()
+      .then((body) => { homeCache = { at: Date.now(), body }; return body; })
+      .finally(() => { homeBuild = null; });
+  }
+  return homeBuild;
+}
+// Have the homepage ready soon after the server starts.
+setTimeout(() => { refreshHome().catch(() => {}); }, 3_000).unref?.();
 export function clearStoreCache() {
   homeCache = { at: 0, body: null };
+  setTimeout(() => { refreshHome().catch(() => {}); }, 0);
   blockedDatesCache = { at: 0, dates: [] };
+  visibleCategoryCache = { at: 0, list: null };
+  legacyCategoryCache = { at: 0, list: null };
 }
 
 router.get('/home', async (req, res, next) => {
   try {
-    if (homeCache.body && Date.now() - homeCache.at < HOME_CACHE_MS) {
+    if (homeCache.body) {
+      if (Date.now() - homeCache.at >= HOME_CACHE_MS) refreshHome().catch(() => {});
       return res.json(homeCache.body);
     }
+    res.json(await refreshHome());
+  } catch (err) {
+    next(err);
+  }
+});
+
+async function buildHomeBody() {
     const [
       banners,
       rootCategories,
@@ -146,12 +199,8 @@ router.get('/home', async (req, res, next) => {
       topSellers: topSellers.map((p) => withProdPath({ ...p, description: shortText(p.description) })),
       docs: docs.map(withDocPath)
     };
-    homeCache = { at: Date.now(), body };
-    res.json(body);
-  } catch (err) {
-    next(err);
-  }
-});
+    return body;
+}
 
 // GET /api/store/categories/:idOrSlug
 router.get('/categories/:idOrSlug', async (req, res, next) => {
@@ -160,31 +209,24 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
     const { sort = 'featured', inStock, minPrice, maxPrice } = req.query;
     const { page, limit } = parsePagination(req.query.page, req.query.limit);
 
+    // All visible categories come from a 60-second memory cache (cleared on any admin save),
+    // so finding the category, its subcategories, descendants and breadcrumb needs no extra database trips.
+    const allCats = await getVisibleCategories();
+    const lower = idOrSlug.toLowerCase();
     let category = null;
-    if (/^\d+$/.test(idOrSlug)) {
-      category = await Category.findOne({ legacyCatId: Number(idOrSlug), hide: false }).lean();
-    } else if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) {
-      category = await Category.findOne({ _id: idOrSlug, hide: false }).lean();
-    } else if (LEGACY_CATEGORY_ALIASES[idOrSlug.toLowerCase()]) {
-      category = await Category.findOne({
-        legacyCatId: LEGACY_CATEGORY_ALIASES[idOrSlug.toLowerCase()],
-        hide: false
-      }).lean();
-    }
-    if (!category) {
-      category = await Category.findOne({ slug: idOrSlug, hide: false }).lean();
-    }
+    if (/^\d+$/.test(idOrSlug)) category = allCats.find((c) => c.legacyCatId === Number(idOrSlug));
+    else if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) category = allCats.find((c) => String(c._id) === idOrSlug);
+    else if (LEGACY_CATEGORY_ALIASES[lower]) category = allCats.find((c) => c.legacyCatId === LEGACY_CATEGORY_ALIASES[lower]);
+    if (!category) category = allCats.find((c) => c.slug === idOrSlug);
     if (!category) {
       return res.status(404).json({ success: false, message: 'Category not found' });
     }
 
-    const subcategories = await Category.find({
-      parentLegacyId: category.legacyCatId,
-      hide: false
-    }).sort({ priority: 1, name: 1 }).lean();
+    const subcategories = allCats
+      .filter((c) => c.parentLegacyId === category.legacyCatId)
+      .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0) || String(a.name).localeCompare(String(b.name)));
 
     // Collect this category + all descendant legacyCatIds
-    const allCats = await Category.find({ hide: false }).lean();
     const catIds = new Set([category.legacyCatId]);
     let added = true;
     while (added) {
@@ -230,10 +272,14 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
     else if (sort === 'code_asc') sortObj = { productCode: 1, _id: 1 };
 
     const skip = (page - 1) * limit;
-    const [products, total] = await Promise.all([
-      Product.find(query).sort(sortObj).skip(skip).limit(limit).lean(),
-      Product.countDocuments(query)
+    // The list shows only a short text, so long descriptions are cut on the server (much smaller reply).
+    const [products, total, legacyCats] = await Promise.all([
+      // Descriptions (some over 10 KB of HTML) are left out here; the short list text comes from memory.
+      Product.find(query).select('-description').sort(sortObj).skip(skip).limit(limit).lean(),
+      Product.countDocuments(query),
+      getLegacyCategories()
     ]);
+    await addListDescriptions(products);
 
     // Breadcrumb trail
     const breadcrumb = [];
@@ -246,7 +292,7 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
     res.json({
       success: true,
       category: withCatPath(category),
-      seo: categorySeoMeta(category, await getLegacyCategories()),
+      seo: categorySeoMeta(category, legacyCats),
       breadcrumb: breadcrumb.map(withCatPath),
       subcategories: subcategories.map(withCatPath),
       products: products.map(withProdPath),
