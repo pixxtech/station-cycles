@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useLayoutEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Skeleton from '../components/Skeleton';
 import { api, assetUrl } from '../services/api';
+import { peekStore, rememberStore, storeKey } from '../utils/storeCache';
 import { useStore } from '../context/StoreContext';
 import { setSeoMeta } from '../utils/seo';
 import { catHref, prodHref } from '../utils/links';
@@ -26,11 +27,11 @@ export default function ProductPage({ legacyId }) {
   const [revForm, setRevForm] = useState({ name: '', email: '', title: '', review: '', rating: 5 });
   const [revMsg, setRevMsg] = useState('');
 
-  useEffect(() => {
-    setLoading(true);
-    setLoadError('');
-    api.get(`/store/products/${lookupId}`)
-      .then((res) => {
+  useLayoutEffect(() => {
+    // Before the screen is drawn, so a page kept in memory never flashes its loading state.
+    const url = `/store/products/${lookupId}`;
+    const key = storeKey(url);
+    const apply = (res) => {
         if (res.data?.product) {
           const p = res.data.product;
           setProduct(p);
@@ -43,12 +44,20 @@ export default function ProductPage({ legacyId }) {
             canonicalPath: prodHref(p)
           });
         }
-      })
+    };
+    const kept = peekStore(key);
+    setLoadError('');
+    if (kept) { apply(kept); setLoading(false); } else setLoading(true);
+    let current = true;
+    api.get(url)
+      .then((res) => { rememberStore(key, res); if (current) apply(res); })
       .catch((error) => {
+        if (!current || kept) return;
         setProduct(null);
         setLoadError(error.response?.data?.message || 'Could not load this product. Please try again.');
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
   }, [lookupId]);
 
   const handleAdd = () => {

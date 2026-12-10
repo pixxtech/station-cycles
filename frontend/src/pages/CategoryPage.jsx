@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useLayoutEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Skeleton from '../components/Skeleton';
 import { api, assetUrl, stripHtml } from '../services/api';
+import { peekStore, rememberStore, storeKey } from '../utils/storeCache';
 import { setSeoMeta } from '../utils/seo';
 import { catHref, prodHref } from '../utils/links';
 
@@ -22,34 +23,41 @@ export default function CategoryPage({ legacyId }) {
     setPage(1);
   }, [lookupId]);
 
-  useEffect(() => {
-    setLoading(true);
-    setErrorMessage('');
-    api.get(`/store/categories/${lookupId}`, {
-      params: {
-        sort,
-        page,
-        limit: 20,
-        inStock: inStock ? 'true' : undefined,
-        minPrice: minPrice || undefined,
-        maxPrice: maxPrice || undefined
+  useLayoutEffect(() => {
+    // Before the screen is drawn, so a page kept in memory never flashes its loading state.
+    const url = `/store/categories/${lookupId}`;
+    const params = {
+      sort,
+      page,
+      limit: 20,
+      inStock: inStock ? 'true' : undefined,
+      minPrice: minPrice || undefined,
+      maxPrice: maxPrice || undefined
+    };
+    const key = storeKey(url, params);
+    const apply = (res) => {
+      setData(res.data);
+      if (res.data?.category) {
+        const c = res.data.category;
+        setSeoMeta({
+          ...(res.data.seo || { title: c.metaTitle || c.name, description: c.metaDesc || c.name }),
+          canonicalPath: catHref(c)
+        });
       }
-    })
-      .then((res) => {
-        setData(res.data);
-        if (res.data?.category) {
-          const c = res.data.category;
-          setSeoMeta({
-            ...(res.data.seo || { title: c.metaTitle || c.name, description: c.metaDesc || c.name }),
-            canonicalPath: catHref(c)
-          });
-        }
-      })
+    };
+    const kept = peekStore(key);
+    setErrorMessage('');
+    if (kept) { apply(kept); setLoading(false); } else setLoading(true);
+    let current = true;
+    api.get(url, { params })
+      .then((res) => { rememberStore(key, res); if (current) apply(res); })
       .catch((error) => {
+        if (!current || kept) return;
         setData(null);
         setErrorMessage(error.response?.data?.message || 'Could not load this category. Please try again.');
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
   }, [lookupId, sort, page, inStock, minPrice, maxPrice]);
 
   return (
