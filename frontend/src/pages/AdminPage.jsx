@@ -7,6 +7,7 @@ import { prodHref } from '../utils/links';
 import EmailLogSection from '../components/admin/EmailLogSection';
 import RichTextEditor from '../components/admin/RichTextEditor';
 import ProductPhotoTools from '../components/admin/ProductPhotoTools';
+import { shrinkImage } from '../utils/shrinkImage';
 
 const emptyProduct = {
   name: '',
@@ -319,8 +320,10 @@ export default function AdminPage() {
   };
 
   const uploadImageFile = async (file, target = 'product') => {
+    // Heavy photos are made web-sized first, so the shop pages load quickly.
+    const small = await shrinkImage(file, target === 'banner' ? { maxSide: 1600, maxBytes: 200 * 1024 } : { maxSide: 1600, maxBytes: 350 * 1024 });
     const fd = new FormData();
-    fd.append('image', file);
+    fd.append('image', small);
     try {
       const res = await api.post('/admin/upload', fd);
       if (res.data?.url) {

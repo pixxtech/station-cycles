@@ -21,9 +21,13 @@ export function StoreProvider({ children }) {
   }, [cart]);
 
   useEffect(() => {
-    api.get('/store/home')
-      .then((res) => {
-        if (res.data?.success) setHomeData(res.data);
+    // index.html already started this request while the scripts were loading (window.__homeP).
+    const early = window.__homeP;
+    window.__homeP = null;
+    const loadHome = () => api.get('/store/home').then((res) => res.data);
+    (early ? early.then((d) => (d?.success ? d : loadHome())) : loadHome())
+      .then((data) => {
+        if (data?.success) setHomeData(data);
       })
       .catch(() => setStoreError('Some shop information could not be loaded. Please refresh the page.'));
 

@@ -5,6 +5,7 @@ import { connectDB } from '../config/db.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
 import DocumentPage from '../models/DocumentPage.js';
+import Banner from '../models/Banner.js';
 import { BUSINESS } from '../config/business.js';
 import { sanitizeHtml } from '../utils/safeHtml.js';
 import {
@@ -269,7 +270,15 @@ async function run() {
       + `<section><h2>Information</h2><ul>${infoDocs.map((d) => `<li>${link(docSeoPath(d), d.title)}</li>`).join('')}`
       + `<li>${link(FAQ_PATH, 'Frequently Asked Questions')}</li></ul></section></main>`
   });
-  fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeHtml, 'utf8');
+  // Let the browser start downloading the first banner picture straight away (same order as the hero).
+  const firstBanner = await Banner.findOne({ active: true, image: { $nin: [null, ''] } }).sort({ priority: 1, _id: 1 }).lean();
+  const bannerUrl = firstBanner && (/^https?:\/\//.test(firstBanner.image) ? firstBanner.image
+    : /^\/(images|uploads)\//.test(firstBanner.image) ? `${API_URL}${firstBanner.image}`
+      : `${API_URL}/images/uploads/${String(firstBanner.image).replace(/^\/+/, '')}`);
+  const homeHtmlFinal = bannerUrl
+    ? homeHtml.replace('</head>', `  <link rel="preload" as="image" href="/styleImages/storefront-1400.jpg" imagesrcset="/styleImages/storefront-800.jpg 800w, /styleImages/storefront-1400.jpg 1400w" imagesizes="100vw" fetchpriority="high" />\n  <link rel="preload" as="image" href="${escapeHtml(bannerUrl)}" />\n  </head>`)
+    : homeHtml;
+  fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeHtmlFinal, 'utf8');
   count++;
 
   // FAQ page -> faq/index.html (answers only from the shop's own pages; see frontend/src/data/faq.json).

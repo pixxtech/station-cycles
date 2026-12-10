@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
+import Skeleton from '../components/Skeleton';
 import { api, assetUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import { setSeoMeta } from '../utils/seo';
@@ -70,7 +71,7 @@ export default function ProductPage({ legacyId }) {
     }
   };
 
-  if (loading) return <Layout><p>Loading product...</p></Layout>;
+  if (loading) return <Layout><Skeleton variant="product" label="Loading product" /></Layout>;
   if (!product) return <Layout><p role="alert">{loadError || 'Product not found.'}</p></Layout>;
 
   const hasSale = product.salePrice > 0 && product.salePrice < product.price;
@@ -143,7 +144,7 @@ export default function ProductPage({ legacyId }) {
 
         {/* Right: Info, Price, Add to Bag */}
         <div style={{ minWidth: 0 }}>
-          <h2 style={{ marginBottom: 12 }}>{product.name}</h2>
+          <h1 className="st-product-name">{product.name}</h1>
           {product.productCode && (
             <p style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>
               <strong>Product Code:</strong> {product.productCode}

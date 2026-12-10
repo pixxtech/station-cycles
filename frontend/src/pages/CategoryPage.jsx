@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
+import Skeleton from '../components/Skeleton';
 import { api, assetUrl, stripHtml } from '../services/api';
 import { setSeoMeta } from '../utils/seo';
 import { catHref, prodHref } from '../utils/links';
@@ -53,12 +54,12 @@ export default function CategoryPage({ legacyId }) {
 
   return (
     <Layout showHero={false}>
-      {loading && <p>Loading category...</p>}
+      {loading && <Skeleton label="Loading category" />}
       {!loading && !data?.category && <p role="alert">{errorMessage || 'Category not found.'}</p>}
       {!loading && data?.category && (
         <div>
           <div className="ec-section-heading" style={{ marginTop: 0 }}>
-            <span>{data.category.name}</span>
+            <h1 className="st-h1">{data.category.name}</h1>
           </div>
 
           {/* Breadcrumb */}
@@ -88,7 +89,7 @@ export default function CategoryPage({ legacyId }) {
               <div className="ec-section-heading">
                 <span>Sub Categories</span>
               </div>
-              <div className="ec-grid-3">
+              <div className="ec-grid-3 st-subcats">
                 {data.subcategories.map((sub) => (
                   <Link
                     key={sub._id}

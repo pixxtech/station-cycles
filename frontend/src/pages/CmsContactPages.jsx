@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
+import Skeleton from '../components/Skeleton';
 import { api, API_BASE, assetUrl } from '../services/api';
 import { setSeoMeta } from '../utils/seo';
 import { docHref, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, LEGACY_LINKS } from '../utils/links';
@@ -49,11 +50,11 @@ export function DocumentPageView({ legacyDocId }) {
 
   return (
     <Layout showHero={false}>
-      {loading && <p>Loading page...</p>}
+      {loading && <Skeleton variant="page" label="Loading page" />}
       {!loading && !doc && (
         <div>
           <div className="ec-section-heading" style={{ marginTop: 0 }}>
-            <span>Page Not Found</span>
+            <h1 className="st-h1">Page Not Found</h1>
           </div>
           <p role="alert" style={{ marginTop: 12, fontSize: 13, lineHeight: 1.6 }}>
             This page could not be found. Please <a href="/contact">contact Station Bicycles</a> if you need help.
@@ -63,7 +64,7 @@ export function DocumentPageView({ legacyDocId }) {
       {!loading && doc && (
         <div>
           <div className="ec-section-heading" style={{ marginTop: 0 }}>
-            <span>{doc.title}</span>
+            {/<h1[\s>]/i.test(doc.content || '') ? <span>{doc.title}</span> : <h1 className="st-h1">{doc.title}</h1>}
           </div>
           {(doc.image || doc.imageOne || doc.imageTwo) && (
             <div style={{ display: 'flex', gap: 11, marginTop: 10, flexWrap: 'wrap' }}>
@@ -132,7 +133,7 @@ export function ContactPage() {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>Contact Us — Station Bicycles</span>
+        <h1 className="st-h1">Contact Us — Station Bicycles</h1>
       </div>
 
       <div style={{ display: 'flex', gap: 11, marginTop: 10, flexWrap: 'wrap' }}>

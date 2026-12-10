@@ -29,7 +29,7 @@ export function LoginPage() {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>Customer Login</span>
+        <h1 className="st-h1">Customer Login</h1>
       </div>
       <form onSubmit={handleSubmit} style={{ maxWidth: 380, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {err && <div style={{ color: '#c62828', fontWeight: 'bold' }}>{err}</div>}
@@ -73,7 +73,7 @@ export function AdminLoginPage() {
 
   return (
     <Layout showHero={false}>
-      <div className="ec-section-heading" style={{ marginTop: 0 }}><span>Administrator Login</span></div>
+      <div className="ec-section-heading" style={{ marginTop: 0 }}><h1 className="st-h1">Administrator Login</h1></div>
       <form onSubmit={handleSubmit} style={{ maxWidth: 380, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {err && <div role="alert" style={{ color: '#c62828', fontWeight: 'bold' }}>{err}</div>}
         <input required autoComplete="username" placeholder="Username or email" value={usernameOrEmail} onChange={(event) => setUsernameOrEmail(event.target.value)} style={{ padding: 9, border: '1px solid #ccc', borderRadius: 4 }} />
@@ -130,7 +130,7 @@ export function RegisterPage() {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>Create An Account</span>
+        <h1 className="st-h1">Create An Account</h1>
       </div>
       <form onSubmit={handleSubmit} className="ec-account-form" style={{ maxWidth: 620, marginTop: 16 }}>
         {err && <div style={{ color: '#c62828', fontWeight: 'bold' }}>{err}</div>}
@@ -185,7 +185,7 @@ export function ForgotPasswordPage() {
 
   return (
     <Layout showHero={false}>
-      <div className="ec-section-heading" style={{ marginTop: 0 }}><span>Forgot Password</span></div>
+      <div className="ec-section-heading" style={{ marginTop: 0 }}><h1 className="st-h1">Forgot Password</h1></div>
       <form onSubmit={handleSubmit} style={{ maxWidth: 420, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <p>Enter your account email address and we will send a secure reset link if it matches an account.</p>
         {error && <p role="alert" style={{ color: '#b71c1c' }}>{error}</p>}
@@ -226,7 +226,7 @@ export function ResetPasswordPage() {
 
   return (
     <Layout showHero={false}>
-      <div className="ec-section-heading" style={{ marginTop: 0 }}><span>Reset Password</span></div>
+      <div className="ec-section-heading" style={{ marginTop: 0 }}><h1 className="st-h1">Reset Password</h1></div>
       <form onSubmit={handleSubmit} style={{ maxWidth: 420, marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {!token && <p role="alert" style={{ color: '#b71c1c' }}>This reset link is incomplete.</p>}
         {error && <p role="alert" style={{ color: '#b71c1c' }}>{error}</p>}
@@ -336,7 +336,7 @@ export function AccountPage() {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>My Account — {user.firstName} {user.lastName}</span>
+        <h1 className="st-h1">My Account — {user.firstName} {user.lastName}</h1>
       </div>
       <div style={{ padding: '10px 0', fontSize: 13 }}>
         <p><strong>Email:</strong> {user.email}</p>

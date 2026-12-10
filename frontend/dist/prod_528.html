@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://staging-api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>window.__homeP = fetch('https://staging-api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" />
@@ -67,8 +70,8 @@ FrameAL" />
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-VED-h-Zm.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DAsvdM7S.css">
+    <script type="module" crossorigin src="/assets/index-cqdZAzKj.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CAjFyCQB.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/our-bikes/bikes-by-brand/genesis-bikes/genesis-volant-20/prod_528.html" />
     <meta property="og:image" content="https://staging-api.stationbicycles.co.uk/images/uploads/genesis%20bikes/volant-20-angled.jpg" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Genesis Volant 20","description":"&nbsp; Frame and Fork Frame ALX-8 Triple-Butted Aluminium w/ 44mm Oversize Headtube Fork Carbon/Alloy Road, 1-1/8&quot; Steerer Headset M:Part Elite X44 Zero Stack Sealed Cartrtidge Bearing 1-1/8&quot; Colour Black/White/Yellow Weight 21lbs 1oz / 9.55kg (56cm) Sizes 50, 52, 54, 56, 58, 60cm Transmis","sku":"GEN5161","image":["https://staging-api.stationbicycles.co.uk/images/uploads/genesis%20bikes/volant-20-angled.jpg"],"offers":{"@type":"Offer","priceCurrency":"GBP","price":"899.99","url":"https://www.stationbicycles.co.uk/our-bikes/bikes-by-brand/genesis-bikes/genesis-volant-20/prod_528.html","seller":{"@id":"https://www.stationbicycles.co.uk/#store"}}}</script>
@@ -111,14 +114,21 @@ Handlebars Genesis 0.3 Road Compact, 125mm drop x 70mm reach Stem Genesis 0.2 Ro
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
       var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+      // Phones: the chat bubble stays hidden; the "Live Chat" button in the bottom bar opens it.
       (function(){
+        var phone = function(){ return window.matchMedia && window.matchMedia('(max-width: 900px)').matches; };
+        Tawk_API.onLoad = function(){ if (phone()) Tawk_API.hideWidget(); };
+        Tawk_API.onChatMinimized = function(){ if (phone()) Tawk_API.hideWidget(); };
+      })();
+      // Load the chat a little after the page, so it never slows the shop down.
+      window.addEventListener('load', function(){ setTimeout(function(){
         var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
         s1.async=true;
         s1.src='https://embed.tawk.to/58c95adaab48ef44ecd8c68c/default';
         s1.charset='UTF-8';
         s1.setAttribute('crossorigin','*');
         s0.parentNode.insertBefore(s1,s0);
-      })();
+      }, 2500); });
     </script>
     <!--End of Tawk.to Script-->
   </body>

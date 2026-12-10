@@ -31,7 +31,7 @@ export function CartPage() {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>Your Shopping Bag</span>
+        <h1 className="st-h1">Your Shopping Bag</h1>
       </div>
 
       {cart.length === 0 ? (
@@ -168,7 +168,7 @@ export function CheckoutPage() {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>Checkout</span>
+        <h1 className="st-h1">Checkout</h1>
       </div>
 
       {cart.length === 0 ? (

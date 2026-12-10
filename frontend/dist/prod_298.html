@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://staging-api.stationbicycles.co.uk" crossorigin />
+    <!-- Ask for the shop data (banners, menus) at once, while the main script is still downloading. -->
+    <script>window.__homeP = fetch('https://staging-api.stationbicycles.co.uk/api/store/home').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" />
@@ -61,8 +64,8 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-VED-h-Zm.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DAsvdM7S.css">
+    <script type="module" crossorigin src="/assets/index-cqdZAzKj.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CAjFyCQB.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/mountain-bikes/men-39-s-mountain-bikes/tiger-enduro-fs/prod_298.html" />
     <meta property="og:image" content="https://staging-api.stationbicycles.co.uk/images/uploads/bikes/Enduro%2026%20Green%20FS%20ext.png" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Tiger Enduro FS","description":"Frame: Hi-tensile 20&quot; &amp; 22&quot; MTB Frame with Teardrop Profile Tubing Fork: ZOOM Suspension Fork Gear Shifters: Shimano 18 Speed Revo-shift Front Derailleur: Shimano TZ-31 Rear Derailleur: Shimano TZ-50 Freewheel: Shimano 6 Speed Chain: KMC Bottom Bracket: Sealed Cartridge Wheels: 26&quot","sku":"Enduro FS","image":["https://staging-api.stationbicycles.co.uk/images/uploads/bikes/Enduro%2026%20Green%20FS%20ext.png"],"offers":{"@type":"Offer","priceCurrency":"GBP","price":"159.00","availability":"https://schema.org/OutOfStock","url":"https://www.stationbicycles.co.uk/mountain-bikes/men-39-s-mountain-bikes/tiger-enduro-fs/prod_298.html","seller":{"@id":"https://www.stationbicycles.co.uk/#store"}}}</script>
@@ -95,14 +98,21 @@
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
       var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+      // Phones: the chat bubble stays hidden; the "Live Chat" button in the bottom bar opens it.
       (function(){
+        var phone = function(){ return window.matchMedia && window.matchMedia('(max-width: 900px)').matches; };
+        Tawk_API.onLoad = function(){ if (phone()) Tawk_API.hideWidget(); };
+        Tawk_API.onChatMinimized = function(){ if (phone()) Tawk_API.hideWidget(); };
+      })();
+      // Load the chat a little after the page, so it never slows the shop down.
+      window.addEventListener('load', function(){ setTimeout(function(){
         var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
         s1.async=true;
         s1.src='https://embed.tawk.to/58c95adaab48ef44ecd8c68c/default';
         s1.charset='UTF-8';
         s1.setAttribute('crossorigin','*');
         s0.parentNode.insertBefore(s1,s0);
-      })();
+      }, 2500); });
     </script>
     <!--End of Tawk.to Script-->
   </body>

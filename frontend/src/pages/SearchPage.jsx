@@ -42,9 +42,9 @@ export default function SearchPage({ specialOnly = false, initialQuery = '' }) {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>
+        <h1 className="st-h1">
           {special === 'true' ? 'Special Offers' : q ? `Search Results for "${q}"` : 'All Products'} ({data.pagination?.total || 0})
-        </span>
+        </h1>
         <select
           value={sort}
           onChange={(e) => { setSort(e.target.value); setPage(1); }}

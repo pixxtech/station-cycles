@@ -36,7 +36,7 @@ export default function FaqPage() {
   return (
     <Layout showHero={false}>
       <div className="ec-section-heading" style={{ marginTop: 0 }}>
-        <span>Frequently Asked Questions</span>
+        <h1 className="st-h1">Frequently Asked Questions</h1>
       </div>
       <div className="ec-faq">
         {faq.items.map((item) => (

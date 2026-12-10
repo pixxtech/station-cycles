@@ -150,7 +150,7 @@ export default function Layout({ children }) {
   // Opens the Tawk.to chat window; if Tawk has not loaded (blocked or offline), go to the contact page.
   const openChat = () => {
     const tawk = window.Tawk_API;
-    if (tawk && typeof tawk.maximize === 'function') tawk.maximize();
+    if (tawk && typeof tawk.maximize === 'function') { tawk.showWidget?.(); tawk.maximize(); }
     else navigate(LEGACY_LINKS.contactUs);
   };
 
