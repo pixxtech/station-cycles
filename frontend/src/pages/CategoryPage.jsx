@@ -62,7 +62,7 @@ export default function CategoryPage({ legacyId }) {
           </div>
 
           {/* Breadcrumb */}
-          <div style={{ padding: '8px 4px', fontSize: 12, color: '#555' }}>
+          <div className="st-breadcrumb">
             <strong>Location:</strong>{' '}
             <Link to="/" style={{ color: '#005f62' }}>Home</Link>
             {data.breadcrumb?.map((b) => (
@@ -133,7 +133,7 @@ export default function CategoryPage({ legacyId }) {
           </div>
 
           {/* Horizontal Product Rows matching live stationbicycles.co.uk */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
+          <div className="st-product-list">
             {data.products?.length === 0 && (
               <p style={{ padding: 12, color: '#555' }}>No products found in this category.</p>
             )}
@@ -145,15 +145,6 @@ export default function CategoryPage({ legacyId }) {
                 <div
                   key={prod._id}
                   className="ec-product-list-row"
-                  style={{
-                    display: 'flex',
-                    gap: 14,
-                    alignItems: 'center',
-                    border: '1px solid #bce8e9',
-                    borderRadius: 6,
-                    padding: 10,
-                    background: '#fff'
-                  }}
                 >
                   <Link to={prodHref(prod)}>
                     <img
@@ -164,25 +155,24 @@ export default function CategoryPage({ legacyId }) {
                       height="88"
                       loading="lazy"
                       decoding="async"
-                      style={{ width: 110, height: 88, objectFit: 'contain' }}
                       onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
                     />
                   </Link>
-                  <div className="ec-product-list-details" style={{ flex: 1, minWidth: 0 }}>
+                  <div className="ec-product-list-details">
                     <Link
                       to={prodHref(prod)}
-                      style={{ fontSize: 15, fontWeight: 'bold', color: '#005f62' }}
+                      className="st-list-name"
                     >
                       {prod.name}
                     </Link>
-                    <p style={{ fontSize: 12, color: '#555', margin: '4px 0' }}>
+                    <p className="st-list-desc">
                       {stripHtml(prod.description).slice(0, 150)}...
                     </p>
-                    <div style={{ fontSize: 14, fontWeight: 'bold' }}>
+                    <div className="st-list-price">
                       {hasSale && <span className="ec-prod-old-price">£{Number(prod.price).toFixed(2)}</span>}
                       {displayPrice > 0 ? `£${Number(displayPrice).toFixed(2)}` : 'Call for Price'}
                       {outOfStock && (
-                        <span style={{ color: '#c62828', marginLeft: 10, fontSize: 12 }}>Out of Stock</span>
+                        <span className="st-list-oos">Out of Stock</span>
                       )}
                     </div>
                   </div>
@@ -199,19 +189,14 @@ export default function CategoryPage({ legacyId }) {
 
           {/* Pagination */}
           {data.pagination?.pages > 1 && (
-            <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 16 }}>
+            <div className="st-pagination">
               {Array.from({ length: data.pagination.pages }, (_, i) => i + 1).slice(0, 10).map((p) => (
                 <button
                   key={p}
+                  type="button"
                   onClick={() => setPage(p)}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: 4,
-                    border: '1px solid #005f62',
-                    background: p === page ? '#005f62' : '#fff',
-                    color: p === page ? '#fff' : '#005f62',
-                    cursor: 'pointer'
-                  }}
+                  className={p === page ? 'on' : ''}
+                  aria-current={p === page ? 'page' : undefined}
                 >
                   {p}
                 </button>

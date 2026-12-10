@@ -88,7 +88,7 @@ export default function ProductPage({ legacyId }) {
       </div>
 
       {/* Breadcrumb */}
-      <div style={{ padding: '8px 4px', fontSize: 12, color: '#555' }}>
+      <div className="st-breadcrumb">
         <strong>Location:</strong>{' '}
         <Link to="/" style={{ color: '#005f62' }}>Home</Link>
         {breadcrumb.map((b) => (
@@ -102,21 +102,13 @@ export default function ProductPage({ legacyId }) {
         <span>{' > '}{product.name}</span>
       </div>
 
-      <div style={{ display: 'flex', gap: 20, marginTop: 10, flexWrap: 'wrap' }}>
+      <div className="st-product-main">
         {/* Left: Image & Thumbnails */}
-        <div style={{ width: 280, maxWidth: '100%' }}>
-          <div
-            onClick={() => setLightbox(true)}
-            style={{
-              border: '1px solid #bce8e9', borderRadius: 6, padding: 10,
-              background: '#fff', textAlign: 'center', cursor: 'zoom-in',
-              minHeight: 240, display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}
-          >
+        <div>
+          <div className="st-product-image" onClick={() => setLightbox(true)}>
             <img
               src={assetUrl(activeImg)}
               alt={product.name}
-              style={{ maxWidth: '100%', maxHeight: 240, objectFit: 'contain' }}
               onError={(e) => { e.currentTarget.src = '/styleImages/catnophoto.gif'; }}
             />
           </div>
@@ -150,8 +142,8 @@ export default function ProductPage({ legacyId }) {
         </div>
 
         {/* Right: Info, Price, Add to Bag */}
-        <div style={{ flex: 1, minWidth: 240 }}>
-          <h2 style={{ color: '#005f62', fontSize: 20, marginBottom: 8 }}>{product.name}</h2>
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ marginBottom: 12 }}>{product.name}</h2>
           {product.productCode && (
             <p style={{ fontSize: 12, color: '#666', marginBottom: 8 }}>
               <strong>Product Code:</strong> {product.productCode}
@@ -248,7 +240,7 @@ export default function ProductPage({ legacyId }) {
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <div style={{ marginTop: 20 }}>
+        <div>
           <div className="ec-section-heading">
             <span>Related Products</span>
           </div>

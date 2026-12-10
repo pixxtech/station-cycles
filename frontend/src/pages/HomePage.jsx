@@ -26,7 +26,7 @@ export default function HomePage() {
   return (
     <Layout>
       {/* Welcome Section at TOP matching exact live stationbicycles.co.uk */}
-      <section className="ec-welcome" style={{ marginBottom: 14 }}>
+      <section className="ec-welcome st-reveal" style={{ marginBottom: 14 }}>
         <h1>Welcome To Station Bicycles</h1>
         <div className="ec-welcome-body">
           <div className="ec-welcome-text">
@@ -57,11 +57,11 @@ export default function HomePage() {
       </section>
 
       {/* Used Bicycles */}
-      <div className="ec-section-heading" style={{ marginTop: 0 }}>
+      <div className="ec-section-heading st-reveal" style={{ marginTop: 0 }}>
         <span>Used Bicycles</span>
         <Link to="/used-bicycles/cat_45.html">&gt; View All Products</Link>
       </div>
-      <div className="ec-grid-3">
+      <div className="ec-grid-3 st-reveal">
         {ourBikes.map((cat) => (
           <Link key={cat._id} to={catHref(cat)} className="ec-cat-card">
             <span style={{ marginTop: 0, marginBottom: 8 }}>{cat.name}</span>
@@ -77,11 +77,11 @@ export default function HomePage() {
       </div>
 
       {/* Accessories */}
-      <div className="ec-section-heading">
+      <div className="ec-section-heading st-reveal">
         <span>Accessories</span>
         <Link to="/accessories/cat_123.html">&gt; View All Products</Link>
       </div>
-      <div className="ec-grid-4">
+      <div className="ec-grid-4 st-reveal st-grid-three">
         {accessories.map((cat) => (
           <Link key={cat._id} to={catHref(cat)} className="ec-cat-card">
             <span style={{ marginTop: 0, marginBottom: 8 }}>{cat.name}</span>
@@ -97,16 +97,17 @@ export default function HomePage() {
       </div>
 
       {/* Special Offers */}
-      <div className="ec-section-heading">
+      <div className="ec-section-heading st-reveal">
         <span>Special Offers</span>
         <Link to="/search?special=true">&gt; View All Products</Link>
       </div>
-      <div className="ec-grid-4">
+      <div className="ec-grid-4 st-reveal">
         {specialOffers.map((prod) => {
           const hasSale = prod.salePrice > 0 && prod.salePrice < prod.price;
           const displayPrice = hasSale ? prod.salePrice : prod.price;
           return (
             <div key={prod._id} className="ec-prod-card">
+              {hasSale && <span className="st-sale-badge">Sale</span>}
               <Link to={prodHref(prod)}>
                 <div className="ec-prod-title">{prod.name}</div>
                 <img
