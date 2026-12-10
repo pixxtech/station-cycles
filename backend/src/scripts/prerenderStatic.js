@@ -276,7 +276,7 @@ async function run() {
     : /^\/(images|uploads)\//.test(firstBanner.image) ? `${API_URL}${firstBanner.image}`
       : `${API_URL}/images/uploads/${String(firstBanner.image).replace(/^\/+/, '')}`);
   const homeHtmlFinal = bannerUrl
-    ? homeHtml.replace('</head>', `  <link rel="preload" as="image" href="/styleImages/storefront-1400.jpg" imagesrcset="/styleImages/storefront-800.jpg 800w, /styleImages/storefront-1400.jpg 1400w" imagesizes="100vw" fetchpriority="high" />\n  <link rel="preload" as="image" href="${escapeHtml(bannerUrl)}" />\n  </head>`)
+    ? homeHtml.replace('</head>', `  <link rel="preload" as="image" href="${escapeHtml(bannerUrl)}" />\n  </head>`)
     : homeHtml;
   fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeHtmlFinal, 'utf8');
   count++;
