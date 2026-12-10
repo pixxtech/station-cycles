@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useLayoutEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, API_BASE, assetUrl } from '../services/api';
@@ -31,7 +31,8 @@ export function DocumentPageView({ legacyDocId }) {
   const [doc, setDoc] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Before the screen is drawn, so a page kept in memory never flashes its loading state.
     const url = `/store/docs/${lookupSlug}`;
     const key = storeKey(url);
     const apply = (res) => {

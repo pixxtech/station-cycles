@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useLayoutEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, assetUrl, stripHtml } from '../services/api';
@@ -22,7 +22,8 @@ export default function CategoryPage({ legacyId }) {
     setPage(1);
   }, [lookupId]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Before the screen is drawn, so a page kept in memory never flashes its loading state.
     const url = `/store/categories/${lookupId}`;
     const params = {
       sort,

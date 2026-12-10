@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useLayoutEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, assetUrl } from '../services/api';
@@ -26,7 +26,8 @@ export default function ProductPage({ legacyId }) {
   const [revForm, setRevForm] = useState({ name: '', email: '', title: '', review: '', rating: 5 });
   const [revMsg, setRevMsg] = useState('');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Before the screen is drawn, so a page kept in memory never flashes its loading state.
     const url = `/store/products/${lookupId}`;
     const key = storeKey(url);
     const apply = (res) => {
