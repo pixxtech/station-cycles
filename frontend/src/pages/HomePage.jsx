@@ -47,10 +47,11 @@ export default function HomePage() {
           </div>
           <img
             className="ec-welcome-image"
-            src="/styleImages/welcome.png"
-            alt="Station Bicycles"
-            width="198"
-            height="370"
+            src={assetUrl('/images/uploads/22112024170700_1.jpg')}
+            alt="Station Bicycles shop front in Walthamstow"
+            width="348"
+            height="348"
+            loading="lazy"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
         </div>

@@ -6,6 +6,7 @@ import '../styles/admin.css';
 import { prodHref } from '../utils/links';
 import EmailLogSection from '../components/admin/EmailLogSection';
 import RichTextEditor from '../components/admin/RichTextEditor';
+import ProductPhotoTools from '../components/admin/ProductPhotoTools';
 
 const emptyProduct = {
   name: '',
@@ -314,6 +315,10 @@ export default function AdminPage() {
   const handleImageUpload = async (e, target = 'product') => {
     const file = e.target.files?.[0];
     if (!file) return;
+    await uploadImageFile(file, target);
+  };
+
+  const uploadImageFile = async (file, target = 'product') => {
     const fd = new FormData();
     fd.append('image', file);
     try {
@@ -327,6 +332,29 @@ export default function AdminPage() {
     } catch (err) {
       showMsg(err.response?.data?.message || 'Image upload failed.', true);
     }
+  };
+
+  // Fill the product form from an AI photo suggestion (components/admin/ProductPhotoTools.jsx).
+  const applyAiSuggestion = (s, mode) => {
+    if (prodForm.description?.trim() && !window.confirm('Replace the current description with the AI description?')) return;
+    if (mode === 'description') {
+      setProdForm((f) => ({ ...f, description: s.descriptionHtml }));
+      showMsg('AI description added. Please check it before saving.');
+      return;
+    }
+    const cat = s.category ? categories.find((c) => c.name === s.category && !c.hide) || categories.find((c) => c.name === s.category) : null;
+    setProdForm((f) => ({
+      ...f,
+      name: s.product_name || f.name,
+      brand: s.brand || f.brand,
+      bikeType: s.condition || f.bikeType,
+      primaryLegacyCatId: cat?.legacyCatId ? String(cat.legacyCatId) : f.primaryLegacyCatId,
+      description: s.descriptionHtml,
+      metaTitle: s.seo_title || f.metaTitle,
+      metaDesc: s.seo_description || f.metaDesc,
+      metaKeywords: s.seo_keywords || f.metaKeywords
+    }));
+    showMsg('AI suggestions added. Please check the details (frame size, gears, price) before saving.');
   };
 
   const saveProduct = async (e) => {
@@ -1052,6 +1080,12 @@ export default function AdminPage() {
                             {can('filemanager', 'write') && <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'product')} />}
                             {prodForm.image && <img src={assetUrl(prodForm.image)} alt="Preview" style={{ height: 48, border: '1px solid #999' }} />}
                           </div>
+                          <ProductPhotoTools
+                            image={prodForm.image}
+                            canUpload={can('filemanager', 'write')}
+                            onFile={(file) => uploadImageFile(file, 'product')}
+                            onApply={applyAiSuggestion}
+                          />
                         </td>
                       </tr>
                       <tr>

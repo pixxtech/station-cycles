@@ -1,13 +1,14 @@
 import express from 'express';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import multer from 'multer';
 import { requireAuth, requireAdmin, requireAdminPermission } from '../middleware/auth.js';
 import { hasValidImageSignature, isSupportedImageUpload } from '../utils/imageUpload.js';
-import { isCloudinaryConfigured, uploadCloudinaryBuffer } from '../services/cloudinaryStorage.js';
+import { getCloudinaryUrlForLegacyPath, isCloudinaryConfigured, uploadCloudinaryBuffer } from '../services/cloudinaryStorage.js';
 import Product from '../models/Product.js';
 import Category from '../models/Category.js';
+import { suggestProductFromImage } from '../services/aiProductSuggest.js';
 import Order from '../models/Order.js';
 import ServiceBooking from '../models/ServiceBooking.js';
 import DocumentPage from '../models/DocumentPage.js';
@@ -384,6 +385,50 @@ router.get('/products', async (req, res, next) => {
     ]);
     res.json({ success: true, products, total });
   } catch (err) {
+    next(err);
+  }
+});
+
+// AI listing suggestions from a product photo (see services/aiProductSuggest.js).
+// When the browser cannot read the photo itself, it sends the product's image path and the server loads it:
+// only the shop's own uploads folder or its Cloudinary account, never any other address.
+async function loadProductImage(imageUrl) {
+  const typeOf = (name) => ({ png: 'image/png', webp: 'image/webp', gif: 'image/gif' })[String(name).split('.').pop().toLowerCase()] || 'image/jpeg';
+  const fail = () => { const err = new Error('Could not load this product photo. Please upload it again.'); err.status = 400; return err; };
+  let rel = imageUrl;
+  try { const u = new URL(imageUrl); if (u.hostname === 'res.cloudinary.com') rel = null; else rel = u.pathname; } catch { /* already a path */ }
+  if (rel) {
+    rel = decodeURIComponent(rel.split('?')[0]);
+    if (!/^\/(images|uploads)\//.test(rel) || rel.includes('..')) throw fail();
+    const file = path.resolve(process.cwd(), 'public', '.' + rel);
+    if (!file.startsWith(path.resolve(process.cwd(), 'public'))) throw fail();
+    const buf = await readFile(file).catch(() => null);
+    if (buf) return { data: buf.toString('base64'), mediaType: typeOf(file) };
+    if (!rel.startsWith('/images/uploads/') || !isCloudinaryConfigured()) throw fail();
+    imageUrl = getCloudinaryUrlForLegacyPath(rel);
+  }
+  if (new URL(imageUrl).hostname !== 'res.cloudinary.com') throw fail();
+  const r = await fetch(imageUrl, { signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw fail();
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length > 4 * 1024 * 1024) { const err = new Error('This photo is larger than 4 MB. Please upload a smaller copy.'); err.status = 400; throw err; }
+  return { data: buf.toString('base64'), mediaType: (r.headers.get('content-type') || '').split(';')[0] || typeOf(imageUrl) };
+}
+
+router.get('/products/ai-status', (req, res) => {
+  res.json({ success: true, enabled: Boolean(process.env.ANTHROPIC_API_KEY) });
+});
+
+router.post('/products/ai-suggest', async (req, res, next) => {
+  try {
+    let { image, mediaType } = req.body || {};
+    if (!image && req.body?.imageUrl) ({ data: image, mediaType } = await loadProductImage(String(req.body.imageUrl)));
+    const cats = await Category.find({ hide: false }).select('name').lean();
+    const categoryNames = [...new Set(cats.map((c) => String(c.name || '').trim()).filter(Boolean))];
+    const suggestion = await suggestProductFromImage({ data: String(image || ''), mediaType: String(mediaType || ''), categoryNames });
+    res.json({ success: true, suggestion });
+  } catch (err) {
+    if (err.status && err.status < 600) return res.status(err.status).json({ success: false, message: err.message });
     next(err);
   }
 });

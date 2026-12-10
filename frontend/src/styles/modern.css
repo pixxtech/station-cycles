@@ -260,7 +260,7 @@ body:has(.st-site) {
 .st-site .ec-welcome h1 { font: 700 clamp(30px, 3.4vw, 44px)/1.02 var(--st-head); text-transform: uppercase; letter-spacing: .01em; color: var(--st-ink); margin-bottom: 16px; }
 .st-site .ec-welcome-body { gap: 28px; align-items: center; }
 .st-site .ec-welcome-text p { font-size: 15px; line-height: 1.75; color: #3a474c; text-align: left; margin-bottom: 12px; }
-.st-site .ec-welcome-image { width: 210px; border-radius: 14px; box-shadow: var(--st-shadow); transition: transform .5s var(--st-ease); }
+.st-site .ec-welcome-image { width: 260px; height: auto !important; aspect-ratio: 1 / 1; object-fit: cover; flex-shrink: 0; border-radius: 14px; box-shadow: var(--st-shadow); transition: transform .5s var(--st-ease); }
 .st-site .ec-welcome:hover .ec-welcome-image { transform: rotate(-2deg) scale(1.02); }
 
 .st-site .ec-section-heading {
@@ -454,7 +454,7 @@ body:has(.st-site) .ec-float-online-dot { background: #5ef08a; box-shadow: none;
   .st-site .ec-sidebar-submenu-toggle { display: grid; place-items: center; width: 40px; border: 0; background: var(--st-cream); border-radius: 10px; font-size: 18px; color: var(--st-teal); cursor: pointer; }
   .st-site .ec-welcome { padding: 22px 20px; }
   .st-site .ec-welcome-body { flex-direction: column-reverse; }
-  .st-site .ec-welcome-image { width: 100%; max-width: 260px; }
+  .st-site .ec-welcome-image { width: 100%; max-width: 320px; }
   .st-site .ec-grid-3, .st-site .ec-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .st-site .ec-cat-card span { font-size: 16px; }
   .st-site .st-product-main { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
@@ -478,4 +478,20 @@ body:has(.st-site) .ec-float-online-dot { background: #5ef08a; box-shadow: none;
   .st-site *, .st-site *::before, .st-site *::after { animation: none !important; transition: none !important; }
   .st-js .st-site .st-reveal { opacity: 1; transform: none; }
   .st-site .st-rider { left: 12%; }
+}
+
+/* Logo: continuous animation — a light sweep across the logo shape and a gentle bob */
+.st-site .st-header .ec-logo a { position: relative; display: block; animation: st-logo-bob 4s ease-in-out infinite; }
+.st-site .st-header .ec-logo a::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  -webkit-mask: url(/styleImages/logo.png) center / contain no-repeat;
+          mask: url(/styleImages/logo.png) center / contain no-repeat;
+  animation: st-logo-shine 3.2s ease-in-out infinite;
+}
+@keyframes st-logo-shine { 0% { background-position: 150% 0; } 55%, 100% { background-position: -100% 0; } }
+@keyframes st-logo-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .st-site .st-header .ec-logo a, .st-site .st-header .ec-logo a::after { animation: none; }
 }
