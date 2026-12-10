@@ -27,6 +27,16 @@ export default function HomePage() {
     <Layout>
       {/* Welcome Section at TOP matching exact live stationbicycles.co.uk */}
       <section className="ec-welcome st-reveal" style={{ marginBottom: 14 }}>
+        <img
+          className="st-welcome-banner"
+          src="/styleImages/storefront-1400.jpg"
+          srcSet="/styleImages/storefront-800.jpg 800w, /styleImages/storefront-1400.jpg 1400w"
+          sizes="(max-width: 900px) 100vw, 900px"
+          alt="Station Bicycles shop sign: new and reconditioned bikes, sales, repairs and spares"
+          width="1400"
+          height="651"
+          loading="lazy"
+        />
         <h1>Welcome To Station Bicycles</h1>
         <div className="ec-welcome-body">
           <div className="ec-welcome-text">
@@ -45,15 +55,6 @@ export default function HomePage() {
               customers including saddles, helmets, multi-tools, lights, bells, grips, pumps and locks.
             </p>
           </div>
-          <img
-            className="ec-welcome-image"
-            src={assetUrl('/images/uploads/22112024170700_1.jpg')}
-            alt="Station Bicycles shop front in Walthamstow"
-            width="348"
-            height="348"
-            loading="lazy"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-          />
         </div>
       </section>
 

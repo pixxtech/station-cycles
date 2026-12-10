@@ -495,3 +495,7 @@ body:has(.st-site) .ec-float-online-dot { background: #5ef08a; box-shadow: none;
 @media (prefers-reduced-motion: reduce) {
   .st-site .st-header .ec-logo a, .st-site .st-header .ec-logo a::after { animation: none; }
 }
+
+/* Shop sign picture at the top of the welcome box */
+.st-site .ec-welcome .st-welcome-banner { display: block; width: calc(100% + 64px); max-width: none; height: auto; aspect-ratio: 1400 / 651; object-fit: cover; margin: -30px -32px 24px; }
+@media (max-width: 900px) { .st-site .ec-welcome .st-welcome-banner { width: calc(100% + 40px); margin: -22px -20px 18px; } }

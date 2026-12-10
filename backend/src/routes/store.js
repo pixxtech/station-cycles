@@ -46,6 +46,14 @@ const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
 
 // Every category (hidden ones included), as the old site's URL/title builder saw them.
 let legacyCategoryCache = { at: 0, list: null };
+let visibleCategoryCache = { at: 0, list: null };
+async function getVisibleCategories() {
+  if (!visibleCategoryCache.list || Date.now() - visibleCategoryCache.at > 60_000) {
+    visibleCategoryCache = { at: Date.now(), list: await Category.find({ hide: false }).lean() };
+  }
+  return visibleCategoryCache.list;
+}
+
 async function getLegacyCategories() {
   if (!legacyCategoryCache.list || Date.now() - legacyCategoryCache.at > 60_000) {
     const all = await Category.find({}).select('legacyCatId name parentLegacyId').lean();
@@ -76,6 +84,8 @@ let homeCache = { at: 0, body: null };
 export function clearStoreCache() {
   homeCache = { at: 0, body: null };
   blockedDatesCache = { at: 0, dates: [] };
+  visibleCategoryCache = { at: 0, list: null };
+  legacyCategoryCache = { at: 0, list: null };
 }
 
 router.get('/home', async (req, res, next) => {
@@ -160,31 +170,24 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
     const { sort = 'featured', inStock, minPrice, maxPrice } = req.query;
     const { page, limit } = parsePagination(req.query.page, req.query.limit);
 
+    // All visible categories come from a 60-second memory cache (cleared on any admin save),
+    // so finding the category, its subcategories, descendants and breadcrumb needs no extra database trips.
+    const allCats = await getVisibleCategories();
+    const lower = idOrSlug.toLowerCase();
     let category = null;
-    if (/^\d+$/.test(idOrSlug)) {
-      category = await Category.findOne({ legacyCatId: Number(idOrSlug), hide: false }).lean();
-    } else if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) {
-      category = await Category.findOne({ _id: idOrSlug, hide: false }).lean();
-    } else if (LEGACY_CATEGORY_ALIASES[idOrSlug.toLowerCase()]) {
-      category = await Category.findOne({
-        legacyCatId: LEGACY_CATEGORY_ALIASES[idOrSlug.toLowerCase()],
-        hide: false
-      }).lean();
-    }
-    if (!category) {
-      category = await Category.findOne({ slug: idOrSlug, hide: false }).lean();
-    }
+    if (/^\d+$/.test(idOrSlug)) category = allCats.find((c) => c.legacyCatId === Number(idOrSlug));
+    else if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) category = allCats.find((c) => String(c._id) === idOrSlug);
+    else if (LEGACY_CATEGORY_ALIASES[lower]) category = allCats.find((c) => c.legacyCatId === LEGACY_CATEGORY_ALIASES[lower]);
+    if (!category) category = allCats.find((c) => c.slug === idOrSlug);
     if (!category) {
       return res.status(404).json({ success: false, message: 'Category not found' });
     }
 
-    const subcategories = await Category.find({
-      parentLegacyId: category.legacyCatId,
-      hide: false
-    }).sort({ priority: 1, name: 1 }).lean();
+    const subcategories = allCats
+      .filter((c) => c.parentLegacyId === category.legacyCatId)
+      .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0) || String(a.name).localeCompare(String(b.name)));
 
     // Collect this category + all descendant legacyCatIds
-    const allCats = await Category.find({ hide: false }).lean();
     const catIds = new Set([category.legacyCatId]);
     let added = true;
     while (added) {
@@ -230,10 +233,20 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
     else if (sort === 'code_asc') sortObj = { productCode: 1, _id: 1 };
 
     const skip = (page - 1) * limit;
-    const [products, total] = await Promise.all([
-      Product.find(query).sort(sortObj).skip(skip).limit(limit).lean(),
-      Product.countDocuments(query)
+    // The list shows only a short text, so long descriptions are cut on the server (much smaller reply).
+    const [products, total, legacyCats] = await Promise.all([
+      // The database sends only the start of each description (some are over 10 KB of HTML).
+      Product.aggregate([
+        { $match: query },
+        { $sort: sortObj },
+        { $skip: skip },
+        { $limit: limit },
+        { $addFields: { description: { $substrCP: [{ $ifNull: ['$description', ''] }, 0, 12000] } } }
+      ]),
+      Product.countDocuments(query),
+      getLegacyCategories()
     ]);
+    for (const p of products) p.description = shortText(String(p.description).replace(/<[^>]*$/, ''), 300);
 
     // Breadcrumb trail
     const breadcrumb = [];
@@ -246,7 +259,7 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
     res.json({
       success: true,
       category: withCatPath(category),
-      seo: categorySeoMeta(category, await getLegacyCategories()),
+      seo: categorySeoMeta(category, legacyCats),
       breadcrumb: breadcrumb.map(withCatPath),
       subcategories: subcategories.map(withCatPath),
       products: products.map(withProdPath),
