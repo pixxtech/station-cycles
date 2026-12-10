@@ -444,3 +444,21 @@
 .ppt-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 @media (max-width: 700px) { .ppt-grid { grid-template-columns: 1fr; } }
 .ppt-desc ul { list-style: disc; margin: 4px 0 4px 18px; }
+
+/* Admin forms on phones: each label sits above its field, nothing wider than the screen */
+@media (max-width: 700px) {
+  form .cc-main-table,
+  form .cc-main-table thead,
+  form .cc-main-table tbody,
+  form .cc-main-table tr,
+  form .cc-main-table th,
+  form .cc-main-table td { display: block; width: auto !important; box-sizing: border-box; }
+  form .cc-main-table tr > td:first-child:not(:only-child) { padding-bottom: 2px; border-bottom: 0; }
+  form .cc-main-table input:not([type="checkbox"]):not([type="radio"]),
+  form .cc-main-table select,
+  form .cc-main-table textarea { max-width: 100%; min-width: 0 !important; box-sizing: border-box; font-size: 16px; }
+  form .cc-main-table img { max-width: 100%; height: auto; }
+  .rte-toolbar { flex-wrap: wrap; }
+  form .cc-main-table td > div { flex-wrap: wrap; }
+  form .cc-main-table td > div > input[type="text"], form .cc-main-table td > div > input:not([type]) { flex: 1 1 100% !important; }
+}
