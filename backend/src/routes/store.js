@@ -46,6 +46,27 @@ const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
 
 // Every category (hidden ones included), as the old site's URL/title builder saw them.
 let legacyCategoryCache = { at: 0, list: null };
+// Short plain-text descriptions for product lists, kept in memory: each product's full description is read
+// from the database only once (and again after it changes: entries are keyed by updatedAt).
+const listTextCache = new Map();
+// Fill it in the background shortly after the server starts, so visitors never wait for the first read.
+setTimeout(async () => {
+  try {
+    for await (const d of Product.find({ disabled: false }).select('description updatedAt').lean().cursor()) {
+      listTextCache.set(String(d._id), { at: d.updatedAt ? new Date(d.updatedAt).getTime() : 0, text: shortText(d.description, 300) });
+    }
+  } catch { /* not important: lists then fill the memory as they are opened */ }
+}, 15_000).unref();
+async function addListDescriptions(products) {
+  const stamp = (p) => (p.updatedAt ? new Date(p.updatedAt).getTime() : 0);
+  const missing = products.filter((p) => listTextCache.get(String(p._id))?.at !== stamp(p)).map((p) => p._id);
+  if (missing.length) {
+    const docs = await Product.find({ _id: { $in: missing } }).select('description updatedAt').lean();
+    for (const d of docs) listTextCache.set(String(d._id), { at: stamp(d), text: shortText(d.description, 300) });
+  }
+  for (const p of products) p.description = listTextCache.get(String(p._id))?.text || '';
+}
+
 let visibleCategoryCache = { at: 0, list: null };
 async function getVisibleCategories() {
   if (!visibleCategoryCache.list || Date.now() - visibleCategoryCache.at > 60_000) {
@@ -235,18 +256,12 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
     const skip = (page - 1) * limit;
     // The list shows only a short text, so long descriptions are cut on the server (much smaller reply).
     const [products, total, legacyCats] = await Promise.all([
-      // The database sends only the start of each description (some are over 10 KB of HTML).
-      Product.aggregate([
-        { $match: query },
-        { $sort: sortObj },
-        { $skip: skip },
-        { $limit: limit },
-        { $addFields: { description: { $substrCP: [{ $ifNull: ['$description', ''] }, 0, 12000] } } }
-      ]),
+      // Descriptions (some over 10 KB of HTML) are left out here; the short list text comes from memory.
+      Product.find(query).select('-description').sort(sortObj).skip(skip).limit(limit).lean(),
       Product.countDocuments(query),
       getLegacyCategories()
     ]);
-    for (const p of products) p.description = shortText(String(p.description).replace(/<[^>]*$/, ''), 300);
+    await addListDescriptions(products);
 
     // Breadcrumb trail
     const breadcrumb = [];
