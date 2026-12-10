@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, API_BASE, assetUrl } from '../services/api';
+import { peekStore, rememberStore, storeKey } from '../utils/storeCache';
 import { setSeoMeta } from '../utils/seo';
 import { docHref, GOOGLE_MAPS_URL, GOOGLE_REVIEW_URL, LEGACY_LINKS } from '../utils/links';
 
@@ -31,20 +32,26 @@ export function DocumentPageView({ legacyDocId }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    api.get(`/store/docs/${lookupSlug}`)
-      .then((res) => {
-        const d = res.data?.doc || null;
-        setDoc(d);
-        if (d) {
-          setSeoMeta({
-            ...(res.data.seo || { title: d.metaTitle || d.title, description: d.metaDesc || d.title }),
-            canonicalPath: docHref(d)
-          });
-        }
-      })
-      .catch(() => setDoc(null))
-      .finally(() => setLoading(false));
+    const url = `/store/docs/${lookupSlug}`;
+    const key = storeKey(url);
+    const apply = (res) => {
+      const d = res.data?.doc || null;
+      setDoc(d);
+      if (d) {
+        setSeoMeta({
+          ...(res.data.seo || { title: d.metaTitle || d.title, description: d.metaDesc || d.title }),
+          canonicalPath: docHref(d)
+        });
+      }
+    };
+    const kept = peekStore(key);
+    if (kept) { apply(kept); setLoading(false); } else setLoading(true);
+    let current = true;
+    api.get(url)
+      .then((res) => { rememberStore(key, res); if (current) apply(res); })
+      .catch(() => { if (current && !kept) setDoc(null); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
   }, [lookupSlug]);
 
   return (
