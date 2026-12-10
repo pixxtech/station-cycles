@@ -8,7 +8,7 @@ import { hasValidImageSignature, isSupportedImageUpload } from '../utils/imageUp
 import { getCloudinaryUrlForLegacyPath, isCloudinaryConfigured, uploadCloudinaryBuffer } from '../services/cloudinaryStorage.js';
 import Product from '../models/Product.js';
 import Category from '../models/Category.js';
-import { suggestProductFromImage } from '../services/aiProductSuggest.js';
+import { aiProvider, suggestProductFromImage } from '../services/aiProductSuggest.js';
 import Order from '../models/Order.js';
 import ServiceBooking from '../models/ServiceBooking.js';
 import DocumentPage from '../models/DocumentPage.js';
@@ -416,7 +416,7 @@ async function loadProductImage(imageUrl) {
 }
 
 router.get('/products/ai-status', (req, res) => {
-  res.json({ success: true, enabled: Boolean(process.env.ANTHROPIC_API_KEY) });
+  res.json({ success: true, enabled: Boolean(aiProvider()) });
 });
 
 router.post('/products/ai-suggest', async (req, res, next) => {

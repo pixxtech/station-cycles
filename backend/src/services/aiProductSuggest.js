@@ -2,8 +2,18 @@
  * Look at a product photo with Claude and suggest the listing: name, bike details, a description with a
  * specification table, a category and SEO text. Only suggestions: the admin checks them before saving.
  *
- * Needs ANTHROPIC_API_KEY in the server's environment (cPanel > Setup Node.js App). Never logged.
+ * Uses Google Gemini when GEMINI_API_KEY is set (cPanel > Setup Node.js App > Environment variables),
+ * otherwise Claude when ANTHROPIC_API_KEY is set. Keys are never logged or sent to the browser.
+ * GEMINI_MODEL can change the Gemini model (default below).
  */
+
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
+export function aiProvider() {
+  if (process.env.GEMINI_API_KEY) return 'gemini';
+  if (process.env.ANTHROPIC_API_KEY) return 'claude';
+  return null;
+}
 
 const MODEL = 'claude-opus-5-5';
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
@@ -120,6 +130,69 @@ export async function suggestProductFromImage({ data, mediaType, categoryNames }
     err.status = 400;
     throw err;
   }
+  const system = instructions(categoryNames.slice(0, 400));
+  const text = aiProvider() === 'gemini'
+    ? await askGemini({ data, mediaType, system })
+    : await askClaude({ data, mediaType, system });
+  let suggestion;
+  try {
+    suggestion = JSON.parse(text);
+  } catch {
+    const err = new Error('The AI reply was incomplete. Please try again.');
+    err.status = 502;
+    throw err;
+  }
+  // Only accept a category that really exists.
+  if (!categoryNames.includes(suggestion.category)) suggestion.category = '';
+  suggestion.specs = suggestion.specs || {};
+  suggestion.highlights = Array.isArray(suggestion.highlights) ? suggestion.highlights : [];
+  suggestion.check_before_listing = Array.isArray(suggestion.check_before_listing) ? suggestion.check_before_listing : [];
+  return { ...suggestion, descriptionHtml: descriptionFromSuggestion(suggestion) };
+}
+
+function aiError(message, status = 502) {
+  const err = new Error(message);
+  err.status = status;
+  return err;
+}
+
+async function askGemini({ data, mediaType, system }) {
+  let r;
+  try {
+    r = await fetch(`${process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com'}/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      signal: AbortSignal.timeout(90_000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mediaType, data } }, { text: 'Write the product listing for this photo.' }] }],
+        generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA }
+      })
+    });
+  } catch {
+    throw aiError('The AI service could not be reached. Please try again.');
+  }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    console.error('[ai-suggest] gemini error', r.status, body?.error?.status || '');
+    const msg = String(body?.error?.message || '');
+    if (r.status === 429) throw aiError('The free AI limit is used up for now. Please wait a minute (or try again tomorrow).', 429);
+    if (r.status === 400 && /country|billing/i.test(msg)) throw aiError('Google says the free Gemini tier is not available here. Billing must be turned on in Google AI Studio.', 400);
+    if (r.status === 400 && /API key/i.test(msg)) throw aiError('The Gemini API key on the server is not valid.', 400);
+    if (r.status === 403) throw aiError('The Gemini API key is not allowed to use this service. Check it in Google AI Studio.', 403);
+    throw aiError(`The AI service returned an error (${r.status}). Please try again.`);
+  }
+  if (body?.promptFeedback?.blockReason) throw aiError('The AI declined to describe this photo. Please write the description by hand.', 422);
+  const cand = body?.candidates?.[0];
+  const text = (cand?.content?.parts || []).map((p) => p.text || '').join('');
+  if (!text) {
+    if (cand?.finishReason && cand.finishReason !== 'STOP') throw aiError('The AI declined to describe this photo. Please write the description by hand.', 422);
+    throw aiError('The AI gave no answer. Please try again.');
+  }
+  return text;
+}
+
+async function askClaude({ data, mediaType, system }) {
   const { Anthropic, client } = await getClient();
   let response;
   try {
@@ -129,7 +202,7 @@ export async function suggestProductFromImage({ data, mediaType, categoryNames }
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      system: instructions(categoryNames.slice(0, 400)),
+      system,
       messages: [{
         role: 'user',
         content: [
@@ -154,20 +227,5 @@ export async function suggestProductFromImage({ data, mediaType, categoryNames }
     err.status = 422;
     throw err;
   }
-  const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
-  let suggestion;
-  try {
-    suggestion = JSON.parse(text);
-  } catch {
-    const err = new Error('The AI reply was incomplete. Please try again.');
-    err.status = 502;
-    throw err;
-  }
-  // Only accept a category that really exists.
-  if (!categoryNames.includes(suggestion.category)) suggestion.category = '';
-  return {
-    ...suggestion,
-    descriptionHtml: descriptionFromSuggestion(suggestion),
-    usage: { input: response.usage?.input_tokens || 0, output: response.usage?.output_tokens || 0 }
-  };
+  return response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
 }
