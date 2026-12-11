@@ -3,8 +3,27 @@ import { api } from '../services/api';
 
 const StoreContext = createContext(null);
 
+// The shop data shown first (banners, menus) is kept between visits, and the prerendered homepage
+// carries a copy (window.__HOME_SNAPSHOT__), so the banner shows at once. Prices and stock
+// (specialOffers, topSellers) are never kept: they always come fresh from the API.
+const HOME_KEEP = 'station_home_v1';
+function keptHome() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(HOME_KEEP) || 'null');
+    if (kept?.success && Array.isArray(kept.banners)) return kept;
+  } catch { /* nothing kept */ }
+  const snap = typeof window !== 'undefined' ? window.__HOME_SNAPSHOT__ : null;
+  return snap?.success && Array.isArray(snap.banners) ? snap : null;
+}
+function keepHome(data) {
+  try {
+    const { specialOffers, topSellers, ...shown } = data;
+    localStorage.setItem(HOME_KEEP, JSON.stringify(shown));
+  } catch { /* storage full or blocked: the page still works */ }
+}
+
 export function StoreProvider({ children }) {
-  const [homeData, setHomeData] = useState(null);
+  const [homeData, setHomeData] = useState(keptHome);
   const [cart, setCart] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('station_cart') || '[]');
@@ -27,7 +46,10 @@ export function StoreProvider({ children }) {
     const loadHome = () => api.get('/store/home').then((res) => res.data);
     (early ? early.then((d) => (d?.success ? d : loadHome())) : loadHome())
       .then((data) => {
-        if (data?.success) setHomeData(data);
+        if (data?.success) {
+          setHomeData(data);
+          keepHome(data);
+        }
       })
       .catch(() => setStoreError('Some shop information could not be loaded. Please refresh the page.'));
 

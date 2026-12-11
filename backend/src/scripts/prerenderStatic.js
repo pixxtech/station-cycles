@@ -283,7 +283,23 @@ async function run() {
       + `<section><h2>Information</h2><ul>${infoDocs.map((d) => `<li>${link(docSeoPath(d), d.title)}</li>`).join('')}`
       + `<li>${link(FAQ_PATH, 'Frequently Asked Questions')}</li></ul></section></main>`
   });
-  fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeHtml, 'utf8');
+  // The homepage carries the shop data it shows first (banners, menus), so the banner appears with the
+  // page instead of after an API call. Prices and stock are left out: those always come fresh from the API,
+  // which also replaces this copy a moment later (so a banner changed in the admin still shows).
+  let homeSnapshot = '';
+  try {
+    const res = await fetch(`${API_URL}/api/store/home`, { signal: AbortSignal.timeout(30_000) });
+    const body = res.ok ? await res.json() : null;
+    if (body?.success && Array.isArray(body.banners)) {
+      const { specialOffers, topSellers, ...shown } = body;
+      homeSnapshot = `<script>window.__HOME_SNAPSHOT__ = ${JSON.stringify(shown).replace(/</g, '\\u003c')};</script>`;
+    } else {
+      console.warn(`Homepage data not added to home.html (API answered ${res.status}).`);
+    }
+  } catch (err) {
+    console.warn(`Homepage data not added to home.html: ${err.message}`);
+  }
+  fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeSnapshot ? homeHtml.replace('</head>', `  ${homeSnapshot}\n  </head>`) : homeHtml, 'utf8');
   count++;
 
   // FAQ page -> faq/index.html (answers only from the shop's own pages; see frontend/src/data/faq.json).

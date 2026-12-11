@@ -18,6 +18,12 @@ function HeroSlider({ banners }) {
     return () => clearInterval(timerRef.current);
   }, [banners]);
 
+  // Download the next banner in the background, so it is ready when the slider moves on.
+  useEffect(() => {
+    const next = banners?.length > 1 ? banners[(current + 1) % banners.length] : null;
+    if (next?.image) new Image().src = assetUrl(next.image);
+  }, [banners, current]);
+
   if (!banners || banners.length === 0) {
     return (
       <div className="ec-hero-slider ec-hero-slider-loading" style={{ height: 308, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
