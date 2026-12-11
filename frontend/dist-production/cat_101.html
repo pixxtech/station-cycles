@@ -20,6 +20,9 @@
         });
       }
     </script>
+    <!-- Loading screen: covers the plain search-engine text in the page only while the shop starts
+         (main.jsx removes it the moment the shop is on screen). If the script never runs, it fades away by itself. -->
+    <style>#st-boot{z-index:2147483000;background:#fff;flex-direction:column;justify-content:center;align-items:center;gap:20px;transition:opacity .2s,visibility .2s;animation:.3s 8s forwards st-boot-away;display:flex;position:fixed;inset:0}#st-boot.gone{opacity:0;visibility:hidden}#st-boot img{width:min(320px,72vw);height:auto}#st-boot .bar{background:#e3f5ee;border-radius:4px;width:min(220px,55vw);height:4px;position:relative;overflow:hidden}#st-boot .bar:before{content:"";background:linear-gradient(90deg,#63d2a7,#2a9d74);border-radius:4px;width:40%;animation:1s ease-in-out infinite st-boot-run;position:absolute;top:0;bottom:0;left:0}@keyframes st-boot-run{0%{transform:translate(-100%)}to{transform:translate(250%)}}@keyframes st-boot-away{to{opacity:0;visibility:hidden}}</style>
     <title>Tools - Multi Tool</title>
     <meta name="description" content="" />
     <meta name="keywords" content="" />
@@ -72,12 +75,13 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-vel1HbsM.js"></script>
+    <script type="module" crossorigin src="/assets/index-CSgzMa8R.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/accessories/muti-tool/cat_101.html" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.stationbicycles.co.uk/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://www.stationbicycles.co.uk/cat_227.html"},{"@type":"ListItem","position":3,"name":"Multi Tool","item":"https://www.stationbicycles.co.uk/accessories/muti-tool/cat_101.html"}]}</script>
   </head>
   <body>
+    <div id="st-boot" aria-hidden="true"><img src="/styleImages/logo.png" alt="" width="599" height="103" /><div class="bar"></div></div>
     <div id="root"><main><h1>Multi Tool</h1><div></div><ul><li><a href="/accessories/muti-tool/torque-compact-6-multi-tool/prod_1704.html">Torque Compact 6 Multi Tool</a> – £14.99</li><li><a href="/accessories/muti-tool/weldtite-tools-valve-repair-tool/prod_1710.html">Weldtite Tools Valve Repair Tool</a> – £3.00</li><li><a href="/prod_1816.html">Neos 6F Folding Tool</a> – £7.99</li><li><a href="/accessories/muti-tool/cyclo-tools-14mm-cotterless-crank-extractor/prod_1705.html">Cyclo Tools 14mm Cotterless Crank Extractor</a> – £14.99</li><li><a href="/accessories/muti-tool/weldtite-tools-valve-repair-tool/prod_1708.html">Weldtite Tools Valve Repair Tool</a> – £3.00</li><li><a href="/accessories/muti-tool/cyclo-tools-reinforced-tyre-lever-silver/prod_1707.html">Cyclo Tools Reinforced Tyre Lever, Silver</a> – £7.99</li><li><a href="/accessories/muti-tool/premier-spoke-key-multi-sized-steel/prod_1706.html">Premier Spoke Key Multi Sized Steel</a> – £7.99</li></ul></main></div>
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">

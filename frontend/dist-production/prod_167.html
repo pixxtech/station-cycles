@@ -20,6 +20,9 @@
         });
       }
     </script>
+    <!-- Loading screen: covers the plain search-engine text in the page only while the shop starts
+         (main.jsx removes it the moment the shop is on screen). If the script never runs, it fades away by itself. -->
+    <style>#st-boot{z-index:2147483000;background:#fff;flex-direction:column;justify-content:center;align-items:center;gap:20px;transition:opacity .2s,visibility .2s;animation:.3s 8s forwards st-boot-away;display:flex;position:fixed;inset:0}#st-boot.gone{opacity:0;visibility:hidden}#st-boot img{width:min(320px,72vw);height:auto}#st-boot .bar{background:#e3f5ee;border-radius:4px;width:min(220px,55vw);height:4px;position:relative;overflow:hidden}#st-boot .bar:before{content:"";background:linear-gradient(90deg,#63d2a7,#2a9d74);border-radius:4px;width:40%;animation:1s ease-in-out infinite st-boot-run;position:absolute;top:0;bottom:0;left:0}@keyframes st-boot-run{0%{transform:translate(-100%)}to{transform:translate(250%)}}@keyframes st-boot-away{to{opacity:0;visibility:hidden}}</style>
     <title>Tyres - 26 Inch Tyres - 26 x 1.75/1.95 Std Off Road Tyre</title>
     <meta name="description" content="Standard Off Road Tyre
 Good Treads" />
@@ -74,7 +77,7 @@ Good Treads" />
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-vel1HbsM.js"></script>
+    <script type="module" crossorigin src="/assets/index-CSgzMa8R.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/accessories/tyres/26-x-1-75/1-95-std-off-road-tyre/prod_167.html" />
     <meta property="og:image" content="https://api.stationbicycles.co.uk/images/uploads/Tyres%20and%20Tubes/KT33B-K817.jpg" />
@@ -82,6 +85,7 @@ Good Treads" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.stationbicycles.co.uk/"},{"@type":"ListItem","position":2,"name":"Parts","item":"https://www.stationbicycles.co.uk/parts/cat_171.html"},{"@type":"ListItem","position":3,"name":"Tyres","item":"https://www.stationbicycles.co.uk/accessories/tyres/cat_28.html"},{"@type":"ListItem","position":4,"name":"26 Inch Tyres","item":"https://www.stationbicycles.co.uk/cat_309.html"},{"@type":"ListItem","position":5,"name":"26 x 1.75/1.95 Std Off Road Tyre","item":"https://www.stationbicycles.co.uk/accessories/tyres/26-x-1-75/1-95-std-off-road-tyre/prod_167.html"}]}</script>
   </head>
   <body>
+    <div id="st-boot" aria-hidden="true"><img src="/styleImages/logo.png" alt="" width="599" height="103" /><div class="bar"></div></div>
     <div id="root"><main><h1>26 x 1.75/1.95 Std Off Road Tyre</h1><p>Price: £19.99</p><div><p>Standard Off Road Tyre</p>
 <p>Good Treads</p>
 <p>ISO 9001 Certified</p>

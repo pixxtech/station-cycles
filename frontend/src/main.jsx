@@ -11,3 +11,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <App />
   </React.StrictMode>
 );
+
+// The shop is on screen: take the loading screen from index.html away at once.
+const boot = document.getElementById('st-boot');
+if (boot) {
+  requestAnimationFrame(() => {
+    boot.classList.add('gone');
+    setTimeout(() => boot.remove(), 250);
+  });
+}

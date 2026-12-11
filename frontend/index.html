@@ -20,6 +20,17 @@
         });
       }
     </script>
+    <!-- Loading screen: covers the plain search-engine text in the page only while the shop starts
+         (main.jsx removes it the moment the shop is on screen). If the script never runs, it fades away by itself. -->
+    <style>
+      #st-boot { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #fff; transition: opacity .2s ease, visibility .2s; animation: st-boot-away .3s 8s forwards; }
+      #st-boot.gone { opacity: 0; visibility: hidden; }
+      #st-boot img { width: min(320px, 72vw); height: auto; }
+      #st-boot .bar { position: relative; width: min(220px, 55vw); height: 4px; border-radius: 4px; overflow: hidden; background: #e3f5ee; }
+      #st-boot .bar::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: 4px; background: linear-gradient(90deg, #63d2a7, #2a9d74); animation: st-boot-run 1s ease-in-out infinite; }
+      @keyframes st-boot-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @keyframes st-boot-away { to { opacity: 0; visibility: hidden; } }
+    </style>
     <title>Station Bicycles |Used Bicycle |Repair Bicycle |Kids bicycle</title>
     <meta name="description" content="Station Bicycle Walthamstow provide New and Second hand bicycles with all accessories &amp; service facility on discounted prices. Deal in all  type of cycles Brand." />
     <meta name="keywords" content="Used bicycles in east london, cheap bicycles, upper walthamstow road bicycle, wood street bicycles, station cycles, 2nd hand bicycle for sale, used bicycle for sale, bicycle for sale in london" />
@@ -74,6 +85,7 @@
     </script>
   </head>
   <body>
+    <div id="st-boot" aria-hidden="true"><img src="/styleImages/logo.png" alt="" width="599" height="103" /><div class="bar"></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <!--Start of Tawk.to Script-->

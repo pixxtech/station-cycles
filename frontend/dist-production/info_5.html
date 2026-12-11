@@ -20,6 +20,9 @@
         });
       }
     </script>
+    <!-- Loading screen: covers the plain search-engine text in the page only while the shop starts
+         (main.jsx removes it the moment the shop is on screen). If the script never runs, it fades away by itself. -->
+    <style>#st-boot{z-index:2147483000;background:#fff;flex-direction:column;justify-content:center;align-items:center;gap:20px;transition:opacity .2s,visibility .2s;animation:.3s 8s forwards st-boot-away;display:flex;position:fixed;inset:0}#st-boot.gone{opacity:0;visibility:hidden}#st-boot img{width:min(320px,72vw);height:auto}#st-boot .bar{background:#e3f5ee;border-radius:4px;width:min(220px,55vw);height:4px;position:relative;overflow:hidden}#st-boot .bar:before{content:"";background:linear-gradient(90deg,#63d2a7,#2a9d74);border-radius:4px;width:40%;animation:1s ease-in-out infinite st-boot-run;position:absolute;top:0;bottom:0;left:0}@keyframes st-boot-run{0%{transform:translate(-100%)}to{transform:translate(250%)}}@keyframes st-boot-away{to{opacity:0;visibility:hidden}}</style>
     <title>About Station Bicycles - About Us</title>
     <meta name="description" content="Station Bicycles is the well-reputed and trusted name in the field of second hand bicycles in london and supply of New bicycles and second hand bicycles." />
     <meta name="keywords" content="second hand bicycles, second  hand bicycles in uk, second hand bicycle in london, second hand bikes for sale, second hand bikes for sale, cheap second hand bikes londin, second hand bikes east london" />
@@ -72,12 +75,13 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-vel1HbsM.js"></script>
+    <script type="module" crossorigin src="/assets/index-CSgzMa8R.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-C6NOJ46B.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/about-us/info_5.html" />
     <script>["https://api.stationbicycles.co.uk/api/store/picture/doc/5/1","https://api.stationbicycles.co.uk/api/store/picture/doc/5/2"].forEach(function (u, i) { var m = new Image(); if (i === 0) m.fetchPriority = 'high'; m.src = u; });</script>
   </head>
   <body>
+    <div id="st-boot" aria-hidden="true"><img src="/styleImages/logo.png" alt="" width="599" height="103" /><div class="bar"></div></div>
     <div id="root"><main><h1>About Us</h1><div><p><span><strong><span><a href="http://www.stationbicycles.co.uk/index.php?_a=viewDoc&amp;docId=110"><span>Station Bicycles</span></a></span></strong></span><strong><span> - </span><span><span>Should be Your Preferred Choice</span></span></strong></p>
 <p><span><strong>Station Bicycles</strong></span> is the well-reputed and trusted name in the field of <span><strong><a href="http://www.stationbicycles.co.uk/index.php?_a=viewDoc&amp;docId=110"><span>second hand bicycles in london</span></a></strong></span> and supply of New bicycles and second hand bicycles.&nbsp;All bicycles will be sold with <span><strong>one month free service and guarantee</strong></span> (excluding punctures, tyres, wheel true, suspension forks and hydraulic brakes) and two weeks exchange. All of our bicycles are completely serviced and test ridden before selling and any defective parts has been changed with similar parts or upgraded.</p>
 <p>This <span><strong>guarantee does not include labour,</strong></span> transportation charges and any loss of work.</p>
