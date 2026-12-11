@@ -275,9 +275,27 @@ async function run() {
   const bannerUrl = firstBanner && (/^https?:\/\//.test(firstBanner.image) ? firstBanner.image
     : /^\/(images|uploads)\//.test(firstBanner.image) ? `${API_URL}${firstBanner.image}`
       : `${API_URL}/images/uploads/${String(firstBanner.image).replace(/^\/+/, '')}`);
-  const homeHtmlFinal = bannerUrl
-    ? homeHtml.replace('</head>', `  <link rel="preload" as="image" href="${escapeHtml(bannerUrl)}" />\n  </head>`)
-    : homeHtml;
+  // The homepage carries the shop data it shows first (banners, menus), so the banner appears with the
+  // page instead of after an API call. Prices and stock are left out: those always come fresh from the API,
+  // which also replaces this copy a moment later (so a banner changed in the admin still shows).
+  let homeSnapshot = '';
+  try {
+    const res = await fetch(`${API_URL}/api/store/home`, { signal: AbortSignal.timeout(30_000) });
+    const body = res.ok ? await res.json() : null;
+    if (body?.success && Array.isArray(body.banners)) {
+      const { specialOffers, topSellers, ...shown } = body;
+      homeSnapshot = `<script>window.__HOME_SNAPSHOT__ = ${JSON.stringify(shown).replace(/</g, '\\u003c')};</script>`;
+    } else {
+      console.warn(`Homepage data not added to home.html (API answered ${res.status}).`);
+    }
+  } catch (err) {
+    console.warn(`Homepage data not added to home.html: ${err.message}`);
+  }
+  const homeHead = [
+    bannerUrl ? `<link rel="preload" as="image" href="${escapeHtml(bannerUrl)}" />` : '',
+    homeSnapshot
+  ].filter(Boolean).join('\n  ');
+  const homeHtmlFinal = homeHead ? homeHtml.replace('</head>', `  ${homeHead}\n  </head>`) : homeHtml;
   fs.writeFileSync(path.join(DIST_DIR, 'home.html'), homeHtmlFinal, 'utf8');
   count++;
 
