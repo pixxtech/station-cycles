@@ -133,6 +133,8 @@ export default function AdminPage() {
   const [editingProdId, setEditingProdId] = useState(null);
   const [catForm, setCatForm] = useState(emptyCategory);
   const [editingCatId, setEditingCatId] = useState(null);
+  const [collapsedCats, setCollapsedCats] = useState(() => new Set());
+  const [catSearch, setCatSearch] = useState('');
   const [bannerForm, setBannerForm] = useState(emptyBanner);
   const [editingBannerId, setEditingBannerId] = useState(null);
   const [docForm, setDocForm] = useState(emptyDoc);
@@ -581,6 +583,51 @@ export default function AdminPage() {
   };
 
   const catNameById = new Map(categories.map((c) => [c.legacyCatId, c.name]));
+  // Categories as a tree, A–Z at every level: each category followed by its sub categories (and theirs), indented.
+  const catChildren = categories.reduce((m, c) => {
+    const p = c.parentLegacyId || 0;
+    if (!m.has(p)) m.set(p, []);
+    m.get(p).push(c);
+    return m;
+  }, new Map());
+  for (const list of catChildren.values()) list.sort((a, b) => a.name.trim().localeCompare(b.name.trim(), 'en', { sensitivity: 'base', numeric: true }));
+  const categoryTree = [];
+  const placedCats = new Set();
+  const addCatBranch = (parentId, depth, trail) => {
+    for (const c of catChildren.get(parentId) || []) {
+      if (placedCats.has(c._id)) continue;
+      placedCats.add(c._id);
+      const kids = c.legacyCatId ? (catChildren.get(c.legacyCatId) || []).filter((k) => k._id !== c._id) : [];
+      categoryTree.push({ c, depth, kidCount: kids.length, trail });
+      if (c.legacyCatId) addCatBranch(c.legacyCatId, depth + 1, [...trail, c.legacyCatId]);
+    }
+  };
+  addCatBranch(0, 0, []);
+  // Categories whose parent no longer exists still show, at the end (A–Z, with their own sub categories).
+  const catIds = new Set(categories.map((c) => c.legacyCatId).filter(Boolean));
+  const orphanCats = [...catChildren.entries()].filter(([p]) => p && !catIds.has(p)).flatMap(([, list]) => list)
+    .sort((x, y) => x.name.trim().localeCompare(y.name.trim(), 'en', { sensitivity: 'base', numeric: true }));
+  for (const c of [...orphanCats, ...categories]) {
+    if (placedCats.has(c._id)) continue;
+    placedCats.add(c._id);
+    const kids = c.legacyCatId ? (catChildren.get(c.legacyCatId) || []).filter((k) => k._id !== c._id) : [];
+    categoryTree.push({ c, depth: 0, kidCount: kids.length, trail: [], orphan: true });
+    if (c.legacyCatId) addCatBranch(c.legacyCatId, 1, [c.legacyCatId]);
+  }
+  const catPath = (row) => row.trail.map((id) => catNameById.get(id) || `#${id}`).join(' › ');
+  const catQuery = catSearch.trim().toLowerCase();
+  const shownCategoryRows = catQuery
+    ? categoryTree.filter((row) => row.c.name.toLowerCase().includes(catQuery) || String(row.c.legacyCatId || '') === catQuery)
+    : categoryTree.filter((row) => !row.trail.some((id) => collapsedCats.has(id)));
+  const toggleCatOpen = (id) => setCollapsedCats((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  // Parent choices for the category form: the same tree, without the category being edited and its own sub categories.
+  const editingCatRow = editingCatId ? categoryTree.find((row) => row.c._id === editingCatId) : null;
+  const parentCatOptions = categoryTree.filter((row) => row.c.legacyCatId && (!editingCatRow
+    || (row.c._id !== editingCatId && !row.trail.includes(editingCatRow.c.legacyCatId))));
   // Category list for the product form: A–Z, with the parent shown when two categories share a name.
   const nameCounts = categories.reduce((m, c) => m.set(c.name, (m.get(c.name) || 0) + 1), new Map());
   const sortedCategoryOptions = categories
@@ -1130,7 +1177,7 @@ export default function AdminPage() {
                         <td className="cc-td-even" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                           <select className="cc-textbox" value={catForm.parentLegacyId} onChange={(e) => setCatForm({ ...catForm, parentLegacyId: Number(e.target.value) })}>
                             <option value={0}>Top Level (Root)</option>
-                            {categories.map((c) => <option key={c._id} value={c.legacyCatId || 0}>{c.name}</option>)}
+                            {parentCatOptions.map(({ c, depth }) => <option key={c._id} value={c.legacyCatId}>{'\u00a0\u00a0\u00a0'.repeat(depth)}{depth ? '└ ' : ''}{c.name}</option>)}
                           </select>
                           <label>Priority: <input type="number" className="cc-textbox" style={{ width: 70 }} value={catForm.priority} onChange={(e) => setCatForm({ ...catForm, priority: e.target.value })} /></label>
                           <label><input type="checkbox" checked={catForm.hide} onChange={(e) => setCatForm({ ...catForm, hide: e.target.checked })} /> Hide Category</label>
@@ -1158,7 +1205,16 @@ export default function AdminPage() {
 
                 <table className="cc-main-table">
                   <thead>
-                    <tr><th colSpan={5} className="cc-td-title">All Categories ({categories.length})</th></tr>
+                    <tr><th colSpan={5} className="cc-td-title">All Categories ({categories.length}: {catChildren.get(0)?.length || 0} main, {categories.length - (catChildren.get(0)?.length || 0)} sub categories)</th></tr>
+                    <tr>
+                      <td colSpan={5} className="cc-td-even">
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                        <input type="search" className="cc-textbox" style={{ width: 260 }} placeholder="Find a category by name or ID" aria-label="Find a category" value={catSearch} onChange={(e) => setCatSearch(e.target.value)} />
+                        <button type="button" className="cc-btn-secondary" onClick={() => setCollapsedCats(new Set())}>Open all</button>
+                        <button type="button" className="cc-btn-secondary" onClick={() => setCollapsedCats(new Set(categoryTree.filter((row) => row.kidCount > 0).map((row) => row.c.legacyCatId)))}>Close all</button>
+                        </div>
+                      </td>
+                    </tr>
                     <tr className="cc-sub-head">
                       <th>ID</th>
                       <th>Name</th>
@@ -1168,11 +1224,22 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {categories.map((c, idx) => (
+                    {shownCategoryRows.length === 0 && <tr><td colSpan={5} className="cc-td-odd">No category matches "{catSearch}".</td></tr>}
+                    {shownCategoryRows.map((row, idx) => { const { c, depth, kidCount } = row; return (
                       <tr key={c._id} className={idx % 2 === 0 ? 'cc-td-odd' : 'cc-td-even'}>
                         <td>{c.legacyCatId || '-'}</td>
-                        <td><strong>{c.name}</strong> {c.hide && <span style={{ color: '#c62828', fontSize: 10 }}>(Hidden)</span>}</td>
-                        <td>{c.parentLegacyId ? (catNameById.get(c.parentLegacyId) || `#${c.parentLegacyId}`) : 'Root'}</td>
+                        <td style={{ paddingLeft: 8 + (catQuery ? 0 : depth * 22) }}>
+                          {!catQuery && kidCount > 0 ? (
+                            <button type="button" className="cc-icon-btn" style={{ width: 22, padding: 0 }} aria-expanded={!collapsedCats.has(c.legacyCatId)} aria-label={`${collapsedCats.has(c.legacyCatId) ? 'Show' : 'Hide'} sub categories of ${c.name}`} onClick={() => toggleCatOpen(c.legacyCatId)}>
+                              {collapsedCats.has(c.legacyCatId) ? '▸' : '▾'}
+                            </button>
+                          ) : <span style={{ display: 'inline-block', width: 22, color: '#999' }}>{depth && !catQuery ? '└' : ''}</span>}
+                          {depth === 0 ? <strong>{c.name}</strong> : c.name}
+                          {kidCount > 0 && <span style={{ color: '#666', fontSize: 11 }}> ({kidCount} sub {kidCount === 1 ? 'category' : 'categories'})</span>}
+                          {c.hide && <span style={{ color: '#c62828', fontSize: 10 }}> (Hidden)</span>}
+                          {row.orphan && c.parentLegacyId ? <span style={{ color: '#c62828', fontSize: 10 }}> ({c.parentLegacyId === c.legacyCatId ? 'set as its own parent' : catNameById.has(c.parentLegacyId) ? `parent "${catNameById.get(c.parentLegacyId)}" loops back to it` : `parent #${c.parentLegacyId} not found`})</span> : null}
+                        </td>
+                        <td>{c.parentLegacyId ? (catQuery && row.trail.length ? catPath(row) : (catNameById.get(c.parentLegacyId) || `#${c.parentLegacyId}`)) : 'Root'}</td>
                         <td>{c.priority}</td>
                         <td style={{ whiteSpace: 'nowrap' }}>
                           {can('categories', 'edit') && <button className="cc-icon-btn" onClick={() => toggleCategoryHide(c)} title={c.hide ? 'Show Category' : 'Hide Category'}>
@@ -1181,11 +1248,13 @@ export default function AdminPage() {
                           {can('categories', 'edit') && <button className="cc-icon-btn" onClick={() => {
                             setEditingCatId(c._id);
                             setCatForm({ name: c.name, parentLegacyId: c.parentLegacyId || 0, priority: c.priority || 0, hide: Boolean(c.hide), image: c.image || '', description: c.description || '' });
+                            // The form is above the (long) list: bring it into view.
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}><img src="/adminImages/edit.png" alt="Edit" /> Edit</button>}
                           {can('categories', 'delete') && <button className="cc-icon-btn" onClick={() => deleteCategory(c._id)} style={{ color: '#b71c1c' }}><img src="/adminImages/delete.png" alt="Delete" /> Delete</button>}
                         </td>
                       </tr>
-                    ))}
+                    ); })}
                   </tbody>
                 </table>
               </>
