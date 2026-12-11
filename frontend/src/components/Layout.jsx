@@ -133,20 +133,81 @@ export default function Layout({ children }) {
   };
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
-  // Gentle fade-in of page sections as they scroll into view. Content is in the page from the start
-  // (search engines read it); the effect only runs once this script is active.
+  // Page blocks slide in from the side as they scroll into view (cards side by side come from alternate
+  // sides, a little one after the other). Content is in the page from the start (search engines read it):
+  // only blocks still below the screen are moved, only once this script runs, and never for visitors who
+  // ask their device for less motion.
   useEffect(() => {
     if (isAdmin || !('IntersectionObserver' in window)) return undefined;
-    const root = document.documentElement;
-    root.classList.add('st-js');
-    const els = [...document.querySelectorAll('.st-reveal:not(.st-in)')];
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    document.documentElement.classList.add('st-js');
+    const BLOCKS = '.ec-section-heading, .ec-welcome, .ec-cat-card, .ec-prod-card, .ec-product-list-row, .st-side-card, .ec-topseller-item, .ec-rich-text > *';
+    const done = (el) => {
+      el.classList.remove('st-reveal', 'st-from-left', 'st-from-right', 'st-from-up', 'st-in');
+      el.style.removeProperty('--st-d');
+    };
+    const waiting = new Set();
+    const show = (el) => {
+      if (!waiting.delete(el)) return;
+      io.unobserve(el);
+      el.classList.add('st-in');
+      // Afterwards the block goes back to its normal styles (hover effects etc.).
+      setTimeout(() => done(el), 1500);
+    };
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('st-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -40px 0px' });
-    els.forEach((el) => io.observe(el));
-    const fallback = setTimeout(() => els.forEach((el) => el.classList.add('st-in')), 2500);
-    return () => { io.disconnect(); clearTimeout(fallback); };
-  });
+      entries.forEach((en) => { if (en.isIntersecting) show(en.target); });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    // A quick jump down the page (End key, fast flick) passes blocks that never touched the screen:
+    // anything already above the bottom of the screen is shown at once.
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const bottom = window.innerHeight * 0.94;
+        waiting.forEach((el) => { if (el.getBoundingClientRect().top < bottom) show(el); });
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const seen = new WeakSet();
+    let rowCount = 0;
+    const tag = () => {
+      const screen = window.innerHeight;
+      let rowTop = null;
+      let col = 0;
+      document.querySelectorAll(BLOCKS).forEach((el) => {
+        if (seen.has(el) || el.closest('.st-hero, header, nav, footer')) return;
+        seen.add(el);
+        const r = el.getBoundingClientRect();
+        if (r.height === 0 || r.top < screen * 0.9) return; // already on screen: leave it as it is
+        const card = el.matches('.ec-cat-card, .ec-prod-card');
+        if (card && rowTop !== null && Math.abs(r.top - rowTop) < 4) col += 1;
+        else { rowTop = r.top; col = 0; }
+        let side = 'st-from-up';
+        if (card) side = col % 2 ? 'st-from-right' : 'st-from-left';
+        else if (el.matches('.ec-product-list-row')) side = (rowCount++ % 2) ? 'st-from-right' : 'st-from-left';
+        else if (el.matches('.ec-section-heading, .st-side-card, .ec-topseller-item')) side = 'st-from-left';
+        el.classList.add('st-reveal', side);
+        if (card) el.style.setProperty('--st-d', `${Math.min(col, 3) * 90}ms`);
+        waiting.add(el);
+        io.observe(el);
+      });
+    };
+    tag();
+    // Pages fill in after their data arrives: tag the new blocks too.
+    let wait;
+    const mo = new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(tag, 60); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+      clearTimeout(wait);
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+      // Leaving the page: nothing may stay hidden.
+      waiting.forEach(done);
+    };
+  }, [isAdmin, location.pathname]);
   // Opens the Tawk.to chat window; if Tawk has not loaded (blocked or offline), go to the contact page.
   const openChat = () => {
     const tawk = window.Tawk_API;

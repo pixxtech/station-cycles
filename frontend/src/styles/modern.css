@@ -629,3 +629,28 @@ body:has(.st-site) .ec-float-online-dot { background: #5ef08a; box-shadow: none;
   .st-site .st-hero-inner { padding-bottom: 58px; }
   .st-site .st-road { height: 62px; }
 }
+
+/* ---------- Banner change: the new offer slides in with a soft zoom, the old one slides away, then a light sweep ---------- */
+.st-site .st-hero-slide { opacity: 0; transform: translate3d(9%, 0, 0) scale(1.05); filter: blur(6px); transition: opacity .75s ease, transform 1s var(--st-ease), filter .75s ease; }
+.st-site .st-hero-slide.on { opacity: 1; transform: none; filter: none; z-index: 1; }
+.st-site .st-hero-slide.out { opacity: 0; transform: translate3d(-9%, 0, 0) scale(.96); filter: blur(4px); }
+.st-site .st-hero-stage.back .st-hero-slide:not(.on):not(.out) { transform: translate3d(-9%, 0, 0) scale(1.05); }
+.st-site .st-hero-stage.back .st-hero-slide.out { transform: translate3d(9%, 0, 0) scale(.96); }
+.st-site .st-hero-slide.on::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .26) 50%, transparent 62%); background-size: 250% 100%; animation: st-hero-sweep 1.1s .4s ease-out both; }
+@keyframes st-hero-sweep { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+
+/* ---------- Blocks slide in from the side as they scroll into view (see Layout.jsx) ---------- */
+html.st-js body { overflow-x: clip; }
+.st-js .st-site .st-reveal { opacity: 0; transition: opacity .6s ease var(--st-d, 0s), transform .75s var(--st-ease) var(--st-d, 0s); }
+.st-js .st-site .st-reveal.st-from-left { transform: translate3d(-56px, 0, 0); }
+.st-js .st-site .st-reveal.st-from-right { transform: translate3d(56px, 0, 0); }
+.st-js .st-site .st-reveal.st-from-up { transform: translate3d(0, 30px, 0); }
+.st-js .st-site .st-reveal.st-in { opacity: 1; transform: none; }
+@media (max-width: 900px) {
+  .st-js .st-site .st-reveal.st-from-left { transform: translate3d(-28px, 0, 0); }
+  .st-js .st-site .st-reveal.st-from-right { transform: translate3d(28px, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-site .st-hero-slide, .st-site .st-hero-slide.out, .st-site .st-hero-stage.back .st-hero-slide { transform: none; filter: none; }
+  .st-js .st-site .st-reveal { opacity: 1; transform: none; }
+}
