@@ -10,6 +10,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" />
+    <!-- Loading screen: covers the plain search-engine text in the page until the shop has started
+         (main.jsx removes it). If the script never runs, it fades away by itself after 8 s. -->
+    <style>#st-boot{z-index:2147483000;background:#f6f3ec;flex-direction:column;justify-content:center;align-items:center;gap:22px;transition:opacity .35s,visibility .35s;animation:.4s 8s forwards st-boot-away;display:flex;position:fixed;inset:0}#st-boot.gone{opacity:0;visibility:hidden}#st-boot img{width:min(300px,70vw);height:auto;animation:.5s ease-out .1s both st-boot-in}#st-boot .bar{background:#005f6224;border-radius:4px;width:min(220px,55vw);height:4px;animation:.5s ease-out .25s both st-boot-in;position:relative;overflow:hidden}#st-boot .bar:before{content:"";background:linear-gradient(90deg,#005f62,#f39200);border-radius:4px;width:40%;animation:1.1s cubic-bezier(.45,0,.55,1) infinite st-boot-run;position:absolute;top:0;bottom:0;left:0}#st-boot p{letter-spacing:.14em;text-transform:uppercase;color:#5f6d72;margin:0;font:600 13px/1 Segoe UI,Arial,sans-serif;animation:.5s ease-out .4s both st-boot-in}@keyframes st-boot-in{0%{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes st-boot-run{0%{transform:translate(-100%)}to{transform:translate(250%)}}@keyframes st-boot-away{to{opacity:0;visibility:hidden}}@media (prefers-reduced-motion:reduce){#st-boot img,#st-boot .bar,#st-boot p{animation:none}#st-boot .bar:before{animation-duration:2.4s}}</style>
     <title>Accessories - Trouser Band</title>
     <meta name="description" content="
     Steel band rebounds to hug se" />
@@ -64,7 +67,7 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="/assets/index-CwueWQj9.js"></script>
+    <script type="module" crossorigin src="/assets/index-CUat7Sw4.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-DMd02aPl.css">
       <link rel="canonical" href="https://www.stationbicycles.co.uk/accessories/trouser-band/prod_252.html" />
     <meta property="og:image" content="https://staging-api.stationbicycles.co.uk/images/uploads/Accessories/adie-trouserbands.jpg" />
@@ -72,6 +75,7 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.stationbicycles.co.uk/"},{"@type":"ListItem","position":2,"name":"Accessories","item":"https://www.stationbicycles.co.uk/accessories/cat_123.html"},{"@type":"ListItem","position":3,"name":"Trouser Band","item":"https://www.stationbicycles.co.uk/accessories/trouser-band/prod_252.html"}]}</script>
   </head>
   <body>
+    <div id="st-boot" aria-hidden="true"><img src="/styleImages/logo.png" alt="" width="599" height="103" /><div class="bar"></div><p>Loading</p></div>
     <div id="root"><main><h1>Trouser Band</h1><p>Price: £5.99</p><div><ul>
 <li>Steel band rebounds to hug securely around ankle</li>
 <li>Strong and durable</li>

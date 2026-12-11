@@ -10,6 +10,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" />
+    <!-- Loading screen: covers the plain search-engine text in the page until the shop has started
+         (main.jsx removes it). If the script never runs, it fades away by itself after 8 s. -->
+    <style>
+      #st-boot { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #f6f3ec; transition: opacity .35s ease, visibility .35s; animation: st-boot-away .4s 8s forwards; }
+      #st-boot.gone { opacity: 0; visibility: hidden; }
+      #st-boot img { width: min(300px, 70vw); height: auto; animation: st-boot-in .5s .1s ease-out both; }
+      #st-boot .bar { position: relative; width: min(220px, 55vw); height: 4px; border-radius: 4px; overflow: hidden; background: rgba(0, 95, 98, .14); animation: st-boot-in .5s .25s ease-out both; }
+      #st-boot .bar::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: 4px; background: linear-gradient(90deg, #005f62, #f39200); animation: st-boot-run 1.1s cubic-bezier(.45, 0, .55, 1) infinite; }
+      #st-boot p { margin: 0; font: 600 13px/1 'Segoe UI', Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #5f6d72; animation: st-boot-in .5s .4s ease-out both; }
+      @keyframes st-boot-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @keyframes st-boot-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @keyframes st-boot-away { to { opacity: 0; visibility: hidden; } }
+      @media (prefers-reduced-motion: reduce) { #st-boot img, #st-boot .bar, #st-boot p { animation: none; } #st-boot .bar::before { animation-duration: 2.4s; } }
+    </style>
     <title>Station Bicycles |Used Bicycle |Repair Bicycle |Kids bicycle</title>
     <meta name="description" content="Station Bicycle Walthamstow provide New and Second hand bicycles with all accessories &amp; service facility on discounted prices. Deal in all  type of cycles Brand." />
     <meta name="keywords" content="Used bicycles in east london, cheap bicycles, upper walthamstow road bicycle, wood street bicycles, station cycles, 2nd hand bicycle for sale, used bicycle for sale, bicycle for sale in london" />
@@ -64,6 +78,7 @@
     </script>
   </head>
   <body>
+    <div id="st-boot" aria-hidden="true"><img src="/styleImages/logo.png" alt="" width="599" height="103" /><div class="bar"></div><p>Loading</p></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <!--Start of Tawk.to Script-->
