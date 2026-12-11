@@ -19,6 +19,8 @@ const emptyProduct = {
   showFeatured: true,
   disabled: false,
   primaryLegacyCatId: '',
+  // More categories the product also shows in (e.g. its brand as well as its type), as legacy category IDs.
+  extraCatIds: [],
   description: '',
   image: '',
   specifications: [],
@@ -135,6 +137,7 @@ export default function AdminPage() {
   const [editingCatId, setEditingCatId] = useState(null);
   const [collapsedCats, setCollapsedCats] = useState(() => new Set());
   const [catSearch, setCatSearch] = useState('');
+  const [extraCatFind, setExtraCatFind] = useState('');
   const [bannerForm, setBannerForm] = useState(emptyBanner);
   const [editingBannerId, setEditingBannerId] = useState(null);
   const [docForm, setDocForm] = useState(emptyDoc);
@@ -335,7 +338,7 @@ export default function AdminPage() {
     e.preventDefault();
     try {
       const catIdNum = Number(prodForm.primaryLegacyCatId || 0);
-      const matchedCat = categories.find((c) => c.legacyCatId === catIdNum);
+      const allCatIds = [...new Set([catIdNum, ...(prodForm.extraCatIds || []).map(Number)].filter((id) => Number.isInteger(id) && id > 0))];
       const payload = {
         name: prodForm.name,
         productCode: prodForm.productCode || '',
@@ -348,7 +351,11 @@ export default function AdminPage() {
         showFeatured: Boolean(prodForm.showFeatured),
         disabled: Boolean(prodForm.disabled),
         primaryLegacyCatId: catIdNum,
-        ...(matchedCat ? { legacyCatIds: [catIdNum], categoryIds: [matchedCat._id] } : {}),
+        // Every category the product shows in: the primary one first, then the others (brand etc.).
+        ...(allCatIds.length ? {
+          legacyCatIds: allCatIds,
+          categoryIds: allCatIds.map((id) => categories.find((c) => c.legacyCatId === id)?._id).filter(Boolean)
+        } : {}),
         description: prodForm.description || '',
         image: prodForm.image || '',
         specifications: (prodForm.specifications || [])
@@ -626,6 +633,30 @@ export default function AdminPage() {
   });
   // Parent choices for the category form: the same tree, without the category being edited and its own sub categories.
   const editingCatRow = editingCatId ? categoryTree.find((row) => row.c._id === editingCatId) : null;
+  // Product form: every category with its full path ("New Bicycles › New Bicycles by Brand › Coyote").
+  const catFullName = (row) => [...row.trail.map((id) => catNameById.get(id) || `#${id}`), row.c.name].join(' › ');
+  const catRowById = new Map(categoryTree.filter((row) => row.c.legacyCatId).map((row) => [row.c.legacyCatId, row]));
+  const extraCatIdsNow = (prodForm.extraCatIds || []).map(Number);
+  const primaryCatNum = Number(prodForm.primaryLegacyCatId || 0);
+  const addExtraCat = (id) => {
+    const n = Number(id);
+    if (!n || n === primaryCatNum) return;
+    setProdForm((f) => ({ ...f, extraCatIds: [...new Set([...(f.extraCatIds || []).map(Number), n])] }));
+  };
+  const removeExtraCat = (id) => setProdForm((f) => ({ ...f, extraCatIds: (f.extraCatIds || []).map(Number).filter((x) => x !== Number(id)) }));
+  // Brand choices: the categories inside any "... by Brand" category, those under the same main
+  // category as the primary one first (a new bicycle gets the New Bicycles brands).
+  const primaryRoot = catRowById.get(primaryCatNum)?.trail[0] || primaryCatNum || 0;
+  const brandGroupIds = new Set(categories.filter((c) => /by\s*brands?/i.test(c.name) && c.legacyCatId).map((c) => c.legacyCatId));
+  const brandRows = categoryTree.filter((row) => row.c.legacyCatId && row.trail.some((id) => brandGroupIds.has(id)));
+  const sameRootBrands = brandRows.filter((row) => row.trail[0] === primaryRoot);
+  const brandChoices = (sameRootBrands.length ? sameRootBrands : brandRows)
+    .filter((row) => row.c.legacyCatId !== primaryCatNum && !extraCatIdsNow.includes(row.c.legacyCatId));
+  const extraFindQuery = extraCatFind.trim().toLowerCase();
+  const extraFindResults = extraFindQuery
+    ? categoryTree.filter((row) => row.c.legacyCatId && row.c.legacyCatId !== primaryCatNum && !extraCatIdsNow.includes(row.c.legacyCatId)
+      && catFullName(row).toLowerCase().includes(extraFindQuery)).slice(0, 12)
+    : [];
   const parentCatOptions = categoryTree.filter((row) => row.c.legacyCatId && (!editingCatRow
     || (row.c._id !== editingCatId && !row.trail.includes(editingCatRow.c.legacyCatId))));
   // Category list for the product form: A–Z, with the parent shown when two categories share a name.
@@ -974,7 +1005,7 @@ export default function AdminPage() {
                           {p.brand && <div style={{ fontSize: 10, color: '#555' }}>Brand: {p.brand}</div>}
                         </td>
                         <td>{p.productCode || '-'}</td>
-                        <td>{catNameById.get(p.primaryLegacyCatId) || `#${p.primaryLegacyCatId || '-'}`}</td>
+                        <td>{catNameById.get(p.primaryLegacyCatId) || `#${p.primaryLegacyCatId || '-'}`}{(() => { const more = [...new Set((p.legacyCatIds || []).filter((id) => id && id !== p.primaryLegacyCatId))]; return more.length ? <span style={{ color: '#666', fontSize: 11 }} title={`Also in: ${more.map((id) => catNameById.get(id) || `#${id}`).join(', ')}`}> +{more.length} more</span> : null; })()}</td>
                         <td>
                           £{Number(p.price || 0).toFixed(2)}
                           {p.salePrice > 0 && <div style={{ color: '#c62828', fontSize: 11 }}>Sale: £{Number(p.salePrice).toFixed(2)}</div>}
@@ -1001,6 +1032,8 @@ export default function AdminPage() {
                                 showFeatured: Boolean(p.showFeatured),
                                 disabled: Boolean(p.disabled),
                                 primaryLegacyCatId: p.primaryLegacyCatId || '',
+                                // Keep the other categories it is already in, so saving never drops them.
+                                extraCatIds: [...new Set((p.legacyCatIds || []).filter((id) => id && id !== p.primaryLegacyCatId))],
                                 description: p.description || '',
                                 image: p.image || '',
                                 specifications: Array.isArray(p.specifications) ? p.specifications : [],
@@ -1080,6 +1113,44 @@ export default function AdminPage() {
                               .filter((o) => !catFilter.trim() || o.label.toLowerCase().includes(catFilter.trim().toLowerCase()) || String(o.value) === String(prodForm.primaryLegacyCatId))
                               .map((o) => <option key={o.key} value={o.value}>{o.label}</option>)}
                           </select>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="cc-td-even" style={{ verticalAlign: 'top' }}><strong>Also show in</strong><br /><span style={{ fontSize: 11, color: '#666' }}>e.g. its brand as well as its type</span></td>
+                        <td className="cc-td-even">
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+                            <select className="cc-textbox" aria-label="Add a brand category" value="" onChange={(e) => addExtraCat(e.target.value)} disabled={!brandChoices.length}>
+                              <option value="">+ Add brand category…</option>
+                              {brandChoices.map((row) => <option key={row.c._id} value={row.c.legacyCatId}>{row.c.name} ({catNameById.get(row.trail[row.trail.length - 1]) || 'Brand'})</option>)}
+                            </select>
+                            <input className="cc-textbox" style={{ width: 230 }} placeholder="Find any other category…" aria-label="Find another category" value={extraCatFind} onChange={(e) => setExtraCatFind(e.target.value)} />
+                          </div>
+                          {extraFindResults.length > 0 && (
+                            <div style={{ border: '1px solid #ccc', background: '#fff', marginBottom: 6, maxHeight: 220, overflowY: 'auto' }}>
+                              {extraFindResults.map((row) => (
+                                <button type="button" key={row.c._id} className="cc-icon-btn" style={{ display: 'block', width: '100%', textAlign: 'left', padding: '4px 8px' }}
+                                  onClick={() => { addExtraCat(row.c.legacyCatId); setExtraCatFind(''); }}>
+                                  + {catFullName(row)}{row.c.hide ? ' (Hidden)' : ''}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {extraFindQuery && extraFindResults.length === 0 && <div style={{ fontSize: 11, color: '#666', marginBottom: 6 }}>No other category matches "{extraCatFind}".</div>}
+                          {extraCatIdsNow.length === 0
+                            ? <span style={{ fontSize: 11, color: '#666' }}>Only in the primary category.</span>
+                            : (
+                              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                                {extraCatIdsNow.map((id) => {
+                                  const row = catRowById.get(id);
+                                  return (
+                                    <span key={id} style={{ background: '#e8f1f4', border: '1px solid #9cc3cf', borderRadius: 12, padding: '2px 4px 2px 10px', fontSize: 12 }}>
+                                      {row ? catFullName(row) : `Category #${id} (no longer exists)`}
+                                      <button type="button" className="cc-icon-btn" style={{ marginLeft: 4, color: '#b71c1c' }} aria-label={`Remove ${row ? row.c.name : id}`} onClick={() => removeExtraCat(id)}>×</button>
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            )}
                         </td>
                       </tr>
                       <tr>
