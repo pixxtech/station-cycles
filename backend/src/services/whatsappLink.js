@@ -190,6 +190,8 @@ async function connect() {
 
 // Called once at start-up: reconnect if a login was saved earlier.
 export async function startWhatsAppLink() {
+  // Local test servers that share a database with a real site must never take over its linked number.
+  if (process.env.WHATSAPP_LINK_DISABLED === 'true') { log('disabled', '(WHATSAPP_LINK_DISABLED)'); return; }
   try {
     // WhatsApp saves a login before anything is scanned; only one with a number ("me") is a real link.
     const doc = await WhatsAppLinkKey.findById('creds').select('value').lean();
@@ -205,6 +207,7 @@ export async function startWhatsAppLink() {
 
 // Admin pressed Connect: show a QR code (or reconnect with the saved login).
 export async function beginLink() {
+  if (process.env.WHATSAPP_LINK_DISABLED === 'true') throw new Error('WhatsApp linking is switched off on this server.');
   if (state === 'open' || state === 'qr' || state === 'connecting') return linkStatus();
   clearTimers();
   retries = 0;
@@ -254,6 +257,7 @@ export async function sendLinkedText(to, text) {
     e.permanent = true;
     throw e;
   }
+  if (process.env.WHATSAPP_LINK_DISABLED === 'true') throw new Error('WhatsApp linking is switched off on this server.');
   if (state !== 'open' && state !== 'connecting') await connect();
   if (!(await waitForOpen(OPEN_WAIT_MS))) {
     const e = new Error('WhatsApp is not connected right now.');
