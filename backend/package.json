@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
+    "@whiskeysockets/baileys": "7.2.1",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.11.0",
     "cors": "^2.8.5",
@@ -28,6 +29,7 @@
     "mongoose": "^8.12.1",
     "morgan": "^1.10.0",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.2"
+    "nodemailer": "^10.6.2",
+    "qrcode": "1.5.4"
   }
 }

@@ -1363,7 +1363,7 @@ export default function AdminPage() {
 
             {/* 6b. NOTIFICATION EMAIL LOG */}
             {section === 'emails' && <EmailLogSection canRetry={can('orders', 'write')} showMsg={showMsg} />}
-            {section === 'whatsapp' && <WhatsAppLogSection canRetry={can('orders', 'write')} showMsg={showMsg} />}
+            {section === 'whatsapp' && <WhatsAppLogSection canRetry={can('orders', 'write')} canManage={can('settings', 'write')} showMsg={showMsg} />}
 
             {/* 7. CUSTOMERS */}
             {section === 'customers' && (

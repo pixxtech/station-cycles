@@ -23,6 +23,7 @@ import EmailOutbox from '../models/EmailOutbox.js';
 import WhatsAppOutbox from '../models/WhatsAppOutbox.js';
 import { resolveWhatsApp, kickWhatsApp, maskNumber } from '../services/whatsapp.js';
 import { WHATSAPP_TEMPLATES } from '../services/whatsappTemplates.js';
+import { linkStatus, beginLink, unlink } from '../services/whatsappLink.js';
 import { kickOutbox } from '../services/notifications.js';
 import { emailStatus } from '../services/email.js';
 import { isValidPassword } from '../utils/password.js';
@@ -59,7 +60,8 @@ router.use((req, res, next) => {
     'newsletter-subscribers': 'newsletter',
     users: 'administrators',
     'email-outbox': 'orders',
-    'whatsapp-outbox': 'orders'
+    'whatsapp-outbox': 'orders',
+    'whatsapp-link': 'settings'
   };
   const moduleName = modules[section];
   if (!moduleName) {
@@ -1145,10 +1147,10 @@ router.get('/whatsapp-outbox', async (req, res, next) => {
     const filter = {};
     if (typeof req.query.status === 'string' && ['preview', 'pending', 'sending', 'sent', 'failed', 'dead'].includes(req.query.status)) filter.status = req.query.status;
     const messages = await WhatsAppOutbox.find(filter).sort({ createdAt: -1 }).limit(200).lean();
-    const { appEnv, mode, connected, shopNumber, redirectTo } = resolveWhatsApp();
+    const { appEnv, mode, provider, connected, shopNumber, redirectTo } = resolveWhatsApp();
     res.json({
       success: true,
-      config: { appEnv, mode, connected, shopNumber: maskNumber(shopNumber), redirectTo: maskNumber(redirectTo) },
+      config: { appEnv, mode, provider, connected, shopNumber: maskNumber(shopNumber), redirectTo: maskNumber(redirectTo) },
       templates: Object.entries(WHATSAPP_TEMPLATES).map(([kind, t]) => ({ kind, name: t.name, language: 'en_GB', body: t.body })),
       messages: messages.map((m) => ({ ...m, to: maskNumber(m.to) }))
     });
@@ -1169,6 +1171,34 @@ router.post('/whatsapp-outbox/:id/retry', async (req, res, next) => {
     if (!message) return res.status(409).json({ success: false, message: 'Only failed messages can be retried.' });
     kickWhatsApp();
     res.json({ success: true, message: { ...message, to: maskNumber(message.to) } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// WhatsApp linked by QR code (Baileys): status and QR image, connect, unlink. Needs the settings permission.
+router.get('/whatsapp-link', async (req, res, next) => {
+  try {
+    res.json({ success: true, link: await linkStatus() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/whatsapp-link/connect', async (req, res) => {
+  try {
+    await beginLink();
+    // Give WhatsApp a moment to hand out the first QR code.
+    await new Promise((r) => setTimeout(r, 2500));
+    res.json({ success: true, link: await linkStatus() });
+  } catch (err) {
+    res.status(503).json({ success: false, message: err.message });
+  }
+});
+
+router.post('/whatsapp-link/unlink', async (req, res, next) => {
+  try {
+    res.json({ success: true, link: await unlink() });
   } catch (err) {
     next(err);
   }

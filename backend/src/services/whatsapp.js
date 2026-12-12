@@ -8,11 +8,14 @@
 //   WHATSAPP_SHOP_NUMBER      the boss's WhatsApp number that receives new bookings/orders (e.g. 447...)
 //   WHATSAPP_REDIRECT_TO      staging/development: EVERY message goes to this test number instead
 //   WHATSAPP_API_VERSION      Graph API version, default v23.0
-// Without token and phone number ID nothing is sent: messages are kept as "preview" for the admin log.
+// Without token and phone number ID, a number linked by QR code (services/whatsappLink.js) is used instead.
+// With neither, nothing is sent: messages are kept as "preview" for the admin log.
+// Outside production every message goes to WHATSAPP_REDIRECT_TO, or (QR link) to the linked number itself.
 import WhatsAppOutbox from '../models/WhatsAppOutbox.js';
 import { resolveAppEnv } from '../config/appEnv.js';
 import { buildWhatsApp } from './whatsappTemplates.js';
 import { MAX_ATTEMPTS, RETRY_DELAYS_MS } from './notifications.js';
+import { linkReady, linkedNumber, sendLinkedText, startWhatsAppLink } from './whatsappLink.js';
 
 const STUCK_AFTER_MS = 10 * 60e3;
 
@@ -33,17 +36,24 @@ export function maskNumber(n) {
   return s.length > 6 ? `${s.slice(0, 4)}•••${s.slice(-3)}` : s;
 }
 
-export function resolveWhatsApp(env = process.env) {
+// link: { ready, number } of the QR-linked device; only the server's own state is used outside tests.
+export function resolveWhatsApp(env = process.env, link = { ready: linkReady(), number: linkedNumber() }) {
   const { appEnv } = resolveAppEnv(env);
-  const connected = Boolean((env.WHATSAPP_TOKEN || '').trim() && (env.WHATSAPP_PHONE_NUMBER_ID || '').trim());
-  const redirectTo = whatsappNumber(env.WHATSAPP_REDIRECT_TO);
-  const shopNumber = whatsappNumber(env.WHATSAPP_SHOP_NUMBER);
+  const cloud = Boolean((env.WHATSAPP_TOKEN || '').trim() && (env.WHATSAPP_PHONE_NUMBER_ID || '').trim());
+  let provider = 'none';
+  if (cloud) provider = 'cloud';
+  else if (link.ready) provider = 'qr';
+  const connected = provider !== 'none';
+  const ownNumber = provider === 'qr' ? whatsappNumber(link.number) : '';
+  const redirectTo = whatsappNumber(env.WHATSAPP_REDIRECT_TO) || ownNumber;
+  // With a QR link and no shop number set, new bookings/orders go to the linked number itself.
+  const shopNumber = whatsappNumber(env.WHATSAPP_SHOP_NUMBER) || ownNumber;
   let mode;
   if (!connected) mode = 'preview';
   else if (appEnv === 'production') mode = 'live';
   else if (redirectTo) mode = 'redirect';
   else mode = 'preview';
-  return { appEnv, mode, connected, shopNumber, redirectTo: mode === 'redirect' ? redirectTo : '' };
+  return { appEnv, mode, provider, connected, shopNumber, redirectTo: mode === 'redirect' ? redirectTo : '' };
 }
 
 const log = (event, fields) => console.log(`[whatsapp] ${event} ${Object.entries(fields).map(([k, v]) => `${k}=${v}`).join(' ')}`);
@@ -135,16 +145,23 @@ async function claimNext(now) {
   );
 }
 
-export async function processWhatsApp({ now = new Date(), send = sendTemplate, limit = 20, env = process.env } = {}) {
+// Cloud API sends the approved template; a QR-linked number sends the same text as a normal message.
+function sendFor(provider) {
+  if (provider === 'qr') return (job, to) => sendLinkedText(to, job.preview);
+  return (job, to, env) => sendTemplate({ to, template: job.template, language: job.language, params: job.params }, { env });
+}
+
+export async function processWhatsApp({ now = new Date(), send, limit = 20, env = process.env } = {}) {
   const result = { sent: 0, failed: 0, dead: 0 };
-  const { mode, redirectTo } = resolveWhatsApp(env);
+  const { mode, redirectTo, provider } = resolveWhatsApp(env);
+  const deliver = send || sendFor(provider);
   if (mode === 'preview') return result;
   for (let i = 0; i < limit; i += 1) {
     const job = await claimNext(now);
     if (!job) break;
     const to = mode === 'redirect' ? redirectTo : job.to;
     try {
-      const info = await send({ to, template: job.template, language: job.language, params: job.params }, { env });
+      const info = await deliver(job, to, env);
       await WhatsAppOutbox.updateOne({ _id: job._id }, {
         $set: { status: 'sent', sentAt: new Date(), lockedAt: null, lastError: '', waMessageId: info?.id || '', deliveredTo: maskNumber(to), redirected: mode === 'redirect' }
       });
@@ -185,6 +202,8 @@ export function startWhatsAppWorker(intervalMs = 60e3) {
   if (timer) return;
   const { appEnv, mode, shopNumber, redirectTo } = resolveWhatsApp();
   log('worker-start', { appEnv, mode, shop: maskNumber(shopNumber) || '(not set)', redirect: maskNumber(redirectTo) || '-' });
+  // A number linked earlier by QR code reconnects by itself; the queue is checked again once it is up.
+  startWhatsAppLink().then(() => kickWhatsApp()).catch(() => {});
   timer = setInterval(kickWhatsApp, intervalMs);
   timer.unref();
   kickWhatsApp();

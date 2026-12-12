@@ -9,14 +9,103 @@ const KIND_LABELS = {
   'booking-shop': 'Service booking → shop',
   'booking-customer': 'Service booking → customer'
 };
+const LINK_TEXT = {
+  off: 'not linked',
+  connecting: 'connecting…',
+  qr: 'waiting for the QR code to be scanned',
+  open: 'linked and connected',
+  'logged-out': 'unlinked from the phone',
+  unavailable: 'not available on this server'
+};
 const MODE_TEXT = {
   preview: 'not connected yet: messages are only shown here, nothing is sent',
-  redirect: 'test: every message goes to the test number',
+  redirect: 'test: every message goes only to the test number',
   live: 'live: messages go to the shop and to customers who asked for them'
 };
 
 // WhatsApp message log: what was sent, what failed, and (before WhatsApp is connected) what would be sent.
-export default function WhatsAppLogSection({ canRetry, showMsg }) {
+// Link a WhatsApp number by scanning a QR code (used when Meta's official setup is not configured).
+function QrLinkPanel({ canManage, showMsg, onChange }) {
+  const [link, setLink] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const msg = useRef(showMsg);
+  msg.current = showMsg;
+
+  const load = useCallback(async () => {
+    try {
+      const res = await api.get('/admin/whatsapp-link');
+      setLink(res.data?.link || null);
+    } catch (err) {
+      if (err.response?.status !== 403) msg.current?.(`Could not load the WhatsApp link: ${err.response?.data?.message || err.message}`, true);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+  // While a QR code is shown or the link is coming up, check again every 3 seconds.
+  useEffect(() => {
+    if (!link || !['qr', 'connecting'].includes(link.state)) return undefined;
+    const t = setInterval(load, 3000);
+    return () => clearInterval(t);
+  }, [link, load]);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    const open = link?.state === 'open';
+    if (open !== wasOpen.current) { wasOpen.current = open; onChange?.(); }
+  }, [link, onChange]);
+
+  const act = async (path, confirmText) => {
+    if (confirmText && !window.confirm(confirmText)) return;
+    setBusy(true);
+    try {
+      const res = await api.post(`/admin/whatsapp-link/${path}`);
+      setLink(res.data?.link || null);
+    } catch (err) {
+      msg.current?.(err.response?.data?.message || err.message, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!link) return null;
+  return (
+    <table className="cc-main-table" style={{ marginBottom: 12 }}>
+      <thead><tr><th className="cc-td-title">Link WhatsApp by QR code</th></tr></thead>
+      <tbody>
+        <tr className="cc-td-odd">
+          <td>
+            <p style={{ margin: '0 0 6px' }}>
+              Status: <strong>{LINK_TEXT[link.state] || link.state}</strong>
+              {link.number && <> · number <strong>{link.number}</strong></>}
+            </p>
+            {link.lastError && <p style={{ margin: '0 0 6px', color: '#b00020', fontSize: 12 }}>{link.lastError}</p>}
+            {link.state === 'qr' && link.qrImage && (
+              <div style={{ margin: '6px 0' }}>
+                <img src={link.qrImage} alt="WhatsApp QR code" width={260} height={260} style={{ background: '#fff', padding: 6, border: '1px solid #ccc' }} />
+                <p style={{ fontSize: 12, margin: '6px 0 0' }}>On the phone: WhatsApp → ⋮ / Settings → <strong>Linked devices</strong> → <strong>Link a device</strong>, then point the camera at this code. The code changes every few seconds; this page follows it.</p>
+              </div>
+            )}
+            {canManage && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                {link.state !== 'open' && link.state !== 'qr' && link.state !== 'unavailable' && (
+                  <button type="button" className="cc-btn-secondary" disabled={busy} onClick={() => act('connect')}>{busy ? 'Starting…' : link.linked ? 'Reconnect' : 'Connect (show QR code)'}</button>
+                )}
+                {(link.linked || link.state === 'qr') && (
+                  <button type="button" className="cc-btn-secondary" disabled={busy} onClick={() => act('unlink', 'Unlink this WhatsApp number from the website? Messages will stop until it is linked again.')}>Unlink</button>
+                )}
+              </div>
+            )}
+            <p style={{ fontSize: 11, color: '#666', margin: '8px 0 0' }}>
+              This uses an unofficial connection (like WhatsApp Web). WhatsApp may block a number that sends automated
+              messages, so a separate number is safest. When Meta&apos;s official setup is added, the website uses that instead.
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+export default function WhatsAppLogSection({ canRetry, canManage, showMsg }) {
   const [messages, setMessages] = useState([]);
   const [config, setConfig] = useState(null);
   const [templates, setTemplates] = useState([]);
@@ -61,6 +150,7 @@ export default function WhatsAppLogSection({ canRetry, showMsg }) {
           {' · '}Shop number: <strong>{config.shopNumber || 'not set'}</strong>
         </p>
       )}
+      {config?.provider !== 'cloud' && <QrLinkPanel canManage={canManage} showMsg={showMsg} onChange={load} />}
       <div style={{ marginBottom: 8, display: 'flex', gap: 8 }}>
         <button type="button" className="cc-btn-secondary" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
         <button type="button" className="cc-btn-secondary" onClick={() => setShowTemplates((v) => !v)}>{showTemplates ? 'Hide' : 'Show'} message templates for Meta</button>

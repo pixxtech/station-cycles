@@ -77,3 +77,17 @@ test('a refused template is permanent, a rate limit is retried, and the token ne
   await assert.rejects(sendTemplate({ to: '4477', template: 't', params: [] }, { env, fetchImpl: reply(429, { code: 130429, message: 'Rate limit' }) }), (e) => e.permanent === false);
   assert.ok(!safeWhatsAppError(new Error('failed with Bearer secret123')).includes('secret123'));
 });
+
+test('QR link: used only without Meta settings; staging sends only to the linked number itself', () => {
+  const link = { ready: true, number: '447700900999' };
+  const st = resolveWhatsApp({ APP_ENV: 'staging' }, link);
+  assert.equal(st.provider, 'qr');
+  assert.equal(st.mode, 'redirect');
+  assert.equal(st.redirectTo, '447700900999');
+  assert.equal(st.shopNumber, '447700900999');
+  const prod = resolveWhatsApp({ APP_ENV: 'production', WHATSAPP_SHOP_NUMBER: '07700 900111' }, link);
+  assert.equal(prod.mode, 'live');
+  assert.equal(prod.shopNumber, '447700900111');
+  assert.equal(resolveWhatsApp({ APP_ENV: 'production', WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_NUMBER_ID: '1' }, link).provider, 'cloud');
+  assert.equal(resolveWhatsApp({ APP_ENV: 'production' }, { ready: false, number: '' }).mode, 'preview');
+});
