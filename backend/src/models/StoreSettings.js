@@ -15,6 +15,9 @@ const storeSettingsSchema = new mongoose.Schema(
     lowStockWarnLevel: { type: Number, default: 5 },
     // Dates (YYYY-MM-DD) when the workshop takes no online bookings, e.g. Christmas Day.
     bookingBlockedDates: { type: [String], default: [] },
+    // Staging/development only: WhatsApp numbers that get their real messages during tests (digits, e.g. 447...).
+    // Every other message still goes to the test number. Not used in production.
+    whatsappTestNumbers: { type: [String], default: [] },
     metaDescription: {
       type: String,
       default: 'Station Bicycle Walthamstow provide New and Second hand bicycles with all accessories & service facility on discounted prices. Deal in all type of cycles Brand.'

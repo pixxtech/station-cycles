@@ -21,7 +21,7 @@ import { clearStoreCache } from './store.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
 import EmailOutbox from '../models/EmailOutbox.js';
 import WhatsAppOutbox from '../models/WhatsAppOutbox.js';
-import { resolveWhatsApp, kickWhatsApp, maskNumber } from '../services/whatsapp.js';
+import { resolveWhatsApp, kickWhatsApp, maskNumber, cleanTestNumbers } from '../services/whatsapp.js';
 import { WHATSAPP_TEMPLATES } from '../services/whatsappTemplates.js';
 import { linkStatus, beginLink, unlink } from '../services/whatsappLink.js';
 import { kickOutbox } from '../services/notifications.js';
@@ -1179,7 +1179,8 @@ router.post('/whatsapp-outbox/:id/retry', async (req, res, next) => {
 // WhatsApp linked by QR code (Baileys): status and QR image, connect, unlink. Needs the settings permission.
 router.get('/whatsapp-link', async (req, res, next) => {
   try {
-    res.json({ success: true, link: await linkStatus() });
+    const s = await StoreSettings.findOne({ key: 'default' }).select('whatsappTestNumbers').lean();
+    res.json({ success: true, link: await linkStatus(), testNumbers: s?.whatsappTestNumbers || [] });
   } catch (err) {
     next(err);
   }
@@ -1193,6 +1194,18 @@ router.post('/whatsapp-link/connect', async (req, res) => {
     res.json({ success: true, link: await linkStatus() });
   } catch (err) {
     res.status(503).json({ success: false, message: err.message });
+  }
+});
+
+// Staging only: numbers that get their real WhatsApp messages during tests.
+router.put('/whatsapp-link/test-numbers', async (req, res, next) => {
+  try {
+    if (resolveWhatsApp().appEnv === 'production') return res.status(409).json({ success: false, message: 'Test numbers are only used on the test website.' });
+    const numbers = cleanTestNumbers(req.body?.numbers);
+    await StoreSettings.updateOne({ key: 'default' }, { $set: { whatsappTestNumbers: numbers } }, { upsert: true });
+    res.json({ success: true, testNumbers: numbers });
+  } catch (err) {
+    next(err);
   }
 });
 

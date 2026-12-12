@@ -105,6 +105,59 @@ function QrLinkPanel({ canManage, showMsg, onChange }) {
   );
 }
 
+// Test website only: numbers that get their real WhatsApp messages during tests.
+function TestNumbersPanel({ showMsg }) {
+  const [text, setText] = useState('');
+  const [saved, setSaved] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const msg = useRef(showMsg);
+  msg.current = showMsg;
+
+  useEffect(() => {
+    api.get('/admin/whatsapp-link')
+      .then((res) => { const list = res.data?.testNumbers || []; setSaved(list); setText(list.map((n) => `+${n}`).join(', ')); })
+      .catch(() => {});
+  }, []);
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const res = await api.put('/admin/whatsapp-link/test-numbers', { numbers: text });
+      const list = res.data?.testNumbers || [];
+      setSaved(list);
+      setText(list.map((n) => `+${n}`).join(', '));
+      msg.current?.(list.length ? `Saved ${list.length} test number(s).` : 'Test numbers cleared.');
+    } catch (err) {
+      msg.current?.(err.response?.data?.message || err.message, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <table className="cc-main-table" style={{ marginBottom: 12 }}>
+      <thead><tr><th className="cc-td-title">Test numbers (test website only)</th></tr></thead>
+      <tbody>
+        <tr className="cc-td-odd">
+          <td>
+            <p style={{ margin: '0 0 6px', fontSize: 12 }}>
+              Bookings and orders made with one of these phone numbers get their real WhatsApp message on that phone.
+              Every other message still goes only to the test number. Write numbers with the country code, e.g.
+              <strong> +92 300 1234567</strong> or <strong>+44 7700 900123</strong>, separated by commas. Use the same
+              number, with its country code, in the booking form.
+            </p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input className="cc-textbox" style={{ flex: 1 }} value={text} onChange={(e) => setText(e.target.value)} placeholder="+92 300 1234567, +44 7700 900123" aria-label="Test WhatsApp numbers" />
+              <button type="button" className="cc-btn-secondary" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+            </div>
+            {saved.length > 0 && <p style={{ margin: '6px 0 0', fontSize: 11, color: '#666' }}>{saved.length} number(s) saved.</p>}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
 export default function WhatsAppLogSection({ canRetry, canManage, showMsg }) {
   const [messages, setMessages] = useState([]);
   const [config, setConfig] = useState(null);
@@ -151,6 +204,7 @@ export default function WhatsAppLogSection({ canRetry, canManage, showMsg }) {
         </p>
       )}
       {config?.provider !== 'cloud' && <QrLinkPanel canManage={canManage} showMsg={showMsg} onChange={load} />}
+      {config && config.appEnv !== 'production' && canManage && <TestNumbersPanel showMsg={showMsg} />}
       <div style={{ marginBottom: 8, display: 'flex', gap: 8 }}>
         <button type="button" className="cc-btn-secondary" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
         <button type="button" className="cc-btn-secondary" onClick={() => setShowTemplates((v) => !v)}>{showTemplates ? 'Hide' : 'Show'} message templates for Meta</button>
@@ -184,7 +238,7 @@ export default function WhatsAppLogSection({ canRetry, canManage, showMsg }) {
             <tr key={m._id} className={idx % 2 === 0 ? 'cc-td-odd' : 'cc-td-even'}>
               <td>{new Date(m.createdAt).toLocaleString('en-GB')}</td>
               <td>{KIND_LABELS[m.kind] || m.kind}<div style={{ fontSize: 10 }}>{m.reference}</div></td>
-              <td>{m.to}{m.redirected && <div style={{ fontSize: 10 }}>sent to test number {m.deliveredTo}</div>}</td>
+              <td>{m.to}{m.redirected && <div style={{ fontSize: 10 }}>sent to test number {m.deliveredTo}</div>}{m.status === 'sent' && !m.redirected && m.deliveredTo && <div style={{ fontSize: 10 }}>sent to this number</div>}</td>
               <td style={{ maxWidth: 380, fontSize: 12 }}>{m.preview}</td>
               <td>
                 <strong style={{ color: STATUS_COLOURS[m.status] || '#333' }}>{STATUS_LABELS[m.status] || m.status}</strong>

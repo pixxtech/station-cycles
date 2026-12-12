@@ -12,6 +12,7 @@
 // With neither, nothing is sent: messages are kept as "preview" for the admin log.
 // Outside production every message goes to WHATSAPP_REDIRECT_TO, or (QR link) to the linked number itself.
 import WhatsAppOutbox from '../models/WhatsAppOutbox.js';
+import StoreSettings from '../models/StoreSettings.js';
 import { resolveAppEnv } from '../config/appEnv.js';
 import { buildWhatsApp } from './whatsappTemplates.js';
 import { MAX_ATTEMPTS, RETRY_DELAYS_MS } from './notifications.js';
@@ -145,6 +146,24 @@ async function claimNext(now) {
   );
 }
 
+// Staging test numbers (Admin > WhatsApp Log): cleaned, unique, at most 10.
+export function cleanTestNumbers(input) {
+  const list = Array.isArray(input) ? input : String(input || '').split(/[,;\n]+/);
+  return [...new Set(list.map(whatsappNumber).filter(Boolean))].slice(0, 10);
+}
+
+// Where one message really goes: in production its own number; on staging the test number, unless the
+// recipient is on the test-numbers list.
+export function deliveryNumber(to, { mode, redirectTo, testNumbers = [] }) {
+  if (mode !== 'redirect') return to;
+  return testNumbers.includes(to) ? to : redirectTo;
+}
+
+async function loadTestNumbers() {
+  const s = await StoreSettings.findOne({ key: 'default' }).select('whatsappTestNumbers').lean();
+  return cleanTestNumbers(s?.whatsappTestNumbers || []);
+}
+
 // Cloud API sends the approved template; a QR-linked number sends the same text as a normal message.
 function sendFor(provider) {
   if (provider === 'qr') return (job, to) => sendLinkedText(to, job.preview);
@@ -155,18 +174,20 @@ export async function processWhatsApp({ now = new Date(), send, limit = 20, env 
   const result = { sent: 0, failed: 0, dead: 0 };
   const { mode, redirectTo, provider } = resolveWhatsApp(env);
   const deliver = send || sendFor(provider);
+  const testNumbers = mode === 'redirect' ? await loadTestNumbers() : [];
   if (mode === 'preview') return result;
   for (let i = 0; i < limit; i += 1) {
     const job = await claimNext(now);
     if (!job) break;
-    const to = mode === 'redirect' ? redirectTo : job.to;
+    const to = deliveryNumber(job.to, { mode, redirectTo, testNumbers });
+    const redirected = to !== job.to;
     try {
       const info = await deliver(job, to, env);
       await WhatsAppOutbox.updateOne({ _id: job._id }, {
-        $set: { status: 'sent', sentAt: new Date(), lockedAt: null, lastError: '', waMessageId: info?.id || '', deliveredTo: maskNumber(to), redirected: mode === 'redirect' }
+        $set: { status: 'sent', sentAt: new Date(), lockedAt: null, lastError: '', waMessageId: info?.id || '', deliveredTo: maskNumber(to), redirected }
       });
       result.sent += 1;
-      log('sent', { kind: job.kind, ref: job.reference, to: maskNumber(to), attempt: job.attempts, redirected: mode === 'redirect' });
+      log('sent', { kind: job.kind, ref: job.reference, to: maskNumber(to), attempt: job.attempts, redirected });
     } catch (err) {
       const giveUp = err?.permanent || job.attempts >= MAX_ATTEMPTS;
       const delay = RETRY_DELAYS_MS[Math.min(job.attempts - 1, RETRY_DELAYS_MS.length - 1)];

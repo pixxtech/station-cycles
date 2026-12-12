@@ -91,3 +91,13 @@ test('QR link: used only without Meta settings; staging sends only to the linked
   assert.equal(resolveWhatsApp({ APP_ENV: 'production', WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_NUMBER_ID: '1' }, link).provider, 'cloud');
   assert.equal(resolveWhatsApp({ APP_ENV: 'production' }, { ready: false, number: '' }).mode, 'preview');
 });
+
+test('staging test numbers get their real message; everyone else goes to the test number', async () => {
+  const { cleanTestNumbers, deliveryNumber } = await import('./whatsapp.js');
+  // Without a country code a number is read as a UK one (this is a UK shop): Pakistani numbers need +92.
+  assert.deepEqual(cleanTestNumbers('0300 1234567, +92 300 1234567; 07700 900123\n07700900123, abc'), ['443001234567', '923001234567', '447700900123']);
+  const red = { mode: 'redirect', redirectTo: '923200000244', testNumbers: ['923001234567'] };
+  assert.equal(deliveryNumber('923001234567', red), '923001234567');
+  assert.equal(deliveryNumber('447700900123', red), '923200000244');
+  assert.equal(deliveryNumber('447700900123', { mode: 'live', redirectTo: '', testNumbers: ['923001234567'] }), '447700900123');
+});
