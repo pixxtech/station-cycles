@@ -113,6 +113,8 @@
 }
 .sb-form input:focus, .sb-form textarea:focus { outline: none; border-color: #005f62; box-shadow: 0 0 0 2px rgba(0, 95, 98, 0.15); }
 .sb-form .sb-wide { grid-column: 1 / -1; }
+.sb-form .sb-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #1d2a30; cursor: pointer; }
+.sb-form .sb-check input { width: 18px; height: 18px; margin: 1px 0 0; padding: 0; flex: none; accent-color: #005f62; }
 
 /* Step 4: check */
 .sb-review { display: grid; grid-template-columns: 130px 1fr; gap: 10px 14px; margin: 0; font-size: 15px; }

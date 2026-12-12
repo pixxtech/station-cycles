@@ -5,6 +5,7 @@ import Product from '../models/Product.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateCustomer, validateItems, normaliseIdempotencyKey } from '../utils/orderRules.js';
 import { queueOrderEmails } from '../services/notifications.js';
+import { queueOrderWhatsApp } from '../services/whatsapp.js';
 
 const router = express.Router();
 
@@ -25,6 +26,11 @@ async function notify(order) {
     await queueOrderEmails(order);
   } catch (err) {
     console.error(`[email] could not queue emails for ${order.orderNumber}:`, err.message);
+  }
+  try {
+    await queueOrderWhatsApp(order);
+  } catch (err) {
+    console.error(`[whatsapp] could not queue messages for ${order.orderNumber}:`, err.message);
   }
 }
 
@@ -96,7 +102,8 @@ router.post('/', checkoutLimiter, async (req, res, next) => {
         paymentMethod,
         paymentStatus: 'Unpaid', // never set from the browser; no online payment exists
         deliveryMethod,
-        notes
+        notes,
+        whatsappOptIn: req.body.whatsappOptIn === true
       });
     } catch (err) {
       // Two identical submits arrived at the same moment: return the order the first one created.

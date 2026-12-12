@@ -115,6 +115,7 @@ export function CheckoutPage() {
   const [deliveryMethod, setDeliveryMethod] = useState('Store Collection (Station)');
   const [paymentMethod, setPaymentMethod] = useState('Pay on Collection');
   const [notes, setNotes] = useState('');
+  const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [orderDone, setOrderDone] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const inFlight = useRef(false);
@@ -134,6 +135,7 @@ export function CheckoutPage() {
         deliveryMethod,
         paymentMethod,
         notes,
+        whatsappOptIn,
         userId: user?.id || user?._id || null
       });
       if (res.data?.order) {
@@ -202,6 +204,10 @@ export function CheckoutPage() {
           </div>
 
           <textarea rows={2} placeholder="Order notes..." value={notes} onChange={(e) => setNotes(e.target.value)} style={{ padding: 8, border: '1px solid #ccc', borderRadius: 4 }} />
+          <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14, cursor: 'pointer' }}>
+            <input type="checkbox" checked={whatsappOptIn} onChange={(e) => setWhatsappOptIn(e.target.checked)} style={{ marginTop: 3 }} />
+            <span>Also send my order confirmation on WhatsApp to my phone number</span>
+          </label>
 
           <div style={{ background: '#f2fbfb', padding: 12, borderRadius: 6, border: '1px solid #bce8e9' }}>
             <div>Subtotal: <strong>£{cartTotal.toFixed(2)}</strong></div>

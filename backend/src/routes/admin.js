@@ -19,6 +19,10 @@ import { isValidBlockedDates } from '../utils/bookingRules.js';
 import { clearStoreCache } from './store.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
 import EmailOutbox from '../models/EmailOutbox.js';
+import WhatsAppOutbox from '../models/WhatsAppOutbox.js';
+import { resolveWhatsApp, kickWhatsApp, maskNumber, cleanTestNumbers } from '../services/whatsapp.js';
+import { WHATSAPP_TEMPLATES } from '../services/whatsappTemplates.js';
+import { linkStatus, beginLink, unlink } from '../services/whatsappLink.js';
 import { kickOutbox } from '../services/notifications.js';
 import { emailStatus } from '../services/email.js';
 import { isValidPassword } from '../utils/password.js';
@@ -54,7 +58,9 @@ router.use((req, res, next) => {
     inquiries: 'inquiries',
     'newsletter-subscribers': 'newsletter',
     users: 'administrators',
-    'email-outbox': 'orders'
+    'email-outbox': 'orders',
+    'whatsapp-outbox': 'orders',
+    'whatsapp-link': 'settings'
   };
   const moduleName = modules[section];
   if (!moduleName) {
@@ -1085,6 +1091,84 @@ router.post('/email-outbox/:id/retry', async (req, res, next) => {
     if (!email) return res.status(409).json({ success: false, message: 'Only failed emails can be retried.' });
     kickOutbox();
     res.json({ success: true, email });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// WhatsApp message log: what was sent (or, before WhatsApp is connected, what would have been sent).
+router.get('/whatsapp-outbox', async (req, res, next) => {
+  try {
+    const filter = {};
+    if (typeof req.query.status === 'string' && ['preview', 'pending', 'sending', 'sent', 'failed', 'dead'].includes(req.query.status)) filter.status = req.query.status;
+    const messages = await WhatsAppOutbox.find(filter).sort({ createdAt: -1 }).limit(200).lean();
+    const { appEnv, mode, provider, connected, shopNumber, redirectTo } = resolveWhatsApp();
+    res.json({
+      success: true,
+      config: { appEnv, mode, provider, connected, shopNumber: maskNumber(shopNumber), redirectTo: maskNumber(redirectTo) },
+      templates: Object.entries(WHATSAPP_TEMPLATES).map(([kind, t]) => ({ kind, name: t.name, language: 'en_GB', body: t.body })),
+      messages: messages.map((m) => ({ ...m, to: maskNumber(m.to) }))
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/whatsapp-outbox/:id/retry', async (req, res, next) => {
+  try {
+    if (!/^[0-9a-fA-F]{24}$/.test(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid id.' });
+    if (resolveWhatsApp().mode === 'preview') return res.status(409).json({ success: false, message: 'WhatsApp is not connected yet, so nothing can be sent.' });
+    const message = await WhatsAppOutbox.findOneAndUpdate(
+      { _id: req.params.id, status: { $in: ['failed', 'dead'] } },
+      { $set: { status: 'pending', nextAttemptAt: new Date(), attempts: 0, lastError: '' } },
+      { new: true }
+    ).lean();
+    if (!message) return res.status(409).json({ success: false, message: 'Only failed messages can be retried.' });
+    kickWhatsApp();
+    res.json({ success: true, message: { ...message, to: maskNumber(message.to) } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// WhatsApp linked by QR code (Baileys): status and QR image, connect, unlink. Needs the settings permission.
+router.get('/whatsapp-link', async (req, res, next) => {
+  try {
+    const s = await StoreSettings.findOne({ key: 'default' }).select('whatsappTestNumbers whatsappSendToAll').lean();
+    res.json({ success: true, link: await linkStatus(), testNumbers: s?.whatsappTestNumbers || [], sendToAll: s?.whatsappSendToAll === true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/whatsapp-link/connect', async (req, res) => {
+  try {
+    await beginLink();
+    // Give WhatsApp a moment to hand out the first QR code.
+    await new Promise((r) => setTimeout(r, 2500));
+    res.json({ success: true, link: await linkStatus() });
+  } catch (err) {
+    res.status(503).json({ success: false, message: err.message });
+  }
+});
+
+// Staging only: numbers that get their real WhatsApp messages during tests.
+router.put('/whatsapp-link/test-numbers', async (req, res, next) => {
+  try {
+    if (resolveWhatsApp().appEnv === 'production') return res.status(409).json({ success: false, message: 'Test numbers are only used on the test website.' });
+    const numbers = cleanTestNumbers(req.body?.numbers);
+    const sendToAll = req.body?.sendToAll === true;
+    await StoreSettings.updateOne({ key: 'default' }, { $set: { whatsappTestNumbers: numbers, whatsappSendToAll: sendToAll } }, { upsert: true });
+    console.log(`[whatsapp] test settings saved: ${numbers.length} test number(s), send to real numbers: ${sendToAll}`);
+    res.json({ success: true, testNumbers: numbers, sendToAll });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/whatsapp-link/unlink', async (req, res, next) => {
+  try {
+    res.json({ success: true, link: await unlink() });
   } catch (err) {
     next(err);
   }
