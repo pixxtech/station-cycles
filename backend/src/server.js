@@ -6,6 +6,7 @@ import { parseCorsOrigins } from './utils/corsOrigins.js';
 import mongoose from 'mongoose';
 import { assertDatabaseMatchesEnv } from './config/appEnv.js';
 import { startOutboxWorker } from './services/notifications.js';
+import { startWhatsAppWorker } from './services/whatsapp.js';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
@@ -28,6 +29,7 @@ await connectDB();
 const appEnv = assertDatabaseMatchesEnv(mongoose.connection.name);
 console.log(`APP_ENV: ${appEnv} (database ${mongoose.connection.name})`);
 startOutboxWorker();
+startWhatsAppWorker();
 
 app.listen(PORT, () => {
   console.log(`Station Bicycles API running on port ${PORT}`);

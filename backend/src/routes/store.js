@@ -1,6 +1,7 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { queueContactEmail, queueBookingEmail } from '../services/notifications.js';
+import { queueBookingWhatsApp } from '../services/whatsapp.js';
 import { isValidEmail } from '../utils/emailAddress.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
@@ -551,7 +552,8 @@ router.post('/service-booking', enquiryLimiter, async (req, res, next) => {
         bookingTime,
         slotKey: `${bookingDate} ${bookingTime}`,
         preferredDate: slotLabel(bookingDate, bookingTime),
-        notes: (notes || '').trim()
+        notes: (notes || '').trim(),
+        whatsappOptIn: req.body.whatsappOptIn === true
       });
     } catch (err) {
       if (err?.code === 11000) {
@@ -565,6 +567,7 @@ router.post('/service-booking', enquiryLimiter, async (req, res, next) => {
       booking: { id: booking._id, name: booking.name, servicePackage: booking.servicePackage, preferredDate: booking.preferredDate, bookingDate, bookingTime }
     });
     notifyShop(queueBookingEmail, booking);
+    notifyShop(queueBookingWhatsApp, booking);
   } catch (err) {
     next(err);
   }

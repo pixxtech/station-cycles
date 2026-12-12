@@ -5,6 +5,7 @@ import { useStore } from '../context/StoreContext';
 import '../styles/admin.css';
 import { prodHref } from '../utils/links';
 import EmailLogSection from '../components/admin/EmailLogSection';
+import WhatsAppLogSection from '../components/admin/WhatsAppLogSection';
 import RichTextEditor from '../components/admin/RichTextEditor';
 import ProductPhotoTools from '../components/admin/ProductPhotoTools';
 import { shrinkImage } from '../utils/shrinkImage';
@@ -688,6 +689,7 @@ export default function AdminPage() {
           <ul className="cc-nav-list">
             {can('orders') && <li><button className={`cc-nav-link ${section === 'orders' ? 'active' : ''}`} onClick={() => switchSection('orders')}>Orders ({orders.length})</button></li>}
             {can('orders') && <li><button className={`cc-nav-link ${section === 'emails' ? 'active' : ''}`} onClick={() => switchSection('emails')}>Email Log</button></li>}
+            {can('orders') && <li><button className={`cc-nav-link ${section === 'whatsapp' ? 'active' : ''}`} onClick={() => switchSection('whatsapp')}>WhatsApp Log</button></li>}
             {can('customers') && <li><button className={`cc-nav-link ${section === 'customers' ? 'active' : ''}`} onClick={() => switchSection('customers')}>View Customers ({customers.length})</button></li>}
             {can('bookings') && <li><button className={`cc-nav-link ${section === 'bookings' ? 'active' : ''}`} onClick={() => switchSection('bookings')}>Service Bookings ({bookings.length})</button></li>}
             {can('inquiries') && <li>
@@ -1361,6 +1363,7 @@ export default function AdminPage() {
 
             {/* 6b. NOTIFICATION EMAIL LOG */}
             {section === 'emails' && <EmailLogSection canRetry={can('orders', 'write')} showMsg={showMsg} />}
+            {section === 'whatsapp' && <WhatsAppLogSection canRetry={can('orders', 'write')} showMsg={showMsg} />}
 
             {/* 7. CUSTOMERS */}
             {section === 'customers' && (

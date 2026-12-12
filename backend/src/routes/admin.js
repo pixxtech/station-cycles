@@ -20,6 +20,9 @@ import { isValidBlockedDates } from '../utils/bookingRules.js';
 import { clearStoreCache } from './store.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
 import EmailOutbox from '../models/EmailOutbox.js';
+import WhatsAppOutbox from '../models/WhatsAppOutbox.js';
+import { resolveWhatsApp, kickWhatsApp, maskNumber } from '../services/whatsapp.js';
+import { WHATSAPP_TEMPLATES } from '../services/whatsappTemplates.js';
 import { kickOutbox } from '../services/notifications.js';
 import { emailStatus } from '../services/email.js';
 import { isValidPassword } from '../utils/password.js';
@@ -55,7 +58,8 @@ router.use((req, res, next) => {
     inquiries: 'inquiries',
     'newsletter-subscribers': 'newsletter',
     users: 'administrators',
-    'email-outbox': 'orders'
+    'email-outbox': 'orders',
+    'whatsapp-outbox': 'orders'
   };
   const moduleName = modules[section];
   if (!moduleName) {
@@ -1130,6 +1134,41 @@ router.post('/email-outbox/:id/retry', async (req, res, next) => {
     if (!email) return res.status(409).json({ success: false, message: 'Only failed emails can be retried.' });
     kickOutbox();
     res.json({ success: true, email });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// WhatsApp message log: what was sent (or, before WhatsApp is connected, what would have been sent).
+router.get('/whatsapp-outbox', async (req, res, next) => {
+  try {
+    const filter = {};
+    if (typeof req.query.status === 'string' && ['preview', 'pending', 'sending', 'sent', 'failed', 'dead'].includes(req.query.status)) filter.status = req.query.status;
+    const messages = await WhatsAppOutbox.find(filter).sort({ createdAt: -1 }).limit(200).lean();
+    const { appEnv, mode, connected, shopNumber, redirectTo } = resolveWhatsApp();
+    res.json({
+      success: true,
+      config: { appEnv, mode, connected, shopNumber: maskNumber(shopNumber), redirectTo: maskNumber(redirectTo) },
+      templates: Object.entries(WHATSAPP_TEMPLATES).map(([kind, t]) => ({ kind, name: t.name, language: 'en_GB', body: t.body })),
+      messages: messages.map((m) => ({ ...m, to: maskNumber(m.to) }))
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/whatsapp-outbox/:id/retry', async (req, res, next) => {
+  try {
+    if (!/^[0-9a-fA-F]{24}$/.test(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid id.' });
+    if (resolveWhatsApp().mode === 'preview') return res.status(409).json({ success: false, message: 'WhatsApp is not connected yet, so nothing can be sent.' });
+    const message = await WhatsAppOutbox.findOneAndUpdate(
+      { _id: req.params.id, status: { $in: ['failed', 'dead'] } },
+      { $set: { status: 'pending', nextAttemptAt: new Date(), attempts: 0, lastError: '' } },
+      { new: true }
+    ).lean();
+    if (!message) return res.status(409).json({ success: false, message: 'Only failed messages can be retried.' });
+    kickWhatsApp();
+    res.json({ success: true, message: { ...message, to: maskNumber(message.to) } });
   } catch (err) {
     next(err);
   }

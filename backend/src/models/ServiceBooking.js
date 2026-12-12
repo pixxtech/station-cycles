@@ -19,6 +19,8 @@ const serviceBookingSchema = new mongoose.Schema({
   bookingTime: { type: String, default: '' },
   slotKey: { type: String },
   notes: { type: String, default: '' },
+  // The customer ticked "send me a confirmation on WhatsApp".
+  whatsappOptIn: { type: Boolean, default: false },
   status: {
     type: String,
     enum: ['New', 'Confirmed', 'In Workshop', 'Completed', 'Cancelled'],

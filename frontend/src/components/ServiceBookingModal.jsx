@@ -13,7 +13,7 @@ const STEPS = [
   { title: 'Check Your Booking', hint: 'Double-check your booking, then confirm it', heading: 'Booking Details', icon: '✔' }
 ];
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const EMPTY_DETAILS = { firstName: '', lastName: '', phone: '', email: '', bikeModel: '', notes: '' };
+const EMPTY_DETAILS = { firstName: '', lastName: '', phone: '', email: '', bikeModel: '', notes: '', whatsapp: false };
 const SHOP_PHONE = '020 8520 6988';
 const SHOP_WHATSAPP = '+44 7460 306205';
 const OPENING_HOURS = [
@@ -168,7 +168,8 @@ export default function ServiceBookingModal() {
         notes: details.notes,
         servicePackage: service.name,
         bookingDate: date,
-        bookingTime: time
+        bookingTime: time,
+        whatsappOptIn: details.whatsapp === true
       });
       setDone(true);
     } catch (err) {
@@ -301,6 +302,10 @@ export default function ServiceBookingModal() {
                     <input aria-label="Email address" placeholder="Email Address *" type="email" value={details.email} onChange={set('email')} autoComplete="email" maxLength={200} />
                     <input aria-label="Your bicycle" className="sb-wide" placeholder="Your Bicycle (make / model)" value={details.bikeModel} onChange={set('bikeModel')} maxLength={200} />
                     <textarea aria-label="Comments" className="sb-wide" rows={3} placeholder="Anything else we should know? (e.g. puncture, noisy gears)" value={details.notes} onChange={set('notes')} maxLength={2000} />
+                    <label className="sb-wide sb-check">
+                      <input type="checkbox" checked={details.whatsapp} onChange={(e) => setDetails((d) => ({ ...d, whatsapp: e.target.checked }))} />
+                      <span>Also send my booking confirmation on WhatsApp to this phone number</span>
+                    </label>
                   </div>
                 )}
 
@@ -311,6 +316,7 @@ export default function ServiceBookingModal() {
                     <dt>Name</dt><dd>{`${details.firstName} ${details.lastName}`.trim()}</dd>
                     <dt>Phone</dt><dd>{details.phone}</dd>
                     <dt>Email</dt><dd>{details.email}</dd>
+                    {details.whatsapp && <><dt>WhatsApp</dt><dd>Confirmation also sent to {details.phone}</dd></>}
                     {details.bikeModel && <><dt>Bicycle</dt><dd>{details.bikeModel}</dd></>}
                     {details.notes && <><dt>Notes</dt><dd>{details.notes}</dd></>}
                     <dt>Payment</dt><dd>Pay in the shop when you collect your bike. No payment is taken online.</dd>

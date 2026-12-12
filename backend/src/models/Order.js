@@ -26,6 +26,8 @@ const orderSchema = new mongoose.Schema({
     country: { type: String, default: 'United Kingdom' }
   },
   items: [orderItemSchema],
+  // The customer ticked "send me a confirmation on WhatsApp".
+  whatsappOptIn: { type: Boolean, default: false },
   subtotal: { type: Number, required: true },
   shippingCost: { type: Number, default: 0 },
   total: { type: Number, required: true },
