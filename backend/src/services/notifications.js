@@ -1,5 +1,6 @@
 // Notification emails: queue once, send in the background, retry with back-off.
 import EmailOutbox from '../models/EmailOutbox.js';
+import StoreSettings from '../models/StoreSettings.js';
 import { BUSINESS } from '../config/business.js';
 import { resolveAppEnv } from '../config/appEnv.js';
 import { deliver } from './email.js';
@@ -76,12 +77,19 @@ async function claimNext(now) {
 
 export async function processOutbox({ now = new Date(), send = deliver, limit = 20 } = {}) {
   const result = { sent: 0, failed: 0, dead: 0 };
-  if (resolveAppEnv().emailMode === 'disabled' && send === deliver) return result;
+  const { emailMode } = resolveAppEnv();
+  if (emailMode === 'disabled' && send === deliver) return result;
+  // Test website: the admin can switch emails to their real recipients (Admin > Email Log).
+  let sendToAll = false;
+  if (emailMode === 'redirect') {
+    const s = await StoreSettings.findOne({ key: 'default' }).select('emailSendToAll').lean().catch(() => null);
+    sendToAll = s?.emailSendToAll === true;
+  }
   for (let i = 0; i < limit; i += 1) {
     const job = await claimNext(now);
     if (!job) break;
     try {
-      const info = await send({ to: job.to, subject: job.subject, text: job.text, html: job.html, replyTo: job.replyTo });
+      const info = await send({ to: job.to, subject: job.subject, text: job.text, html: job.html, replyTo: job.replyTo, sendToAll });
       await EmailOutbox.updateOne({ _id: job._id }, {
         $set: { status: 'sent', sentAt: new Date(), lockedAt: null, lastError: '', messageId: info?.messageId || '', deliveredTo: maskEmail(info?.deliveredTo || job.to), redirected: Boolean(info?.redirected) }
       });

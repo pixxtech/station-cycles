@@ -53,12 +53,21 @@ export function assertEmailConfigured() {
   }
 }
 
+// Effective sending mode: the test website's "real addresses" switch turns redirect into live.
+// Production is always live; a disabled setup stays disabled.
+export function effectiveEmailMode(emailMode, sendToAll) {
+  return emailMode === 'redirect' && sendToAll === true ? 'live' : emailMode;
+}
+
 /**
  * The only function that sends email. In staging/development every message is redirected to
- * EMAIL_REDIRECT_TO, so test runs can never reach a real customer.
+ * EMAIL_REDIRECT_TO, so test runs can never reach a real customer, unless the admin switched on
+ * "send emails to the real addresses" for the test website (sendToAll, passed in by the outbox worker).
  */
-export async function deliver({ to, subject, text, html, replyTo }) {
-  const { emailMode, redirectTo, appEnv } = resolveAppEnv();
+export async function deliver({ to, subject, text, html, replyTo, sendToAll = false }) {
+  const resolved = resolveAppEnv();
+  const { redirectTo, appEnv } = resolved;
+  const emailMode = effectiveEmailMode(resolved.emailMode, sendToAll);
   if (emailMode === 'disabled') {
     const error = new Error('Email sending is disabled in this environment.');
     error.code = 'EMAIL_DISABLED';
@@ -82,7 +91,7 @@ export async function deliver({ to, subject, text, html, replyTo }) {
     text,
     html,
     replyTo: replyTo && isValidEmail(replyTo) ? replyTo : undefined,
-    headers: emailMode === 'redirect' ? { 'X-Original-To': to, 'X-Station-Env': appEnv } : undefined
+    headers: emailMode === 'redirect' ? { 'X-Original-To': to, 'X-Station-Env': appEnv } : (appEnv !== 'production' ? { 'X-Station-Env': appEnv } : undefined)
   });
   return { messageId: info.messageId, deliveredTo: finalTo, redirected: emailMode === 'redirect' };
 }

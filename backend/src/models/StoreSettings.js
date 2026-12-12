@@ -21,6 +21,9 @@ const storeSettingsSchema = new mongoose.Schema(
     // Staging/development only, switched on in Admin > WhatsApp Log: every WhatsApp goes to its real number,
     // as on the live website. Off by default. Not used in production (there it is always so).
     whatsappSendToAll: { type: Boolean, default: false },
+    // Staging/development only, switched on in Admin > Email Log: order/booking emails go to their real
+    // recipients, as on the live website, instead of EMAIL_REDIRECT_TO. Off by default. Not used in production.
+    emailSendToAll: { type: Boolean, default: false },
     metaDescription: {
       type: String,
       default: 'Station Bicycle Walthamstow provide New and Second hand bicycles with all accessories & service facility on discounted prices. Deal in all type of cycles Brand.'

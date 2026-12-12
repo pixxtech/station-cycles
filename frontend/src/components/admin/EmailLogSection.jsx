@@ -11,7 +11,7 @@ const KIND_LABELS = {
 };
 
 // Notification email log: what was sent, what failed, and a retry button for failed emails.
-export default function EmailLogSection({ canRetry, showMsg }) {
+export default function EmailLogSection({ canRetry, canManage, showMsg }) {
   const [emails, setEmails] = useState([]);
   const [config, setConfig] = useState(null);
   const [status, setStatus] = useState('');
@@ -35,6 +35,20 @@ export default function EmailLogSection({ canRetry, showMsg }) {
 
   useEffect(() => { load(); }, [load]);
 
+  const [switching, setSwitching] = useState(false);
+  const setSendToAll = async (on) => {
+    setSwitching(true);
+    try {
+      await api.put('/admin/email-settings', { sendToAll: on });
+      msg.current?.(on ? 'Saved: emails from the test website now go to the real addresses, like the live website.' : 'Saved: emails from the test website go only to the test inbox.');
+      load();
+    } catch (err) {
+      msg.current?.(err.response?.data?.message || err.message, true);
+    } finally {
+      setSwitching(false);
+    }
+  };
+
   const retry = async (id) => {
     try {
       await api.post(`/admin/email-outbox/${id}/retry`);
@@ -51,9 +65,19 @@ export default function EmailLogSection({ canRetry, showMsg }) {
       {config && (
         <p style={{ margin: '0 0 8px', fontSize: 12 }}>
           Environment: <strong>{config.appEnv}</strong> · Sending: <strong>{config.emailMode}</strong>
-          {config.emailMode === 'redirect' && <> (every email goes to the test inbox {config.redirectTo})</>}
+          {config.emailMode === 'redirect' && !config.sendToAll && <> (every email goes to the test inbox {config.redirectTo})</>}{config.emailMode === 'redirect' && config.sendToAll && <> (switched to real addresses)</>}
           {!config.smtpConfigured && <strong style={{ color: '#b00020' }}> · SMTP is not configured</strong>}
         </p>
+      )}
+      {config && config.appEnv !== 'production' && config.emailMode === 'redirect' && canManage && (
+        <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '0 0 10px', fontSize: 13, cursor: 'pointer' }}>
+          <input type="checkbox" checked={config.sendToAll === true} disabled={switching} onChange={(e) => setSendToAll(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>
+            <strong>Send emails to the real addresses, like the live website.</strong> Order and booking emails from the
+            test website go to the customer&apos;s email and the shop&apos;s email instead of the test inbox. Switch off again after testing.
+            {config.sendToAll && <strong style={{ color: '#b26a00' }}> On: anyone whose email is typed in a test booking or order gets the email.</strong>}
+          </span>
+        </label>
       )}
       <div style={{ marginBottom: 8, display: 'flex', gap: 8, alignItems: 'center' }}>
         <label htmlFor="email-status">Show:</label>

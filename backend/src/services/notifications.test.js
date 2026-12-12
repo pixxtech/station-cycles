@@ -122,3 +122,11 @@ test('order emails state no online payment was taken', () => {
   assert.ok(cust.text.includes('No payment has been taken online'));
   assert.ok(cust.text.includes('Preferred payment: Pay on Collection'));
 });
+
+test('test website email switch: redirect becomes live only when switched on; disabled stays disabled', async () => {
+  const { effectiveEmailMode } = await import('./email.js');
+  assert.equal(effectiveEmailMode('redirect', false), 'redirect');
+  assert.equal(effectiveEmailMode('redirect', true), 'live');
+  assert.equal(effectiveEmailMode('disabled', true), 'disabled');
+  assert.equal(effectiveEmailMode('live', false), 'live');
+});

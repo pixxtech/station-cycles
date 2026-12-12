@@ -61,7 +61,8 @@ router.use((req, res, next) => {
     users: 'administrators',
     'email-outbox': 'orders',
     'whatsapp-outbox': 'orders',
-    'whatsapp-link': 'settings'
+    'whatsapp-link': 'settings',
+    'email-settings': 'settings'
   };
   const moduleName = modules[section];
   if (!moduleName) {
@@ -1119,7 +1120,21 @@ router.get('/email-outbox', async (req, res, next) => {
     const filter = {};
     if (typeof req.query.status === 'string' && ['pending', 'sending', 'sent', 'failed', 'dead'].includes(req.query.status)) filter.status = req.query.status;
     const emails = await EmailOutbox.find(filter).select('-text -html').sort({ createdAt: -1 }).limit(200).lean();
-    res.json({ success: true, config: emailStatus(), emails });
+    const s = await StoreSettings.findOne({ key: 'default' }).select('emailSendToAll').lean();
+    res.json({ success: true, config: { ...emailStatus(), sendToAll: s?.emailSendToAll === true }, emails });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Test website only: send order/booking emails to their real recipients, like the live website.
+router.put('/email-settings', async (req, res, next) => {
+  try {
+    if (emailStatus().appEnv === 'production') return res.status(409).json({ success: false, message: 'This switch is only used on the test website.' });
+    const sendToAll = req.body?.sendToAll === true;
+    await StoreSettings.updateOne({ key: 'default' }, { $set: { emailSendToAll: sendToAll } }, { upsert: true });
+    console.log(`[email] test website: send to real addresses: ${sendToAll}`);
+    res.json({ success: true, sendToAll });
   } catch (err) {
     next(err);
   }
