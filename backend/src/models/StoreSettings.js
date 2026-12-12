@@ -18,6 +18,9 @@ const storeSettingsSchema = new mongoose.Schema(
     // Staging/development only: WhatsApp numbers that get their real messages during tests (digits, e.g. 447...).
     // Every other message still goes to the test number. Not used in production.
     whatsappTestNumbers: { type: [String], default: [] },
+    // Staging/development only, switched on in Admin > WhatsApp Log: every WhatsApp goes to its real number,
+    // as on the live website. Off by default. Not used in production (there it is always so).
+    whatsappSendToAll: { type: Boolean, default: false },
     metaDescription: {
       type: String,
       default: 'Station Bicycle Walthamstow provide New and Second hand bicycles with all accessories & service facility on discounted prices. Deal in all type of cycles Brand.'

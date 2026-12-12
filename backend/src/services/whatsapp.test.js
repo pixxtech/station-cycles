@@ -101,3 +101,10 @@ test('staging test numbers get their real message; everyone else goes to the tes
   assert.equal(deliveryNumber('447700900123', red), '923200000244');
   assert.equal(deliveryNumber('447700900123', { mode: 'live', redirectTo: '', testNumbers: ['923001234567'] }), '447700900123');
 });
+
+test('staging switch "send to real numbers" sends every message to its own number', async () => {
+  const { deliveryNumber } = await import('./whatsapp.js');
+  const red = { mode: 'redirect', redirectTo: '923200000244', testNumbers: [] };
+  assert.equal(deliveryNumber('447700900123', red), '923200000244');
+  assert.equal(deliveryNumber('447700900123', { ...red, sendToAll: true }), '447700900123');
+});

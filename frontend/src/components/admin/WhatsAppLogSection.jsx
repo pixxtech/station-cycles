@@ -106,8 +106,9 @@ function QrLinkPanel({ canManage, showMsg, onChange }) {
 }
 
 // Test website only: numbers that get their real WhatsApp messages during tests.
-function TestNumbersPanel({ showMsg }) {
+function TestNumbersPanel({ showMsg, onChange }) {
   const [text, setText] = useState('');
+  const [sendToAll, setSendToAll] = useState(false);
   const [saved, setSaved] = useState([]);
   const [busy, setBusy] = useState(false);
   const msg = useRef(showMsg);
@@ -115,18 +116,20 @@ function TestNumbersPanel({ showMsg }) {
 
   useEffect(() => {
     api.get('/admin/whatsapp-link')
-      .then((res) => { const list = res.data?.testNumbers || []; setSaved(list); setText(list.map((n) => `+${n}`).join(', ')); })
+      .then((res) => { const list = res.data?.testNumbers || []; setSaved(list); setText(list.map((n) => `+${n}`).join(', ')); setSendToAll(res.data?.sendToAll === true); })
       .catch(() => {});
   }, []);
 
-  const save = async () => {
+  const save = async (all = sendToAll) => {
     setBusy(true);
     try {
-      const res = await api.put('/admin/whatsapp-link/test-numbers', { numbers: text });
+      const res = await api.put('/admin/whatsapp-link/test-numbers', { numbers: text, sendToAll: all });
       const list = res.data?.testNumbers || [];
       setSaved(list);
       setText(list.map((n) => `+${n}`).join(', '));
-      msg.current?.(list.length ? `Saved ${list.length} test number(s).` : 'Test numbers cleared.');
+      setSendToAll(res.data?.sendToAll === true);
+      msg.current?.(res.data?.sendToAll ? 'Saved: WhatsApp now goes to the real numbers, like the live website.' : (list.length ? `Saved ${list.length} test number(s).` : 'Saved: every WhatsApp goes to the test number.'));
+      onChange?.();
     } catch (err) {
       msg.current?.(err.response?.data?.message || err.message, true);
     } finally {
@@ -136,10 +139,20 @@ function TestNumbersPanel({ showMsg }) {
 
   return (
     <table className="cc-main-table" style={{ marginBottom: 12 }}>
-      <thead><tr><th className="cc-td-title">Test numbers (test website only)</th></tr></thead>
+      <thead><tr><th className="cc-td-title">Who gets WhatsApp on the test website</th></tr></thead>
       <tbody>
         <tr className="cc-td-odd">
           <td>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '0 0 10px', cursor: 'pointer' }}>
+              <input type="checkbox" checked={sendToAll} disabled={busy} onChange={(e) => { setSendToAll(e.target.checked); save(e.target.checked); }} style={{ marginTop: 3 }} />
+              <span>
+                <strong>Send WhatsApp to the real numbers, like the live website.</strong> Every booking or order made on
+                the test website sends its WhatsApp to the number typed in it. Switch off again after testing.
+                (Emails from the test website still go only to the test inbox.)
+              </span>
+            </label>
+            {sendToAll && <p style={{ margin: '0 0 6px', fontSize: 12, color: '#b26a00' }}><strong>On:</strong> anyone whose number is typed in a test booking or order gets the message.</p>}
+            {!sendToAll && <>
             <p style={{ margin: '0 0 6px', fontSize: 12 }}>
               Bookings and orders made with one of these phone numbers get their real WhatsApp message on that phone.
               Every other message still goes only to the test number. Write numbers with the country code, e.g.
@@ -148,9 +161,10 @@ function TestNumbersPanel({ showMsg }) {
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
               <input className="cc-textbox" style={{ flex: 1 }} value={text} onChange={(e) => setText(e.target.value)} placeholder="+92 300 1234567, +44 7700 900123" aria-label="Test WhatsApp numbers" />
-              <button type="button" className="cc-btn-secondary" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
+              <button type="button" className="cc-btn-secondary" disabled={busy} onClick={() => save()}>{busy ? 'Saving…' : 'Save'}</button>
             </div>
             {saved.length > 0 && <p style={{ margin: '6px 0 0', fontSize: 11, color: '#666' }}>{saved.length} number(s) saved.</p>}
+            </>}
           </td>
         </tr>
       </tbody>
@@ -204,7 +218,7 @@ export default function WhatsAppLogSection({ canRetry, canManage, showMsg }) {
         </p>
       )}
       {config?.provider !== 'cloud' && <QrLinkPanel canManage={canManage} showMsg={showMsg} onChange={load} />}
-      {config && config.appEnv !== 'production' && canManage && <TestNumbersPanel showMsg={showMsg} />}
+      {config && config.appEnv !== 'production' && canManage && <TestNumbersPanel showMsg={showMsg} onChange={load} />}
       <div style={{ marginBottom: 8, display: 'flex', gap: 8 }}>
         <button type="button" className="cc-btn-secondary" onClick={load} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
         <button type="button" className="cc-btn-secondary" onClick={() => setShowTemplates((v) => !v)}>{showTemplates ? 'Hide' : 'Show'} message templates for Meta</button>

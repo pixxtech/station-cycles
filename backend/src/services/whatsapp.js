@@ -154,14 +154,14 @@ export function cleanTestNumbers(input) {
 
 // Where one message really goes: in production its own number; on staging the test number, unless the
 // recipient is on the test-numbers list.
-export function deliveryNumber(to, { mode, redirectTo, testNumbers = [] }) {
-  if (mode !== 'redirect') return to;
+export function deliveryNumber(to, { mode, redirectTo, testNumbers = [], sendToAll = false }) {
+  if (mode !== 'redirect' || sendToAll) return to;
   return testNumbers.includes(to) ? to : redirectTo;
 }
 
-async function loadTestNumbers() {
-  const s = await StoreSettings.findOne({ key: 'default' }).select('whatsappTestNumbers').lean();
-  return cleanTestNumbers(s?.whatsappTestNumbers || []);
+async function loadTestSettings() {
+  const s = await StoreSettings.findOne({ key: 'default' }).select('whatsappTestNumbers whatsappSendToAll').lean();
+  return { testNumbers: cleanTestNumbers(s?.whatsappTestNumbers || []), sendToAll: s?.whatsappSendToAll === true };
 }
 
 // Cloud API sends the approved template; a QR-linked number sends the same text as a normal message.
@@ -174,12 +174,12 @@ export async function processWhatsApp({ now = new Date(), send, limit = 20, env 
   const result = { sent: 0, failed: 0, dead: 0 };
   const { mode, redirectTo, provider } = resolveWhatsApp(env);
   const deliver = send || sendFor(provider);
-  const testNumbers = mode === 'redirect' ? await loadTestNumbers() : [];
+  const { testNumbers, sendToAll } = mode === 'redirect' ? await loadTestSettings() : { testNumbers: [], sendToAll: false };
   if (mode === 'preview') return result;
   for (let i = 0; i < limit; i += 1) {
     const job = await claimNext(now);
     if (!job) break;
-    const to = deliveryNumber(job.to, { mode, redirectTo, testNumbers });
+    const to = deliveryNumber(job.to, { mode, redirectTo, testNumbers, sendToAll });
     const redirected = to !== job.to;
     try {
       const info = await deliver(job, to, env);

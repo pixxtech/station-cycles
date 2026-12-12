@@ -1179,8 +1179,8 @@ router.post('/whatsapp-outbox/:id/retry', async (req, res, next) => {
 // WhatsApp linked by QR code (Baileys): status and QR image, connect, unlink. Needs the settings permission.
 router.get('/whatsapp-link', async (req, res, next) => {
   try {
-    const s = await StoreSettings.findOne({ key: 'default' }).select('whatsappTestNumbers').lean();
-    res.json({ success: true, link: await linkStatus(), testNumbers: s?.whatsappTestNumbers || [] });
+    const s = await StoreSettings.findOne({ key: 'default' }).select('whatsappTestNumbers whatsappSendToAll').lean();
+    res.json({ success: true, link: await linkStatus(), testNumbers: s?.whatsappTestNumbers || [], sendToAll: s?.whatsappSendToAll === true });
   } catch (err) {
     next(err);
   }
@@ -1202,8 +1202,10 @@ router.put('/whatsapp-link/test-numbers', async (req, res, next) => {
   try {
     if (resolveWhatsApp().appEnv === 'production') return res.status(409).json({ success: false, message: 'Test numbers are only used on the test website.' });
     const numbers = cleanTestNumbers(req.body?.numbers);
-    await StoreSettings.updateOne({ key: 'default' }, { $set: { whatsappTestNumbers: numbers } }, { upsert: true });
-    res.json({ success: true, testNumbers: numbers });
+    const sendToAll = req.body?.sendToAll === true;
+    await StoreSettings.updateOne({ key: 'default' }, { $set: { whatsappTestNumbers: numbers, whatsappSendToAll: sendToAll } }, { upsert: true });
+    console.log(`[whatsapp] test settings saved: ${numbers.length} test number(s), send to real numbers: ${sendToAll}`);
+    res.json({ success: true, testNumbers: numbers, sendToAll });
   } catch (err) {
     next(err);
   }
